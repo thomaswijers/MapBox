@@ -1,0 +1,252 @@
+"""What the box's monitor shows, using fbi. On the PC it only prints what it would show.
+
+The screen state (state.json) says what's showing and which overlays are on top:
+  {"kind": "map" | "blank" | "welcome" | "message",
+   "map": map id or None, "grid": one-off grid choice or None,
+   "overlays": {name: overlay}}
+"""
+import glob
+import hashlib
+import os
+import shutil
+import subprocess
+import threading
+
+from PIL import Image
+
+import effects as map_effects
+import images
+import library
+import overlays as overlay_types
+from config import (CACHE_DIR, CUSTOM_BLANK_FILE, GRID_PX, GRID_STYLES, HOSTAPD_CONF,
+                    HOTSPOT_ADDRESS, ON_PI, SCREEN_H, SCREEN_W, STATE_FILE)
+from storage import lock, read_json, write_json
+
+# Rendered images are kept in a folder named after the screen and grid settings,
+# so changing a setting in config.py automatically means fresh renders.
+_settings_key = repr((SCREEN_W, SCREEN_H, GRID_PX, GRID_STYLES))
+RENDER_DIR = os.path.join(CACHE_DIR, hashlib.sha1(_settings_key.encode()).hexdigest()[:10])
+BLANK_IMAGE = os.path.join(CACHE_DIR, "blank.jpg")
+WELCOME_IMAGE = os.path.join(CACHE_DIR, "welcome.jpg")
+MESSAGE_IMAGE = os.path.join(CACHE_DIR, "message.jpg")
+WITH_OVERLAYS_IMAGE = os.path.join(CACHE_DIR, "with-overlays.jpg")  # also with effects
+
+_render_lock = threading.Lock()  # the Pi 3 is fastest drawing one map at a time
+
+
+# ---------- state ----------
+
+def state():
+    s = read_json(STATE_FILE, {})
+    if "kind" not in s:  # state.json from before overlays: {"current": map id}
+        s = {"kind": "map" if s.get("current") else "blank", "map": s.get("current")}
+    return {"map": None, "grid": None, "overlays": {}, **s}
+
+
+def _update_state(**changes):
+    with lock:
+        s = state()
+        s.update(changes)
+        write_json(STATE_FILE, s)
+    return s
+
+
+def current_map():
+    """Id of the map on screen, or None."""
+    s = state()
+    return s["map"] if s["kind"] == "map" else None
+
+
+# ---------- rendered images ----------
+
+def prepare_cache():
+    """Run at start-up: removes everything except renders made with the current settings."""
+    os.makedirs(RENDER_DIR, exist_ok=True)
+    for name in os.listdir(CACHE_DIR):
+        path = os.path.join(CACHE_DIR, name)
+        if path == RENDER_DIR:
+            continue
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+        else:
+            os.remove(path)
+
+
+def screen_image(map_id, entry, grid=None):
+    """The map fitted to the screen with its grid (or `grid`, to override it once), cached."""
+    grid = grid or library.grid_of(entry)
+    path = os.path.join(RENDER_DIR, f"{map_id}-{grid}.jpg")
+    with _render_lock:
+        if not os.path.isfile(path):
+            images.render_for_screen(library.image_path(entry), path, grid)
+    return path
+
+
+def prepare_in_background(map_ids=None):
+    """Draws grids and thumbnails ahead of time, so Show is instant and the page loads fast."""
+    def work():
+        for m in library.all_maps():
+            if map_ids is None or m["id"] in map_ids:
+                if library.get(m["id"]) is None:
+                    continue  # deleted while this was running
+                try:
+                    library.thumbnail_path(m["id"], m)
+                    screen_image(m["id"], m)
+                except (OSError, ValueError):
+                    pass  # a map deleted meanwhile, or an unreadable file: skip it
+    threading.Thread(target=work, daemon=True).start()
+
+
+def forget(map_id):
+    """Removes the cached screen images of a map that was deleted or changed."""
+    for path in glob.glob(os.path.join(RENDER_DIR, f"{map_id}-*.jpg")):
+        os.remove(path)
+
+
+# ---------- what's on screen ----------
+
+def _refresh():
+    """Puts the current state on the screen: the map (with its effects) or blank
+    screen, with the overlays on top."""
+    s = state()
+    if s["kind"] == "map" and library.get(s["map"]) is None:
+        s = _update_state(kind="blank", map=None, grid=None)  # the map was deleted
+
+    img = None  # set when something has to be drawn on top of a cached image
+    if s["kind"] == "map":
+        entry = library.get(s["map"])
+        grid = s["grid"] or library.grid_of(entry)
+        if entry.get("effects"):
+            # Effects go under the grid lines, so start from the map without a grid.
+            rect = map_effects.rect_of(entry)
+            with Image.open(screen_image(s["map"], entry, "none")) as fitted:
+                img = images.draw_effects(fitted, rect, entry["effects"])
+            img = images.draw_grid(img, rect, grid)
+            img = images.draw_effect_legend(img, entry["effects"])
+            base = None
+        else:
+            base = screen_image(s["map"], entry, grid)
+    elif s["kind"] == "welcome":
+        _display(WELCOME_IMAGE)
+        return
+    else:
+        base = blank_image()
+
+    on_top = list(s["overlays"].values())
+    if on_top and img is None:
+        with Image.open(base) as opened:
+            img = opened.convert("RGB")
+    if on_top:
+        img = overlay_types.draw(img, on_top)
+    if img is not None:
+        images.save_jpeg(img, WITH_OVERLAYS_IMAGE)
+        base = WITH_OVERLAYS_IMAGE
+    _display(base)
+
+
+def show(map_id, grid=None):
+    """Shows a map. `grid` overrides its grid choice for this one time."""
+    _update_state(kind="map", map=map_id, grid=grid)
+    _refresh()
+
+
+def redraw_if_showing(map_id):
+    """After a map's picture or grid changed, update the screen if it's showing."""
+    if current_map() == map_id:
+        _refresh()
+
+
+def blank():
+    _update_state(kind="blank", map=None, grid=None)
+    _refresh()
+
+
+def blank_image():
+    """The blank screen: the picture chosen in Settings, fitted to the screen, or the dim die."""
+    if not os.path.isfile(BLANK_IMAGE):
+        if os.path.isfile(CUSTOM_BLANK_FILE):
+            images.render_for_screen(CUSTOM_BLANK_FILE, BLANK_IMAGE, "none")
+        else:
+            images.blank_screen(BLANK_IMAGE)
+    return BLANK_IMAGE
+
+
+def set_blank_picture(data):
+    """Saves a picture for the blank screen; None goes back to the default."""
+    if data is None:
+        if os.path.isfile(CUSTOM_BLANK_FILE):
+            os.remove(CUSTOM_BLANK_FILE)
+    else:
+        with open(CUSTOM_BLANK_FILE, "wb") as out:
+            out.write(data)
+    if os.path.isfile(BLANK_IMAGE):
+        os.remove(BLANK_IMAGE)
+    if state()["kind"] == "blank":
+        _refresh()
+
+
+def set_overlay(name, overlay):
+    s = state()
+    _update_state(overlays={**s["overlays"], name: overlay})
+    if s["kind"] in ("map", "blank"):
+        _refresh()
+
+
+def remove_overlay(name):
+    s = state()
+    _update_state(overlays={k: v for k, v in s["overlays"].items() if k != name})
+    if s["kind"] in ("map", "blank"):
+        _refresh()
+
+
+def hotspot_details():
+    """(Wi-Fi name, password) of the box's hotspot, or (None, None) if there isn't one."""
+    if not ON_PI:
+        return "D&D Map box", "example-password"  # so the PC shows what the box will show
+    settings = {}
+    try:
+        with open(HOSTAPD_CONF, encoding="utf-8") as fh:
+            for line in fh:
+                key, _, value = line.rstrip("\n").partition("=")
+                settings[key] = value
+    except OSError:
+        pass
+    return settings.get("ssid"), settings.get("wpa_passphrase")
+
+
+def welcome():
+    """Shows how to join the box's Wi-Fi and open the page."""
+    ssid, password = hotspot_details()
+    images.welcome_screen(WELCOME_IMAGE, ssid, password, HOTSPOT_ADDRESS)
+    _update_state(kind="welcome", map=None, grid=None)
+    _refresh()
+
+
+def reset_after_start():
+    """After a reboot the screen shows the login text, so show the welcome screen instead.
+    If only the app restarted, fbi is still showing the last map: leave it."""
+    if ON_PI and subprocess.run(["pgrep", "-x", "fbi"], stdout=subprocess.DEVNULL).returncode == 0:
+        return
+    welcome()
+
+
+def shut_down():
+    images.message_screen(MESSAGE_IMAGE, "Shutting down",
+                          "Unplug the box when the green light on the Pi stops blinking.")
+    _display(MESSAGE_IMAGE)
+    _update_state(kind="message", map=None, grid=None)
+    if ON_PI:
+        subprocess.Popen(["systemctl", "poweroff"])
+    else:
+        print("Would shut down the Pi now")
+
+
+def _display(path):
+    if not ON_PI:
+        print("Would show on the Pi screen:", path)
+        return
+    subprocess.run(["pkill", "fbi"])
+    # fbi needs the console as input, otherwise it exits after a second.
+    with open("/dev/tty1") as tty:
+        subprocess.Popen(["fbi", "-T", "1", "-a", "--noverbose", path],
+                         stdin=tty, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

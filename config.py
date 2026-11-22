@@ -1,0 +1,62 @@
+"""Settings for the box. Change the screen values if the monitor is different."""
+import os
+import shutil
+
+SCREEN_W, SCREEN_H = 1920, 1080
+SCREEN_DIAGONAL_IN = 15.6
+SQUARE_MM = 25  # one D&D square (1 inch) on the screen
+
+PPI = (SCREEN_W ** 2 + SCREEN_H ** 2) ** 0.5 / SCREEN_DIAGONAL_IN
+GRID_PX = round(PPI * SQUARE_MM / 25.4)  # about 139 px on a 15.6" 1080p screen
+
+# How the grid can look. Each line is a narrow line on top of a wider edge in the
+# opposite colour, so it shows on any map. Width in screen pixels, colour as
+# (R, G, B, opacity 0-255). "light" suits most maps, "dark" very bright ones.
+GRID_STYLES = {
+    "light": {"edge": {"width": 4, "color": (0, 0, 0, 130)},
+              "line": {"width": 2, "color": (255, 255, 255, 190)}},
+    "dark": {"edge": {"width": 4, "color": (255, 255, 255, 110)},
+             "line": {"width": 2, "color": (0, 0, 0, 200)}},
+}
+# A map's grid choice: one of the styles above, or "none" for maps with their own grid.
+GRID_CHOICES = (*GRID_STYLES, "none")
+
+# Effects the DM can paint on grid squares (fog, fire, ...), as RGBA colours.
+# "stripes" draws diagonal lines over the fill, so the map stays visible.
+# A square holds at most MAX_EFFECTS_PER_SQUARE; two are split diagonally.
+EFFECTS = {
+    "fog": {"label": "Fog", "fill": (205, 205, 215, 150)},
+    "darkness": {"label": "Darkness", "fill": (5, 5, 10, 225)},
+    "fire": {"label": "Fire", "fill": (235, 85, 20, 140)},
+    "terrain": {"label": "Difficult terrain", "fill": (120, 85, 40, 60),
+                "stripes": (215, 165, 80, 210)},
+    "magic": {"label": "Magic zone", "fill": (200, 165, 235, 135)},  # pastel lilac
+}
+MAX_EFFECTS_PER_SQUARE = 2
+STRIPE_GAP = 20   # screen pixels between stripes
+STRIPE_WIDTH = 5
+
+THUMB_W = 480  # width of the small images in the map list
+
+# The Pi's own Wi-Fi network (made by deploy/setup-hotspot.sh).
+HOSTAPD_CONF = "/etc/hostapd/hostapd.conf"
+HOTSPOT_ADDRESS = "10.42.0.1"
+
+# PIN for deleting maps, restoring backups and shutting down, until it's changed in Settings.
+DEFAULT_PIN = "1234"
+# After this long without one of those actions, the PIN is asked again.
+PIN_UNLOCK_SECONDS = 10 * 60
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MAP_DIR = os.path.join(BASE_DIR, "maps")
+THUMB_DIR = os.path.join(MAP_DIR, "thumbs")
+CACHE_DIR = os.path.join(BASE_DIR, "cache")
+LIBRARY_FILE = os.path.join(MAP_DIR, "library.json")
+GROUPS_FILE = os.path.join(MAP_DIR, "groups.json")
+NOTES_FILE = os.path.join(MAP_DIR, "notes.json")
+STATE_FILE = os.path.join(BASE_DIR, "state.json")
+CUSTOM_BLANK_FILE = os.path.join(MAP_DIR, "blank-screen.jpg")  # picture chosen in Settings
+SETTINGS_FILE = os.path.join(BASE_DIR, "settings.json")
+
+# fbi is only installed on the Pi; on the PC the app runs without a screen.
+ON_PI = shutil.which("fbi") is not None

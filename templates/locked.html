@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map Box</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <main class="locked">
+    <section id="signin-banner" class="signin-banner" hidden>
+      <div id="signin-ask">
+        <strong>Want to upload maps?</strong>
+        <p>This sign-in window can't pick files. Tap Connect, then open Chrome and go to
+          <b>{{ hotspot_address }}</b>, or scan the right-hand QR code on the box.</p>
+        <button type="button" id="signin-connect" class="primary">Connect</button>
+      </div>
+      <p id="signin-done" hidden>
+        <strong>Connected.</strong> This window may close by itself. Now open Chrome and go to
+        <b>{{ hotspot_address }}</b>. While your phone is on this Wi-Fi, other apps have no internet.
+      </p>
+    </section>
+
+    <form id="lock-form" class="lock-form">
+      <h1>Map Box</h1>
+      <p class="hint">Enter the PIN to see the maps.</p>
+      <input type="password" id="lock-pin" class="pin-input" inputmode="numeric" pattern="[0-9]*"
+        autocomplete="off" aria-label="PIN" autofocus required>
+      <p id="lock-error" class="error" hidden></p>
+      <button type="submit" id="lock-submit" class="primary">Unlock</button>
+    </form>
+  </main>
+
+  <script type="module" src="{{ url_for('static', filename='js/locked.js') }}"></script>
+</body>
+
+</html>

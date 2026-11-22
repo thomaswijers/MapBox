@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map Box</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <header>
+    <h1>Map Box</h1>
+    <div class="header-actions">
+      <form id="blank-form" method="post" action="{{ url_for('blank') }}">
+        <button class="ghost">Blank screen</button>
+      </form>
+      <form id="welcome-form" method="post" action="{{ url_for('welcome') }}">
+        <button class="ghost" title="Show how to join the box's Wi-Fi and open this page">Welcome screen</button>
+      </form>
+      <button type="button" id="settings-btn" class="ghost">Settings</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="signin-banner" class="signin-banner" hidden>
+      <div id="signin-ask">
+        <strong>Want to upload maps?</strong>
+        <p>This sign-in window can't pick files. Tap Connect, then open Chrome and go to
+          <b>{{ hotspot_address }}</b>, or scan the right-hand QR code on the box.
+          Showing maps works right here.</p>
+        <button type="button" id="signin-connect" class="primary">Connect</button>
+      </div>
+      <p id="signin-done" hidden>
+        <strong>Connected.</strong> This window may close by itself. Now open Chrome and go to
+        <b>{{ hotspot_address }}</b>. While your phone is on this Wi-Fi, other apps have no internet.
+      </p>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="maps" aria-selected="true">Maps</button>
+      <button type="button" role="tab" data-tab="groups" aria-selected="false">Groups</button>
+      <button type="button" role="tab" data-tab="notes" aria-selected="false" id="notes-tab">Notes</button>
+      <button type="button" role="tab" data-tab="effects" aria-selected="false">Effects</button>
+    </nav>
+
+    <div id="tab-maps" role="tabpanel">
+    <section class="upload">
+      <div id="drop" class="drop">
+        <p>Drag maps here or</p>
+        <!-- A label instead of a button: phones' "sign in to Wi-Fi" windows only open
+             the file picker when the tap lands on the file input itself. -->
+        <label for="file-input" class="button">Choose files</label>
+        <input type="file" id="file-input" class="visually-hidden" accept="image/*" multiple>
+      </div>
+      <p class="hint">Maps without a grid get a {{ grid_px }} px grid drawn over them on the screen.</p>
+      <ul id="pending"></ul>
+      <div id="bar" class="bar" hidden>
+        <div id="bar-fill"></div>
+      </div>
+      <p id="upload-status"></p>
+      <button type="button" id="upload-btn" class="primary" hidden>Upload</button>
+    </section>
+
+    <div id="search-box" class="search">
+      <input type="search" id="search" placeholder="Search maps..." autocomplete="off">
+      <ul id="suggest" hidden></ul>
+    </div>
+
+    <nav class="tags">
+      <a href="{{ url_for('index', sort=sort) }}" class="{{ 'on' if not tag and not untagged }}">All</a>
+      {% for t in all_tags %}
+      <a href="{{ url_for('index', sort=sort, tag=t) }}" class="{{ 'on' if t|lower == tag and not untagged }}">{{ t }}</a>
+      {% endfor %}
+      {% if all_tags %}
+      <a href="{{ url_for('index', sort=sort, untagged=1) }}" class="{{ 'on' if untagged }}">Uncategorized</a>
+      {% endif %}
+    </nav>
+
+    <form class="sort" method="get" action="{{ url_for('index') }}">
+      {% if untagged %}<input type="hidden" name="untagged" value="1">
+      {% elif tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
+      <label for="sort">Sort by</label>
+      <select name="sort" id="sort">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+        <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+        <option value="az" {% if sort == 'az' %}selected{% endif %}>Name A to Z</option>
+        <option value="za" {% if sort == 'za' %}selected{% endif %}>Name Z to A</option>
+      </select>
+    </form>
+
+    <section class="maps">
+      {% for m in maps %}
+      <article class="map-card{{ ' current' if m.id == current }}" data-id="{{ m.id }}" data-name="{{ m.name }}"
+        data-tags="{{ m.tags|join(',') }}" data-grid="{{ m.grid }}">
+        {% if m.id == current %}<span class="badge">On screen</span>{% endif %}
+        <button type="button" class="preview" title="Preview how the box shows this map">
+          <img src="{{ url_for('thumbnail', map_id=m.id) }}" alt="{{ m.name }}" loading="lazy" decoding="async">
+          <span class="preview-label">Preview</span>
+        </button>
+        <h2>{{ m.name }}</h2>
+        {% if m.tags %}
+        <p class="tag-list">{% for t in m.tags %}<span>{{ t }}</span>{% endfor %}</p>
+        {% endif %}
+        <div class="actions">
+          <form class="show-form" method="post" action="{{ url_for('show', map_id=m.id) }}" data-map-id="{{ m.id }}">
+            <button class="primary">Show</button>
+          </form>
+          <button type="button" class="edit">Edit</button>
+          <form class="delete-form" method="post" action="{{ url_for('delete', map_id=m.id) }}">
+            <button class="danger">Delete</button>
+          </form>
+        </div>
+      </article>
+      {% else %}
+      <p class="empty">No maps here yet.</p>
+      {% endfor %}
+    </section>
+    </div>
+
+    <div id="tab-groups" role="tabpanel" hidden>
+    <section class="groups">
+      <div class="section-head">
+        <h2>Groups</h2>
+        <button type="button" id="new-group">New group</button>
+      </div>
+      {% if groups %}
+      <div class="group-list">
+        {% for g in groups %}
+        <article class="group-card" data-id="{{ g.id }}">
+          <div class="group-thumb">
+            {% if g.maps %}
+            <img src="{{ url_for('thumbnail', map_id=g.maps[0]) }}" alt="" loading="lazy">
+            {% endif %}
+          </div>
+          <h3>{{ g.name }}</h3>
+          <p class="hint">{{ g.maps|length }} map{{ '' if g.maps|length == 1 else 's' }}</p>
+          <div class="actions">
+            <button type="button" class="primary play-group" {% if not g.maps %}disabled{% endif %}>Play</button>
+            <button type="button" class="edit-group">Edit</button>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="hint">Put the maps for a session in a group, then play it with Next and Previous.</p>
+      {% endif %}
+    </section>
+    </div>
+
+    <div id="tab-notes" role="tabpanel" hidden>
+      <form id="note-form" class="note-editor">
+        <div class="note-screen" id="note-screen" title="How the note sits on the box's screen">
+          <div id="note-preview" class="note-preview bottom-right">
+            <strong id="note-preview-title"></strong>
+            <span id="note-preview-text"></span>
+          </div>
+          <!-- the upside-down copy the box draws for the other long side of the table -->
+          <div id="note-preview-flipped" class="note-preview flipped top-left" aria-hidden="true"></div>
+        </div>
+        <div class="note-fields">
+          <input type="text" id="note-title" maxlength="40" placeholder="Title (optional)" autocomplete="off">
+          <textarea id="note-text" maxlength="200" rows="4" required
+            placeholder="Round 3&#10;Goblin boss: 12 HP"></textarea>
+          <div class="row note-side-row">
+            <span class="hint">Side</span>
+            <div id="note-sides" class="side-picker">
+              <button type="button" data-side="left">Left</button>
+              <button type="button" data-side="right">Right</button>
+            </div>
+          </div>
+          <p id="note-error" class="error" hidden></p>
+          <div class="actions">
+            <button type="submit" id="note-show" class="primary">Show on screen</button>
+            <button type="button" id="note-save">Save note</button>
+            <button type="button" id="note-new" hidden>New note</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="note-live" class="note-live" hidden>
+        <span><span class="live-dot"></span> A note is on the screen</span>
+        <button type="button" id="note-remove" class="danger">Remove from screen</button>
+      </div>
+
+      <div class="section-head">
+        <h2>Saved notes</h2>
+      </div>
+      <p id="saved-empty" class="hint">Save notes you use often, like a monster's HP or a reminder, and show them with one tap.</p>
+      <div id="saved-notes" class="saved-notes"></div>
+    </div>
+
+    <div id="tab-effects" role="tabpanel" hidden>
+      <p id="fx-none" class="hint">Show a map on the box first. Effects like fog or fire are painted on the map that's on screen.</p>
+      <div id="fx-editor" hidden>
+        <p class="fx-head">Effects on <b id="fx-map-name"></b>
+          <span id="fx-elsewhere" class="hint" hidden>(not on screen any more)</span></p>
+        <div id="fx-tools" class="fx-tools" role="radiogroup" aria-label="Paint or erase"></div>
+        <div class="fx-stage">
+          <canvas id="fx-canvas"></canvas>
+          <div id="fx-loading" class="fx-loading"><span class="spin"></span></div>
+        </div>
+        <p class="hint">Tap or drag over squares. Pinch with two fingers to zoom in. A square can hold two
+          effects; a third replaces the oldest.</p>
+        <div class="fx-bar">
+          <span id="fx-unsaved" class="fx-unsaved" hidden>Unsaved changes</span>
+          <button type="button" id="fx-undo" hidden>Undo changes</button>
+          <button type="button" id="fx-clear" class="danger">Clear all</button>
+          <button type="button" id="fx-save" class="primary" disabled>Save effects</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <template id="saved-note-template">
+    <article class="saved-note">
+      <strong class="sn-title"></strong>
+      <p class="sn-text"></p>
+      <div class="actions">
+        <button type="button" class="primary sn-show">Show</button>
+        <button type="button" class="sn-edit">Edit</button>
+        <button type="button" class="danger sn-delete">Delete</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="pending-item-template">
+    <li class="pending-item">
+      <div class="thumb">
+        <div class="thumb-in" title="Preview how the box will show this map">
+          <div class="state" hidden><span class="spin"></span><span class="state-text"></span></div>
+        </div>
+      </div>
+      <div class="fields">
+        <input type="text" class="p-name" maxlength="80" placeholder="Map name">
+        <input type="text" class="p-tags" placeholder="Tags, comma separated">
+        <div class="picker"></div>
+        <label class="grid-choice">Grid
+          <select class="p-grid">
+            <option value="light">Light lines</option>
+            <option value="dark">Dark lines (for bright maps)</option>
+            <option value="none">None (the map has its own grid)</option>
+          </select>
+        </label>
+        <div class="row">
+          <button type="button" class="rot-l">&#8634; Left</button>
+          <button type="button" class="rot-r">&#8635; Right</button>
+          <button type="button" class="crop">Crop</button>
+          <button type="button" class="preview-btn">Preview</button>
+          <button type="button" class="remove">Remove</button>
+        </div>
+      </div>
+    </li>
+  </template>
+
+  <dialog id="edit-dialog">
+    <form id="edit-form" method="dialog">
+      <h3>Edit map</h3>
+      <label>Name <input type="text" id="edit-name" name="name" maxlength="80" required></label>
+      <label>Tags (comma separated) <input type="text" id="edit-tags" name="tags"></label>
+      <div id="edit-picker" class="picker"></div>
+      <label>Grid
+        <select id="edit-grid" name="grid">
+          <option value="light">Light lines</option>
+          <option value="dark">Dark lines (for bright maps)</option>
+          <option value="none">None (the map has its own grid)</option>
+        </select>
+      </label>
+      <div class="edit-picture">
+        <div id="edit-image" class="screen-frame"
+          style="aspect-ratio: {{ config.screen.width }} / {{ config.screen.height }}"></div>
+        <div class="row">
+          <button type="button" id="edit-rot-l">&#8634; Left</button>
+          <button type="button" id="edit-rot-r">&#8635; Right</button>
+          <button type="button" id="edit-crop">Crop</button>
+          <button type="button" id="edit-undo" hidden>Undo picture changes</button>
+        </div>
+        <p id="edit-picture-hint" class="hint" hidden>Saving replaces the picture; the original isn't kept.</p>
+      </div>
+      <p id="edit-error" class="error" hidden>Could not save the changes. Is the box still connected?</p>
+      <div class="actions">
+        <button type="button" id="edit-cancel">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="crop-dialog">
+    <h3>Crop map</h3>
+    <div id="crop-aspects" class="picker">
+      <button type="button" data-ar="screen">Screen</button>
+      <button type="button" data-ar="free">Free</button>
+    </div>
+    <div id="crop-stage" class="crop-stage">
+      <canvas id="crop-canvas"></canvas>
+      <div id="crop-box" class="crop-box">
+        <i class="nw" data-h="nw"></i><i class="ne" data-h="ne"></i>
+        <i class="sw" data-h="sw"></i><i class="se" data-h="se"></i>
+        <i class="n edge" data-h="n"></i><i class="s edge" data-h="s"></i>
+        <i class="w edge" data-h="w"></i><i class="e edge" data-h="e"></i>
+      </div>
+    </div>
+    <p class="hint">Rotate first if the map is sideways. Rotating clears the crop.</p>
+    <div class="actions">
+      <button type="button" id="crop-reset">Reset</button>
+      <button type="button" id="crop-cancel">Cancel</button>
+      <button type="button" id="crop-apply" class="primary">Apply</button>
+    </div>
+  </dialog>
+
+  <dialog id="preview-dialog" class="preview-dialog">
+    <h3 id="preview-title"></h3>
+    <div id="preview-frame" class="screen-frame"
+      style="aspect-ratio: {{ config.screen.width }} / {{ config.screen.height }}"></div>
+    <p class="hint">This is how the box's screen will show the map.</p>
+    <div class="actions">
+      <form id="preview-show-form" class="show-form" method="post">
+        <button class="primary">Show on box</button>
+      </form>
+      <form id="preview-show-nogrid-form" class="show-form" method="post">
+        <button>Show without grid</button>
+      </form>
+      <button type="button" id="preview-close">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="duplicate-dialog" class="duplicate-dialog">
+    <form method="dialog">
+      <h3>Already uploaded?</h3>
+      <p id="duplicate-text"></p>
+      <div class="compare">
+        <figure>
+          <div id="duplicate-new" class="screen-frame"
+            style="aspect-ratio: {{ config.screen.width }} / {{ config.screen.height }}"></div>
+          <figcaption>New</figcaption>
+        </figure>
+        <figure>
+          <div class="screen-frame" style="aspect-ratio: {{ config.screen.width }} / {{ config.screen.height }}">
+            <img id="duplicate-existing" alt="">
+          </div>
+          <figcaption>Already saved</figcaption>
+        </figure>
+      </div>
+      <div class="actions">
+        <button value="skip">Skip this map</button>
+        <button value="upload" class="primary">Upload anyway</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog">
+    <form method="dialog">
+      <h3>Delete map?</h3>
+      <div class="screen-frame" style="aspect-ratio: {{ config.screen.width }} / {{ config.screen.height }}">
+        <img id="delete-image" alt="">
+      </div>
+      <p id="delete-text"></p>
+      <div class="actions">
+        <button value="cancel">Cancel</button>
+        <button value="delete" class="danger">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="fx-pick-dialog">
+    <form method="dialog">
+      <h3>Which effect?</h3>
+      <p>This square has two effects. Which one should be cleared from the connected area?</p>
+      <div class="actions" id="fx-pick-buttons"></div>
+    </form>
+  </dialog>
+
+  <dialog id="message-dialog">
+    <form method="dialog">
+      <h3 id="message-title"></h3>
+      <p id="message-text"></p>
+      <div class="actions">
+        <button value="cancel" id="message-cancel">Cancel</button>
+        <button value="ok" id="message-ok" class="primary">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pin-dialog">
+    <form id="pin-form">
+      <h3>Enter PIN</h3>
+      <p id="pin-reason" class="hint"></p>
+      <input type="password" id="pin-input" class="pin-input" inputmode="numeric" pattern="[0-9]*"
+        maxlength="8" autocomplete="off" required aria-label="PIN">
+      <p id="pin-error" class="error" hidden></p>
+      <div class="actions">
+        <button type="button" id="pin-cancel">Cancel</button>
+        <button type="submit" id="pin-submit" class="primary">Unlock</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" class="settings-dialog">
+    <h3>Settings</h3>
+
+    <section>
+      <h4>Blank screen</h4>
+      <div class="blank-preview screen-frame" style="aspect-ratio: {{ config.screen.width }} / {{ config.screen.height }}">
+        <img id="blank-preview" src="{{ url_for('blank_screen_image') }}" alt="What Blank screen shows" loading="lazy">
+      </div>
+      <div class="row">
+        <label for="blank-file" id="blank-choose" class="button">Choose picture</label>
+        <input type="file" id="blank-file" class="visually-hidden" accept="image/*">
+        <button type="button" id="blank-reset" {% if not custom_blank %}hidden{% endif %}>Use the default</button>
+      </div>
+      <p class="hint">Shown when you press Blank screen, to hide the map from the players.</p>
+    </section>
+
+    <section>
+      <h4>Backup</h4>
+      <div class="row">
+        <a class="button" href="{{ url_for('download_backup') }}" download>Download backup</a>
+        <label for="restore-file" id="restore-btn" class="button">Restore a backup</label>
+        <input type="file" id="restore-file" class="visually-hidden" accept=".zip,application/zip">
+      </div>
+      <p class="hint">A backup holds every map and group. Restoring only adds what's missing.</p>
+    </section>
+
+    <section>
+      <h4>PIN</h4>
+      <p class="hint">Needed to open Map Box, so players can't see the maps; asked again after 10 minutes
+        without using the page. Until it's changed, the PIN is 1234.</p>
+      <form id="pin-change-form" class="row">
+        <input type="password" id="new-pin" class="pin-input" inputmode="numeric" pattern="[0-9]*"
+          maxlength="8" autocomplete="new-password" placeholder="New PIN" required>
+        <input type="password" id="new-pin-again" class="pin-input" inputmode="numeric" pattern="[0-9]*"
+          maxlength="8" autocomplete="new-password" placeholder="Again" required>
+        <button type="submit" id="pin-change-btn">Change PIN</button>
+      </form>
+      <p id="pin-status"></p>
+    </section>
+
+    <section>
+      <h4>Storage</h4>
+      <div class="usage-bar{{ ' low' if storage.low }}" role="progressbar" aria-label="Memory card used"
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ storage.used_pct }}">
+        <div class="usage-system" style="width: {{ '%.2f'|format(storage.system_pct) }}%"></div>
+        <div class="usage-maps" style="width: {{ '%.2f'|format(storage.maps_pct) }}%"></div>
+      </div>
+      <ul class="usage-legend">
+        <li><span class="swatch usage-system"></span>Operating system: {{ '%.1f'|format(storage.system_gb) }} GB</li>
+        <li><span class="swatch usage-maps"></span>Maps ({{ map_count }}): {{ '%.0f'|format(storage.maps_mb) }} MB</li>
+        <li><span class="swatch usage-free"></span>Free: {{ '%.1f'|format(storage.free_gb) }} GB of
+          {{ '%.1f'|format(storage.total_gb) }} GB</li>
+      </ul>
+      {% if storage.low %}<p class="error">The memory card is almost full: delete maps you no longer need.</p>{% endif %}
+    </section>
+
+    <section>
+      <h4>Help</h4>
+      <button type="button" id="help-btn">How to use the box</button>
+    </section>
+
+    <section>
+      <h4>Turn off</h4>
+      <button type="button" id="shutdown-btn" class="danger">Shut down the box</button>
+      <p class="hint">Always shut down before unplugging, so the memory card isn't damaged.</p>
+    </section>
+
+    <div class="actions">
+      <button type="button" id="settings-close">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="help-dialog" class="help-dialog">
+    <h3>How to use the box</h3>
+
+    <h4>Getting started</h4>
+    <p>Plug the box in and wait about a minute for the welcome screen. Scan the left QR code to join
+      the box's Wi-Fi. Your phone then shows "Sign in to Wi-Fi network": tap it to open Map Box.</p>
+
+    <h4>Uploading maps</h4>
+    <p>The sign-in window can't pick files. Tap <b>Connect</b> in the banner at the top, then open
+      Chrome and go to <b>{{ hotspot_address }}</b> (or scan the right QR code). While connected, your
+      phone's other apps have no internet; leave the box's Wi-Fi to get it back.</p>
+    <p>Choose files, then rotate or crop them, give them a name and tags, and pick the grid:
+      light lines for most maps, dark lines for very bright maps, or none if the map has its own grid.</p>
+
+    <h4>Showing maps</h4>
+    <p>Tap <b>Show</b> on a map. Tap its picture to preview exactly what the box will show.
+      <b>Blank screen</b> hides the map from the players (it shows a dim die instead). The <b>Notes</b> tab puts a short text at the left or right of
+      the screen, for the round or whose turn it is. Save notes there to show them again with one tap. Notes and the effects legend also appear upside down for the players on the other side.</p>
+
+    <h4>Effects</h4>
+    <p>In the <b>Effects</b> tab, pick an effect like fog or fire and tap or drag over squares of the map on screen.
+      A square can hold two effects, split diagonally. <b>Erase square</b> clears single squares, <b>Erase area</b>
+      clears one effect from all squares connected to the one you tap. Nothing changes on the box until you tap
+      <b>Save effects</b>. Each map keeps its own effects, so they come back when you show it again.</p>
+
+    <h4>Groups</h4>
+    <p>Put the maps for a session in a group and drag them into order. <b>Play</b> shows the first
+      map and a bar with Previous, Blank and Next.</p>
+
+    <h4>PIN</h4>
+    <p>Map Box asks for the PIN when you open it, so players on the box's Wi-Fi can't see your maps.
+      After 10 minutes without using the page, it asks again. Change it in Settings.</p>
+
+    <h4>Turning off</h4>
+    <p>Always use Settings &rarr; <b>Shut down the box</b>, and unplug only when the green light on the
+      Pi stops blinking. Pulling the plug while it runs can damage the memory card.</p>
+
+    <div class="actions">
+      <button type="button" id="help-close" class="primary">Got it</button>
+    </div>
+  </dialog>
+
+  <dialog id="group-dialog" class="group-dialog">
+    <form id="group-form">
+      <h3 id="group-title">New group</h3>
+      <label>Name <input type="text" id="group-name" maxlength="60" required placeholder="Session 3: the goblin caves"></label>
+
+      <h4>Maps, in playing order</h4>
+      <ol id="group-order" class="group-order"></ol>
+      <p id="group-empty" class="hint">Tap maps below to add them.</p>
+
+      <h4>Add maps</h4>
+      <div id="group-add" class="group-add"></div>
+
+      <p id="group-error" class="error" hidden></p>
+      <div class="actions">
+        <button type="button" id="group-delete" class="danger">Delete group</button>
+        <button type="button" id="group-cancel">Cancel</button>
+        <button type="submit" id="group-save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="group-item-template">
+    <li class="group-item">
+      <img alt="">
+      <span class="group-item-name"></span>
+      <button type="button" class="remove-from-group" aria-label="Remove from group">&#10005;</button>
+      <span class="drag-handle" title="Drag to change the order" aria-hidden="true">&#8942;&#8942;</span>
+    </li>
+  </template>
+
+  <template id="group-add-template">
+    <button type="button" class="group-add-item">
+      <img alt="">
+      <span class="group-add-name"></span>
+    </button>
+  </template>
+
+  <div id="session-bar" class="session-bar" hidden>
+    <div class="session-info">
+      <strong id="session-name"></strong>
+      <span id="session-position"></span>
+    </div>
+    <div class="session-buttons">
+      <button type="button" id="session-prev">&#9664; Previous</button>
+      <button type="button" id="session-blank">Blank</button>
+      <button type="button" id="session-next" class="primary">Next &#9654;</button>
+      <button type="button" id="session-stop" aria-label="Stop playing this group">&#10005;</button>
+    </div>
+  </div>
+
+  <script id="config" type="application/json">{{ config|tojson }}</script>
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>
