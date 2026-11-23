@@ -187,6 +187,8 @@ def index():
         for t in m["tags"]:
             all_tags.setdefault(t.lower(), t)
     all_tags = sorted(all_tags.values(), key=str.lower)
+    # "Uncategorized" only helps when some maps have tags and others don't.
+    show_untagged = bool(all_tags) and (untagged or any(not m["tags"] for m in all_maps))
 
     if untagged:
         maps = [m for m in all_maps if not m["tags"]]
@@ -204,7 +206,7 @@ def index():
 
     current = screen.current_map()
     return render_template(
-        "index.html", maps=maps, sort=sort, tag=tag, untagged=untagged, all_tags=all_tags,
+        "index.html", maps=maps, sort=sort, tag=tag, untagged=untagged, all_tags=all_tags, show_untagged=show_untagged,
         groups=group_list, grid_px=GRID_PX, current=current, hotspot_name=HOTSPOT_NAME, hotspot_address=HOTSPOT_ADDRESS,
         storage=storage_info(), map_count=len(all_maps),
         custom_blank=os.path.isfile(CUSTOM_BLANK_FILE),

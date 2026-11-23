@@ -75,7 +75,7 @@
       {% for t in all_tags %}
       <a href="{{ url_for('index', sort=sort, tag=t) }}" class="{{ 'on' if t|lower == tag and not untagged }}">{{ t }}</a>
       {% endfor %}
-      {% if all_tags %}
+      {% if show_untagged %}
       <a href="{{ url_for('index', sort=sort, untagged=1) }}" class="{{ 'on' if untagged }}">Uncategorized</a>
       {% endif %}
     </nav>
