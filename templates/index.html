@@ -142,8 +142,10 @@
           <p class="hint">No note on the screen.</p>
         </div>
         <div id="note-live-note" class="note-live-row" hidden>
-          <span class="live-dot"></span>
-          <p class="note-live-name">On screen: <strong id="note-live-name"></strong></p>
+          <div class="note-live-text">
+            <p class="note-live-label"><span class="live-dot"></span> On screen</p>
+            <p class="note-live-name" id="note-live-name"></p>
+          </div>
           <button type="button" id="note-remove" class="ghost">Hide</button>
         </div>
       </section>
