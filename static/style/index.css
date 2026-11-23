@@ -1,7 +1,7 @@
 @charset "UTF-8";
 @font-face {
   font-family: "hylia serif";
-  src: url("font/hyliaserifbeta-regular-webfont.woff2") format("woff2"), url("font/hyliaserifbeta-regular-webfont.woff") format("woff");
+  src: url("../font/hyliaserifbeta-regular-webfont.woff2") format("woff2"), url("../font/hyliaserifbeta-regular-webfont.woff") format("woff");
   font-weight: normal;
   font-style: normal;
 }
@@ -18,7 +18,7 @@ body {
   margin: 0;
   background: #211d19;
   color: #ede4d3;
-  font-family: Georgia, serif;
+  font-family: "hylia serif", sans-serif;
 }
 
 header, main {
