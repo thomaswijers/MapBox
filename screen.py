@@ -7,6 +7,7 @@ The screen state (state.json) says what's showing and which overlays are on top:
 """
 import glob
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -30,7 +31,7 @@ RENDER_DIR = os.path.join(CACHE_DIR, hashlib.sha1(_settings_key.encode()).hexdig
 BLANK_IMAGE = os.path.join(CACHE_DIR, "blank.jpg")
 WELCOME_IMAGE = os.path.join(CACHE_DIR, "welcome.jpg")
 MESSAGE_IMAGE = os.path.join(CACHE_DIR, "message.jpg")
-WITH_OVERLAYS_IMAGE = os.path.join(CACHE_DIR, "with-overlays.jpg")  # also with effects
+WITH_OVERLAYS_IMAGE = os.path.join(CACHE_DIR, "with-overlays.jpg")
 
 _render_lock = threading.Lock()  # the Pi 3 is fastest drawing one map at a time
 
@@ -98,6 +99,27 @@ def prepare_in_background(map_ids=None):
     threading.Thread(target=work, daemon=True).start()
 
 
+def effects_image(map_id, entry):
+    """The map with its effects under the grid and the legend on top, cached.
+    The file name holds a hash of the effects, so a change makes a new render;
+    older renders of this map's effects are removed then."""
+    grid = library.grid_of(entry)
+    key = hashlib.sha1(json.dumps(entry["effects"], sort_keys=True).encode()).hexdigest()[:10]
+    path = os.path.join(RENDER_DIR, f"{map_id}-{grid}-fx{key}.jpg")
+    if os.path.isfile(path):
+        return path
+    fitted_path = screen_image(map_id, entry, "none")  # effects go under the grid lines
+    with _render_lock:
+        for old in glob.glob(os.path.join(RENDER_DIR, f"{map_id}-*-fx*.jpg")):
+            os.remove(old)
+        rect = map_effects.rect_of(entry)
+        with Image.open(fitted_path) as fitted:
+            img = images.draw_effects(fitted, rect, entry["effects"])
+        img = images.draw_grid(img, rect, grid)
+        images.save_jpeg(images.draw_effect_legend(img, entry["effects"]), path)
+    return path
+
+
 def forget(map_id):
     """Removes the cached screen images of a map that was deleted or changed."""
     for path in glob.glob(os.path.join(RENDER_DIR, f"{map_id}-*.jpg")):
@@ -113,20 +135,9 @@ def _refresh():
     if s["kind"] == "map" and library.get(s["map"]) is None:
         s = _update_state(kind="blank", map=None)  # the map was deleted
 
-    img = None  # set when something has to be drawn on top of a cached image
     if s["kind"] == "map":
         entry = library.get(s["map"])
-        grid = library.grid_of(entry)
-        if entry.get("effects"):
-            # Effects go under the grid lines, so start from the map without a grid.
-            rect = map_effects.rect_of(entry)
-            with Image.open(screen_image(s["map"], entry, "none")) as fitted:
-                img = images.draw_effects(fitted, rect, entry["effects"])
-            img = images.draw_grid(img, rect, grid)
-            img = images.draw_effect_legend(img, entry["effects"])
-            base = None
-        else:
-            base = screen_image(s["map"], entry)
+        base = effects_image(s["map"], entry) if entry.get("effects") else screen_image(s["map"], entry)
     elif s["kind"] == "welcome":
         _display(WELCOME_IMAGE)
         return
@@ -134,13 +145,9 @@ def _refresh():
         base = blank_image()
 
     on_top = list(s["overlays"].values())
-    if on_top and img is None:
-        with Image.open(base) as opened:
-            img = opened.convert("RGB")
     if on_top:
-        img = overlay_types.draw(img, on_top)
-    if img is not None:
-        images.save_jpeg(img, WITH_OVERLAYS_IMAGE)
+        with Image.open(base) as opened:
+            images.save_jpeg(overlay_types.draw(opened.convert("RGB"), on_top), WITH_OVERLAYS_IMAGE)
         base = WITH_OVERLAYS_IMAGE
     _display(base)
 
