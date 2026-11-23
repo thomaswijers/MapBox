@@ -1,6 +1,14 @@
 // Colours of Map Box: dark walnut with pastel sage. Green is for the main
 // actions only, peach for small highlights like tags, terracotta for anything
 // that deletes. The box's own screens use the same colours (images.py).
+@font-face {
+    font-family: 'hylia serif';
+    src: url('font/hyliaserifbeta-regular-webfont.woff2') format('woff2'),
+        url('font/hyliaserifbeta-regular-webfont.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+
+}
 
 $bg: #211d19;
 $card: #2c2620;
@@ -13,3 +21,4 @@ $accent-2: #e8bf98;    // peach
 $danger: #b5694f;
 $error-text: #eba189;  // light terracotta, readable on the dark background
 $preview-bg: #2a2520;  // the little screen in the note editor
+$primary-font: 'hylia serif', sans-serif;
