@@ -136,44 +136,22 @@
     </div>
 
     <div id="tab-notes" role="tabpanel" hidden>
-      <form id="note-form" class="note-editor">
-        <div class="note-screen" id="note-screen" title="How the note sits on the box's screen">
-          <div id="note-preview" class="note-preview bottom-right">
-            <strong id="note-preview-title"></strong>
-            <span id="note-preview-text"></span>
-          </div>
-          <!-- the upside-down copy the box draws for the other long side of the table -->
-          <div id="note-preview-flipped" class="note-preview flipped top-left" aria-hidden="true"></div>
+      <section id="note-live" class="note-live" aria-live="polite">
+        <p class="note-live-label"><span class="live-dot"></span> On screen</p>
+        <div id="note-live-note" class="note-live-note" hidden>
+          <strong id="note-live-title"></strong>
+          <p id="note-live-text"></p>
+          <p id="note-live-side" class="hint"></p>
         </div>
-        <div class="note-fields">
-          <input type="text" id="note-title" maxlength="40" placeholder="Title (optional)" autocomplete="off">
-          <textarea id="note-text" maxlength="200" rows="4" required
-            placeholder="Round 3&#10;Goblin boss: 12 HP"></textarea>
-          <div class="row note-side-row">
-            <span class="hint">Side</span>
-            <div id="note-sides" class="side-picker">
-              <button type="button" data-side="left">Left</button>
-              <button type="button" data-side="right">Right</button>
-            </div>
-          </div>
-          <p id="note-error" class="error" hidden></p>
-          <div class="actions">
-            <button type="submit" id="note-show" class="primary">Show on screen</button>
-            <button type="button" id="note-save">Save note</button>
-            <button type="button" id="note-new" hidden>New note</button>
-          </div>
-        </div>
-      </form>
-
-      <div id="note-live" class="note-live" hidden>
-        <span><span class="live-dot"></span> A note is on the screen</span>
-        <button type="button" id="note-remove" class="danger">Remove from screen</button>
-      </div>
+        <p id="note-live-none" class="hint">No note on the screen.</p>
+        <button type="button" id="note-remove" class="danger" hidden>Remove from screen</button>
+      </section>
 
       <div class="section-head">
         <h2>Saved notes</h2>
+        <button type="button" id="note-new">New note</button>
       </div>
-      <p id="saved-empty" class="hint">Save notes you use often, like a monster's HP or a reminder, and show them with one tap.</p>
+      <p id="saved-empty" class="hint">No saved notes yet. Tap New note to write one.</p>
       <div id="saved-notes" class="saved-notes"></div>
     </div>
 
@@ -201,6 +179,7 @@
 
   <template id="saved-note-template">
     <article class="saved-note">
+      <span class="sn-badge">On screen</span>
       <strong class="sn-title"></strong>
       <p class="sn-text"></p>
       <div class="actions">
@@ -449,6 +428,39 @@
     <div class="actions">
       <button type="button" id="settings-close">Close</button>
     </div>
+  </dialog>
+
+  <dialog id="note-dialog" class="note-dialog">
+    <form id="note-form">
+      <h3 id="note-dialog-title">New note</h3>
+      <input type="text" id="note-title" maxlength="40" placeholder="Title (optional)" autocomplete="off">
+      <textarea id="note-text" maxlength="200" rows="4" required
+        placeholder="Round 3&#10;Goblin boss: 12 HP"></textarea>
+      <div class="note-side-row">
+        <div>
+          <p class="hint">Side</p>
+          <div id="note-sides" class="side-picker">
+            <button type="button" data-side="left">Left</button>
+            <button type="button" data-side="right">Right</button>
+          </div>
+        </div>
+        <!-- where the note lands on the box: upright at the bottom of its side,
+             upside down at the top of the other side for the far players -->
+        <div class="note-screen" id="note-screen" title="Where the note appears on the box">
+          <div id="note-preview" class="note-preview bottom-right">
+            <strong id="note-preview-title"></strong>
+            <span id="note-preview-text"></span>
+          </div>
+          <div id="note-preview-flipped" class="note-preview flipped top-left" aria-hidden="true"></div>
+        </div>
+      </div>
+      <p id="note-error" class="error" hidden></p>
+      <div class="actions">
+        <button type="button" id="note-cancel">Cancel</button>
+        <button type="button" id="note-save">Save</button>
+        <button type="submit" id="note-save-show" class="primary">Save and show</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="help-dialog" class="help-dialog">

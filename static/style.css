@@ -484,33 +484,84 @@ body.in-session { padding-bottom: 130px; } /* keeps the last cards above the bar
   vertical-align: middle;
 }
 
-.note-editor { display: grid; gap: 16px; margin-bottom: 16px; }
-.note-fields { display: flex; flex-direction: column; gap: 10px; }
-.note-fields .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.note-side-row { display: flex; align-items: center; gap: 12px; }
+/* What's on the box right now, always at the top of the tab. */
+.note-live {
+  margin-bottom: 24px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--card);
+}
+.note-live.showing { box-shadow: 0 0 0 2px var(--accent); }
+.note-live > p { margin: 0; }
+.note-live-label { margin-bottom: 6px !important; font-size: 0.85rem; color: var(--accent); }
+.note-live:not(.showing) .note-live-label { color: var(--text); opacity: 0.7; }
+.note-live:not(.showing) .live-dot { background: var(--line); }
+.note-live-note { margin: 6px 0 10px; }
+.note-live-note strong { display: block; color: var(--accent); font-weight: normal; }
+.note-live-note p { margin: 2px 0 0; white-space: pre-wrap; }
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.saved-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+.saved-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--card);
+}
+.saved-note.live { box-shadow: 0 0 0 2px var(--accent); }
+.sn-badge {
+  display: none;
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.saved-note.live .sn-badge { display: inline-block; }
+.saved-note .sn-title { color: var(--accent); font-weight: normal; }
+.saved-note .sn-text { margin: 0 0 8px; flex: 1; white-space: pre-wrap; font-size: 0.9rem; opacity: 0.85; }
+.saved-note .actions { display: flex; gap: 6px; }
+.saved-note .actions button { flex: 1; padding: 8px; }
+
+/* The note editor popup */
+.note-dialog form { display: flex; flex-direction: column; gap: 10px; }
+.note-dialog h3 { margin-bottom: 4px; }
+.note-dialog .hint { margin: 0 0 6px; }
+.note-dialog .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.note-side-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .side-picker { display: flex; gap: 6px; }
-.side-picker button { min-width: 72px; }
+.side-picker button { min-width: 64px; }
 .side-picker button.on { background: var(--accent); color: var(--on-accent); }
 
 /* A small copy of the box's screen. --s is the scale (set in note.js); the
    sizes are the screen pixels from overlays.py. */
 .note-screen {
-  --s: 0.25;
+  --s: 0.1;
   position: relative;
+  flex: 0 0 auto;
+  width: 160px;
   aspect-ratio: 16 / 9;
-  width: 100%;
-  max-width: 640px;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #2a2520 center / cover no-repeat;
-  box-shadow: 0 0 0 1px var(--btn);
+  box-shadow: 0 0 0 1px var(--line);
 }
 .note-preview {
   position: absolute;
   max-width: calc(420px * var(--s));
   padding: calc(8px * var(--s));
-  border: calc(2px * var(--s)) solid var(--accent);
-  border-radius: calc(6px * var(--s));
+  border: 1px solid var(--accent);
+  border-radius: 2px;
   background: rgba(33, 29, 25, 0.88);
   color: var(--text);
   font: calc(24px * var(--s)) / calc(30px * var(--s)) sans-serif;
@@ -524,42 +575,6 @@ body.in-session { padding-bottom: 130px; } /* keeps the last cards above the bar
 .note-preview.top-right { top: calc(12px * var(--s)); right: calc(12px * var(--s)); }
 .note-preview.bottom-left { bottom: calc(12px * var(--s)); left: calc(12px * var(--s)); }
 .note-preview.bottom-right { bottom: calc(12px * var(--s)); right: calc(12px * var(--s)); }
-
-.note-live {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 24px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: var(--card);
-}
-.live-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.saved-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.saved-note {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px;
-  border-radius: 8px;
-  border-left: 3px solid var(--accent);
-  background: var(--card);
-}
-.saved-note.editing { box-shadow: 0 0 0 2px var(--accent); }
-.saved-note .sn-title { color: var(--accent); }
-.saved-note .sn-text { margin: 0; flex: 1; white-space: pre-wrap; font-size: 0.9rem; opacity: 0.85; }
-.saved-note .actions { display: flex; gap: 6px; }
-.saved-note .actions button { flex: 1; padding: 8px; }
 
 /* ---------- Effects tab ---------- */
 

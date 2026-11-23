@@ -25,7 +25,10 @@ def _clean_note(raw):
     if not text:
         raise ValueError("Type something for the note")
     title = " ".join(str(raw.get("title", "")).split())[:40]
-    return {"type": "note", "title": title, "text": text, "side": side_of(raw)}
+    note = {"type": "note", "title": title, "text": text, "side": side_of(raw)}
+    if raw.get("id"):
+        note["id"] = str(raw["id"])[:40]  # the saved note it came from, so the page can mark it
+    return note
 
 
 def side_of(note):
