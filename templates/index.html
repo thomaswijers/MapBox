@@ -23,19 +23,6 @@
   </header>
 
   <main>
-    <section id="signin-banner" class="signin-banner" hidden>
-      <div id="signin-ask">
-        <strong>Want to upload maps?</strong>
-        <p>This sign-in window can't pick files. Tap Connect, then open Chrome and go to
-          <b>{{ hotspot_address }}</b>, or scan the right-hand QR code on the box.
-          Showing maps works right here.</p>
-        <button type="button" id="signin-connect" class="primary">Connect</button>
-      </div>
-      <p id="signin-done" hidden>
-        <strong>Connected.</strong> This window may close by itself. Now open Chrome and go to
-        <b>{{ hotspot_address }}</b>. While your phone is on this Wi-Fi, other apps have no internet.
-      </p>
-    </section>
 
     <nav class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="maps" aria-selected="true">Maps</button>
@@ -317,9 +304,6 @@
       <form id="preview-show-form" class="show-form" method="post">
         <button class="primary">Show on box</button>
       </form>
-      <form id="preview-show-nogrid-form" class="show-form" method="post">
-        <button>Show without grid</button>
-      </form>
       <button type="button" id="preview-close">Close</button>
     </div>
   </dialog>
@@ -475,9 +459,9 @@
       the box's Wi-Fi. Your phone then shows "Sign in to Wi-Fi network": tap it to open Map Box.</p>
 
     <h4>Uploading maps</h4>
-    <p>The sign-in window can't pick files. Tap <b>Connect</b> in the banner at the top, then open
-      Chrome and go to <b>{{ hotspot_address }}</b> (or scan the right QR code). While connected, your
-      phone's other apps have no internet; leave the box's Wi-Fi to get it back.</p>
+    <p>The sign-in window can't pick files. In your phone's Wi-Fi settings, choose to stay connected to
+      the box's Wi-Fi even though it has no internet, then open Chrome and go to <b>{{ hotspot_name }}/</b>
+      (with the slash, or scan the right QR code). If that doesn't open, <b>{{ hotspot_address }}</b> always works. Leave the box's Wi-Fi to get your internet back.</p>
     <p>Choose files, then rotate or crop them, give them a name and tags, and pick the grid:
       light lines for most maps, dark lines for very bright maps, or none if the map has its own grid.</p>
 

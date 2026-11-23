@@ -18,8 +18,9 @@ import effects as map_effects
 import images
 import library
 import overlays as overlay_types
-from config import (CACHE_DIR, CUSTOM_BLANK_FILE, GRID_PX, GRID_STYLES, HOSTAPD_CONF,
-                    HOTSPOT_ADDRESS, ON_PI, SCREEN_H, SCREEN_W, STATE_FILE)
+from config import (BLANK_PICTURE, CACHE_DIR, CUSTOM_BLANK_FILE, GRID_PX, GRID_STYLES, HOSTAPD_CONF,
+                    HOTSPOT_NAME, ON_PI, SCREEN_H, SCREEN_W, STATE_FILE,
+                    WELCOME_PICTURE)
 from storage import lock, read_json, write_json
 
 # Rendered images are kept in a folder named after the screen and grid settings,
@@ -162,12 +163,20 @@ def blank():
 
 
 def blank_image():
-    """The blank screen: the picture chosen in Settings, fitted to the screen, or the dim die."""
-    if not os.path.isfile(BLANK_IMAGE):
-        if os.path.isfile(CUSTOM_BLANK_FILE):
-            images.render_for_screen(CUSTOM_BLANK_FILE, BLANK_IMAGE, "none")
-        else:
-            images.blank_screen(BLANK_IMAGE)
+    """The blank screen: the picture chosen in Settings, else static/screens/blank.jpg,
+    fitted to the screen. A picture that can't be opened is skipped; with none left
+    the dim die is drawn. Redrawn when a picture is newer than the last render."""
+    for source in (CUSTOM_BLANK_FILE, BLANK_PICTURE):
+        if not os.path.isfile(source):
+            continue
+        if os.path.isfile(BLANK_IMAGE) and os.path.getmtime(BLANK_IMAGE) >= os.path.getmtime(source):
+            return BLANK_IMAGE
+        try:
+            images.render_for_screen(source, BLANK_IMAGE, "none")
+            return BLANK_IMAGE
+        except images.BAD_PICTURE:
+            continue
+    images.blank_screen(BLANK_IMAGE)
     return BLANK_IMAGE
 
 
@@ -217,7 +226,7 @@ def hotspot_details():
 def welcome():
     """Shows how to join the box's Wi-Fi and open the page."""
     ssid, password = hotspot_details()
-    images.welcome_screen(WELCOME_IMAGE, ssid, password, HOTSPOT_ADDRESS)
+    images.welcome_screen(WELCOME_IMAGE, ssid, password, HOTSPOT_NAME, WELCOME_PICTURE)
     _update_state(kind="welcome", map=None, grid=None)
     _refresh()
 

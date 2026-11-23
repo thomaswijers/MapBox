@@ -17,8 +17,9 @@ import notes
 import overlays
 import screen
 import security
-from config import (CACHE_DIR, CUSTOM_BLANK_FILE, EFFECTS, GRID_CHOICES, GRID_PX, GRID_STYLES, HOTSPOT_ADDRESS, MAP_DIR, ON_PI,
-                    PIN_UNLOCK_SECONDS, SCREEN_H, SCREEN_W, STRIPE_GAP, STRIPE_WIDTH)
+from config import (CACHE_DIR, CUSTOM_BLANK_FILE, EFFECTS, GRID_CHOICES, GRID_PX, GRID_STYLES,
+                    HOTSPOT_ADDRESS, HOTSPOT_NAME, MAP_DIR, ON_PI, PIN_UNLOCK_SECONDS, SCREEN_H,
+                    SCREEN_W, STRIPE_GAP, STRIPE_WIDTH)
 
 MAX_MAP_BYTES = 25 * 1024 * 1024
 
@@ -99,22 +100,12 @@ def image_format(data):
 
 # ---------- captive portal ----------
 
-# Phones that tapped Connect in the sign-in window. Kept in memory: after a
-# restart a phone simply gets the sign-in notification again.
-connected_phones = set()
-
-
-def client_ip():
-    return (request.remote_addr or "").removeprefix("::ffff:")  # IPv4 arriving on the IPv6 socket
-
-
 @app.before_request
 def captive_portal():
     """Phones test their connection by opening a known website, which the box's
     Wi-Fi points at the Pi (deploy/dnsmasq-mapbox.conf). Redirecting that test to
-    Map Box makes the phone show 'Sign in to Wi-Fi network'. Once the phone tapped
-    Connect, the test gets the answer meaning 'internet works', so the phone uses
-    this Wi-Fi normally and Chrome can open Map Box."""
+    Map Box makes the phone show 'Sign in to Wi-Fi network'. To use Map Box in
+    Chrome, choose to stay connected in the phone's Wi-Fi options."""
     host = request.host
     if host.startswith("["):
         return None  # an IPv6 address
@@ -124,28 +115,15 @@ def captive_portal():
         return None
     except ValueError:
         pass
-    if name == "localhost" or name.endswith(".local"):
+    if name in ("localhost", HOTSPOT_NAME) or name.endswith(".local"):
         return None
-    if client_ip() in connected_phones:
-        if "apple" in name:
-            return "<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>"
-        if "msft" in name:
-            return "Microsoft Connect Test"
-        return "", 204
-    return redirect(f"http://{HOTSPOT_ADDRESS}/", 302)
-
-
-@app.post("/connect")
-def connect_phone():
-    connected_phones.add(client_ip())
-    return "", 204
+    return redirect(f"http://{HOTSPOT_NAME}/", 302)
 
 
 # ---------- PIN lock ----------
 
-# What works without the PIN: the lock screen's own files, entering the PIN,
-# and the Connect button of the phone's sign-in window.
-OPEN_ENDPOINTS = {"static", "unlock", "connect_phone"}
+# What works without the PIN: the lock screen's own files and entering the PIN.
+OPEN_ENDPOINTS = {"static", "unlock"}
 
 
 @app.before_request
@@ -157,7 +135,7 @@ def require_pin():
         return None
     if session.get("unlocked_until", 0) < time.time():
         if request.endpoint == "index":
-            return render_template("locked.html", hotspot_address=HOTSPOT_ADDRESS)
+            return render_template("locked.html")
         return jsonify(pin_required=True,
                        message="The PIN has expired. Reload the page and enter it again."), 403
     session["unlocked_until"] = time.time() + PIN_UNLOCK_SECONDS
@@ -198,7 +176,7 @@ def index():
     current = screen.current_map()
     return render_template(
         "index.html", maps=maps, sort=sort, tag=tag, untagged=untagged, all_tags=all_tags,
-        groups=group_list, grid_px=GRID_PX, current=current, hotspot_address=HOTSPOT_ADDRESS,
+        groups=group_list, grid_px=GRID_PX, current=current, hotspot_name=HOTSPOT_NAME, hotspot_address=HOTSPOT_ADDRESS,
         storage=storage_info(), map_count=len(all_maps),
         custom_blank=os.path.isfile(CUSTOM_BLANK_FILE),
         config={**CLIENT_CONFIG, "tags": all_tags, "current": current,
@@ -297,9 +275,8 @@ def delete(map_id):
 
 @app.post("/show/<map_id>")
 def show(map_id):
-    """?grid=none (or another choice) changes the grid for this one Show."""
     entry_or_404(map_id)
-    screen.show(map_id, grid_choice(request.args.get("grid"), default=None))
+    screen.show(map_id)
     return "", 204
 
 

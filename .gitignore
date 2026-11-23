@@ -1,0 +1,14 @@
+# Made by Python when the app runs
+__pycache__/
+
+# Rendered screen images, remade whenever they're needed
+cache/
+
+# What the screen shows right now
+state.json
+
+# The PIN hash and the login cookie secret: private to each install
+settings.json
+
+# Maps, thumbnails, groups and notes uploaded while testing on this PC
+maps/

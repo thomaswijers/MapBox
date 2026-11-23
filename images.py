@@ -31,15 +31,25 @@ def map_rect(image_w, image_h):
     return (SCREEN_W - w) // 2, (SCREEN_H - h) // 2, w, h
 
 
-def render_for_screen(source, out, grid):
-    """Fits the map on a screen-sized black canvas and draws the grid over the map.
-    `grid` is a key of GRID_STYLES, or "none" for no grid."""
+# What a picture file can go wrong with: missing, not an image, damaged, absurdly large.
+BAD_PICTURE = (OSError, ValueError, Image.DecompressionBombError)
+
+
+def fit_to_screen(source):
+    """The picture fitted and centred on a screen-sized black canvas: (image, rect)."""
     with Image.open(source) as original:
         img = original.convert("RGB")
     x0, y0, w, h = map_rect(img.width, img.height)
     canvas = Image.new("RGB", (SCREEN_W, SCREEN_H), "black")
     canvas.paste(img.resize((w, h), Image.LANCZOS), (x0, y0))
-    save_jpeg(draw_grid(canvas, (x0, y0, w, h), grid), out)
+    return canvas, (x0, y0, w, h)
+
+
+def render_for_screen(source, out, grid):
+    """Fits the map on a screen-sized black canvas and draws the grid over the map.
+    `grid` is a key of GRID_STYLES, or "none" for no grid."""
+    canvas, rect = fit_to_screen(source)
+    save_jpeg(draw_grid(canvas, rect, grid), out)
 
 
 def draw_grid(img, rect, grid):
@@ -194,24 +204,48 @@ def wifi_qr_text(ssid, password):
     return f"WIFI:T:WPA;S:{escape(ssid)};P:{escape(password)};;"
 
 
-def welcome_screen(out, ssid, password, address):
-    """Start-up screen: how to join the box's Wi-Fi and open the page."""
+def welcome_background():
+    """The default look of the welcome screen, without the Wi-Fi details
+    (static/screens/welcome.jpg was made from this)."""
     img = Image.new("RGB", (SCREEN_W, SCREEN_H), BACKGROUND)
-    pen = ImageDraw.Draw(img)
-    _centered(pen, 90, "Map Box", font(110), ACCENT)
+    _centered(ImageDraw.Draw(img), 90, "Map Box", font(110), ACCENT)
+    return img
 
-    url = f"http://{address}"
+
+def welcome_screen(out, ssid, password, address, background=None):
+    """Start-up screen: how to join the box's Wi-Fi and open the page, drawn on top
+    of the picture `background` (or the default look if it's missing or broken)."""
+    try:
+        img = fit_to_screen(background)[0] if background else welcome_background()
+    except BAD_PICTURE:
+        img = welcome_background()
+
+    url = f"http://{address}/"
     steps = []
     if ssid:
         wifi_text = f"Wi-Fi: {ssid}" + (f"   Password: {password}" if password else "")
         steps.append(("1. Join the Wi-Fi", wifi_text, wifi_qr_text(ssid, password) if password else None))
-    steps.append((f"{len(steps) + 1}. Open Map Box", url, url))
+    steps.append((f"{len(steps) + 1}. Open Map Box", f"{address}/", url))  # the slash keeps Chrome from searching
 
     qr_size = 380
     column_w = SCREEN_W // len(steps)
+    title_font, detail_font = font(52), font(38)
+    # A dark panel behind each step keeps the text readable on any picture;
+    # on the default background it's invisible.
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    pen = ImageDraw.Draw(layer)
     for i, (title, detail, qr_data) in enumerate(steps):
         cx = column_w * i + column_w // 2
-        title_font, detail_font = font(52), font(38)
+        has_qr = bool(qrcode and qr_data)
+        detail_y = 400 + qr_size + 40 if has_qr else 420
+        half_w = max(pen.textlength(t, font=f) for t, f in ((title, title_font), (detail, detail_font))) / 2
+        half_w = max(half_w, qr_size / 2) + 30
+        pen.rounded_rectangle((cx - half_w, 270, cx + half_w, detail_y + 70), radius=16, fill=(*BACKGROUND, 215))
+    img = Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+    pen = ImageDraw.Draw(img)
+    for i, (title, detail, qr_data) in enumerate(steps):
+        cx = column_w * i + column_w // 2
         pen.text((cx - pen.textlength(title, font=title_font) / 2, 300), title, font=title_font, fill=TEXT)
         if qrcode and qr_data:
             img.paste(_qr(qr_data, qr_size), (cx - qr_size // 2, 400))
@@ -223,7 +257,8 @@ def welcome_screen(out, ssid, password, address):
 
 
 def blank_screen(out):
-    """Hides the map from the players: a dim twenty-sided die and the name on a dark background."""
+    """Hides the map from the players: a dim twenty-sided die and the name on a dark
+    background (static/screens/blank.jpg was made from this; used if that file is broken)."""
     img = Image.new("RGB", (SCREEN_W, SCREEN_H), BACKGROUND)
     pen = ImageDraw.Draw(img)
     dim_accent, dim_text = (66, 84, 62), (92, 84, 72)  # kept dark so it doesn't distract

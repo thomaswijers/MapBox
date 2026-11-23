@@ -27,15 +27,3 @@ form.addEventListener('submit', async e => {
   input.focus();
 });
 
-// Android's sign-in window can't pick files: offer Connect, as on the main page
-// (see signin.js). "#signin" at the end of the address shows it for testing.
-if (navigator.userAgent.includes('; wv)') || location.hash === '#signin') {
-  $('signin-banner').hidden = false;
-  $('signin-connect').addEventListener('click', async () => {
-    const res = await post('/connect');
-    if (res?.ok) {
-      $('signin-ask').hidden = true;
-      $('signin-done').hidden = false;
-    }
-  });
-}

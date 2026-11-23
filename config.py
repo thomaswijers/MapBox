@@ -41,6 +41,7 @@ THUMB_W = 480  # width of the small images in the map list
 # The Pi's own Wi-Fi network (made by deploy/setup-hotspot.sh).
 HOSTAPD_CONF = "/etc/hostapd/hostapd.conf"
 HOTSPOT_ADDRESS = "10.42.0.1"
+HOTSPOT_NAME = "mapbox.lan"  # points at HOTSPOT_ADDRESS (deploy/dnsmasq-mapbox.conf)
 
 # PIN for deleting maps, restoring backups and shutting down, until it's changed in Settings.
 DEFAULT_PIN = "1234"
@@ -56,6 +57,11 @@ GROUPS_FILE = os.path.join(MAP_DIR, "groups.json")
 NOTES_FILE = os.path.join(MAP_DIR, "notes.json")
 STATE_FILE = os.path.join(BASE_DIR, "state.json")
 CUSTOM_BLANK_FILE = os.path.join(MAP_DIR, "blank-screen.jpg")  # picture chosen in Settings
+# Pictures for the box's own screens, replaceable with any image (fitted to the screen).
+# The welcome screen draws the QR codes and Wi-Fi details on top of its picture.
+SCREENS_DIR = os.path.join(BASE_DIR, "static", "screens")
+BLANK_PICTURE = os.path.join(SCREENS_DIR, "blank.jpg")
+WELCOME_PICTURE = os.path.join(SCREENS_DIR, "welcome.jpg")
 SETTINGS_FILE = os.path.join(BASE_DIR, "settings.json")
 
 # fbi is only installed on the Pi; on the PC the app runs without a screen.

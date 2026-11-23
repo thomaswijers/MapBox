@@ -80,18 +80,6 @@ button.loading::before {
 }
 button.loading:disabled { opacity: 1; cursor: progress; }
 
-/* ---------- sign-in window banner ---------- */
-
-.signin-banner {
-  margin-bottom: 16px;
-  padding: 12px 14px;
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  background: var(--card);
-}
-.signin-banner p { margin: 6px 0 10px; }
-.signin-banner #signin-done { margin: 0; }
-
 /* ---------- upload ---------- */
 
 .upload { margin-bottom: 24px; }
