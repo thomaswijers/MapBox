@@ -2,7 +2,7 @@
 
 The screen state (state.json) says what's showing and which overlays are on top:
   {"kind": "map" | "blank" | "welcome" | "message",
-   "map": map id or None, "grid": one-off grid choice or None,
+   "map": map id or None,
    "overlays": {name: overlay}}
 """
 import glob
@@ -41,7 +41,7 @@ def state():
     s = read_json(STATE_FILE, {})
     if "kind" not in s:  # state.json from before overlays: {"current": map id}
         s = {"kind": "map" if s.get("current") else "blank", "map": s.get("current")}
-    return {"map": None, "grid": None, "overlays": {}, **s}
+    return {"map": None, "overlays": {}, **s}
 
 
 def _update_state(**changes):
@@ -74,7 +74,7 @@ def prepare_cache():
 
 
 def screen_image(map_id, entry, grid=None):
-    """The map fitted to the screen with its grid (or `grid`, to override it once), cached."""
+    """The map fitted to the screen with its grid (or `grid` instead, e.g. "none"), cached."""
     grid = grid or library.grid_of(entry)
     path = os.path.join(RENDER_DIR, f"{map_id}-{grid}.jpg")
     with _render_lock:
@@ -111,12 +111,12 @@ def _refresh():
     screen, with the overlays on top."""
     s = state()
     if s["kind"] == "map" and library.get(s["map"]) is None:
-        s = _update_state(kind="blank", map=None, grid=None)  # the map was deleted
+        s = _update_state(kind="blank", map=None)  # the map was deleted
 
     img = None  # set when something has to be drawn on top of a cached image
     if s["kind"] == "map":
         entry = library.get(s["map"])
-        grid = s["grid"] or library.grid_of(entry)
+        grid = library.grid_of(entry)
         if entry.get("effects"):
             # Effects go under the grid lines, so start from the map without a grid.
             rect = map_effects.rect_of(entry)
@@ -126,7 +126,7 @@ def _refresh():
             img = images.draw_effect_legend(img, entry["effects"])
             base = None
         else:
-            base = screen_image(s["map"], entry, grid)
+            base = screen_image(s["map"], entry)
     elif s["kind"] == "welcome":
         _display(WELCOME_IMAGE)
         return
@@ -145,9 +145,9 @@ def _refresh():
     _display(base)
 
 
-def show(map_id, grid=None):
-    """Shows a map. `grid` overrides its grid choice for this one time."""
-    _update_state(kind="map", map=map_id, grid=grid)
+def show(map_id):
+    """Shows a map with its own grid choice."""
+    _update_state(kind="map", map=map_id)
     _refresh()
 
 
@@ -158,7 +158,7 @@ def redraw_if_showing(map_id):
 
 
 def blank():
-    _update_state(kind="blank", map=None, grid=None)
+    _update_state(kind="blank", map=None)
     _refresh()
 
 
@@ -227,7 +227,7 @@ def welcome():
     """Shows how to join the box's Wi-Fi and open the page."""
     ssid, password = hotspot_details()
     images.welcome_screen(WELCOME_IMAGE, ssid, password, HOTSPOT_NAME, WELCOME_PICTURE)
-    _update_state(kind="welcome", map=None, grid=None)
+    _update_state(kind="welcome", map=None)
     _refresh()
 
 
@@ -243,7 +243,7 @@ def shut_down():
     images.message_screen(MESSAGE_IMAGE, "Shutting down",
                           "Unplug the box when the green light on the Pi stops blinking.")
     _display(MESSAGE_IMAGE)
-    _update_state(kind="message", map=None, grid=None)
+    _update_state(kind="message", map=None)
     if ON_PI:
         subprocess.Popen(["systemctl", "poweroff"])
     else:

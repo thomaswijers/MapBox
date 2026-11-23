@@ -1,14 +1,12 @@
 import { $, withLoading } from './util.js';
 import { askConfirm, errorText, tell } from './dialogs.js';
-import { withPin } from './pin.js';
+import { post } from './api.js';
 
 const dialog = $('settings-dialog');
 
 $('settings-btn').addEventListener('click', () => dialog.showModal());
-$('settings-close').addEventListener('click', () => dialog.close());
 
 $('help-btn').addEventListener('click', () => $('help-dialog').showModal());
-$('help-close').addEventListener('click', () => $('help-dialog').close());
 
 // ---------- backup ----------
 
@@ -21,9 +19,8 @@ restoreInput.addEventListener('change', async () => {
   body.append('file', file);
   restoreInput.disabled = true;
   const res = await withLoading($('restore-btn'), 'Restoring...',
-    () => withPin('Enter the PIN to restore a backup.', () => fetch('/restore', { method: 'POST', body })));
+    () => post('/restore', body));
   restoreInput.disabled = false;
-  if (res === undefined) return;
   if (!res?.ok) {
     await tell('Could not restore the backup', await errorText(res));
     return;
@@ -56,8 +53,7 @@ $('pin-change-form').addEventListener('submit', async e => {
   const body = new FormData();
   body.append('pin', pin);
   const res = await withLoading($('pin-change-btn'), 'Saving...',
-    () => withPin('Enter the current PIN to change it.', () => fetch('/pin', { method: 'POST', body })));
-  if (res === undefined) return;
+    () => post('/pin', body));
   if (res?.ok) {
     e.target.reset();
     status.textContent = 'PIN changed.';
@@ -77,8 +73,7 @@ $('shutdown-btn').addEventListener('click', async () => {
     danger: true,
   });
   if (!sure) return;
-  const res = await withPin('Enter the PIN to shut down the box.', () => fetch('/shutdown', { method: 'POST' }));
-  if (res === undefined) return;
+  const res = await post('/shutdown');
   if (res?.ok) {
     dialog.close();
     await tell('Shutting down', 'Unplug the box when the green light on the Pi stops blinking, in about 20 seconds.');

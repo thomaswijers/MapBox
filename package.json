@@ -1,0 +1,12 @@
+{
+  "name": "mapbox",
+  "private": true,
+  "description": "Compiles the page's styles: static/style/index.scss -> static/style/index.css",
+  "scripts": {
+    "css": "sass --no-source-map static/style/index.scss static/style/index.css",
+    "css:watch": "sass --no-source-map --watch static/style/index.scss static/style/index.css"
+  },
+  "devDependencies": {
+    "sass": "^1.108.2"
+  }
+}

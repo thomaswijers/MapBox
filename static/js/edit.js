@@ -1,5 +1,6 @@
 import { $, CONFIG, parseTags, withLoading } from './util.js';
 import { askConfirm } from './dialogs.js';
+import { get, post } from './api.js';
 import { buildPicker } from './tag-picker.js';
 import { MAX_IMAGE_PX, renderImage, toJpeg } from './image.js';
 import { openCrop } from './crop.js';
@@ -37,7 +38,7 @@ function paintPicture() {
 // The full-size picture is only downloaded when it's actually being changed.
 async function loadPicture() {
   if (!picture) {
-    const blob = await fetch('/maps/' + mapId).then(res => res.blob());
+    const blob = await (await get('/maps/' + mapId)).blob();
     picture = { bitmap: await createImageBitmap(blob), rotation: 0, crop: null };
   }
   return picture;
@@ -82,17 +83,16 @@ undoButton.addEventListener('click', () => {
   paintPicture();
 });
 
-$('edit-cancel').addEventListener('click', () => dialog.close());
 
 async function save() {
   if (pictureChanged()) {
     const image = renderImage(picture.bitmap, picture.rotation, picture.crop, MAX_IMAGE_PX, MAX_IMAGE_PX);
     const body = new FormData();
     body.append('file', await toJpeg(image), 'map.jpg');
-    const res = await fetch('/replace/' + mapId, { method: 'POST', body }).catch(() => null);
+    const res = await post('/replace/' + mapId, body);
     if (!res?.ok) return res;
   }
-  return fetch('/edit/' + mapId, { method: 'POST', body: new FormData(form) }).catch(() => null);
+  return post('/edit/' + mapId, new FormData(form));
 }
 
 form.addEventListener('submit', async e => {

@@ -1,15 +1,15 @@
-import { $, post, withLoading } from './util.js';
+import { $, withLoading } from './util.js';
 
+// The PIN popup, for when the PIN expires while the page is open (see api.js).
 const dialog = $('pin-dialog');
 const form = $('pin-form');
 const input = $('pin-input');
-const reasonText = $('pin-reason');
 const error = $('pin-error');
 const submit = $('pin-submit');
 let finish = null; // resolves the promise from askForPin
 
-function askForPin(reason) {
-  reasonText.textContent = reason;
+/** Asks for the PIN. Resolves true once it's accepted, false if cancelled. */
+export function askForPin() {
   input.value = '';
   error.hidden = true;
   dialog.showModal();
@@ -20,7 +20,9 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   const body = new FormData();
   body.append('pin', input.value);
-  const res = await withLoading(submit, 'Checking...', () => post('/unlock', body));
+  // A plain fetch: /unlock itself never asks for the PIN.
+  const res = await withLoading(submit, 'Checking...',
+    () => fetch('/unlock', { method: 'POST', body }).catch(() => null));
   if (res?.ok) {
     finish?.(true);
     finish = null;
@@ -33,24 +35,7 @@ form.addEventListener('submit', async e => {
   input.focus();
 });
 
-$('pin-cancel').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
   finish?.(false);
   finish = null;
 });
-
-/**
- * Runs `request` (a function that returns a fetch promise). If the box wants the
- * PIN first, asks for it and runs the request again. Once the PIN is entered it
- * counts until the browser is closed.
- * Resolves with the response, null if the box couldn't be reached, or
- * undefined if the user cancelled the PIN question.
- */
-export async function withPin(reason, request) {
-  let res = await request().catch(() => null);
-  while (res?.status === 403 && (await res.clone().json().catch(() => ({}))).pin_required) {
-    if (!await askForPin(reason)) return undefined;
-    res = await request().catch(() => null);
-  }
-  return res;
-}

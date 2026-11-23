@@ -1,6 +1,7 @@
 import { $, CONFIG, withLoading } from './util.js';
 import { askConfirm, errorText, tell, waitForChoice } from './dialogs.js';
 import { drawGrid } from './screen-preview.js';
+import { get, postJson } from './api.js';
 
 // The Effects tab: paint fog, fire, ... on the grid squares of the map on screen.
 // Changes stay on the phone until Save effects; then the box redraws once.
@@ -69,7 +70,7 @@ async function load(mapId) {
   }
   $('fx-map-name').textContent = CONFIG.maps.find(m => m.id === mapId)?.name || 'this map';
   $('fx-loading').hidden = false;
-  const res = await fetch('/effects/' + mapId).catch(() => null);
+  const res = await get('/effects/' + mapId);
   if (!res?.ok) {
     $('fx-loading').hidden = true;
     await tell('Could not load the effects', await errorText(res));
@@ -303,11 +304,7 @@ $('fx-clear').addEventListener('click', async () => {
 
 saveButton.addEventListener('click', async () => {
   const sent = copy(effects);
-  const res = await withLoading(saveButton, 'Saving...', () => fetch('/effects/' + map.id, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ effects: sent }),
-  }).catch(() => null));
+  const res = await withLoading(saveButton, 'Saving...', () => postJson('/effects/' + map.id, { effects: sent }));
   if (!res?.ok) {
     await tell('Could not save the effects', await errorText(res));
     updateButtons();

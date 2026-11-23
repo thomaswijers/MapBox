@@ -1,0 +1,223 @@
+// The page itself: colours, text, buttons, form fields, the header and the tabs.
+@use 'variables' as *;
+
+/* ---------- base ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: $bg;
+  color: $text;
+  font-family: Georgia, serif;
+}
+
+header, main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  color: $accent;
+  margin: 0;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: $btn;
+  color: $text;
+  cursor: pointer;
+}
+
+button.primary {
+  background: $accent;
+  color: $on-accent;
+}
+
+button.danger {
+  background: $danger;
+}
+
+button.ghost {
+  background: transparent;
+  border: 1px solid $line;
+  color: $text;
+}
+
+/* e.g. a note is on screen */
+button.ghost.active {
+  background: $accent;
+  color: $on-accent;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+input[type="text"], input[type="search"], input[type="password"], select, textarea {
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: $card;
+  color: $text;
+}
+
+.hint {
+  opacity: 0.7;
+  font-size: 0.85rem;
+}
+
+.error {
+  color: $error-text;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- spinners ---------- */
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba($text, 0.25);
+  border-top-color: $accent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+button.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button.loading::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+button.loading:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+/* ---------- header, sections, links styled as buttons ---------- */
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: $accent;
+}
+
+/* hidden from view but still tappable through its label (unlike display: none) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+a.button, label.button {
+  white-space: nowrap;
+  display: inline-block;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 6px;
+  background: $btn;
+  color: $text;
+  text-decoration: none;
+  text-align: center;
+}
+
+/* ---------- tabs ---------- */
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid $btn;
+}
+
+.tabs button {
+  flex: 1;
+  background: none;
+  color: $text;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  opacity: 0.7;
+}
+
+.tabs button[aria-selected="true"] {
+  border-bottom-color: $accent;
+  color: $accent;
+  opacity: 1;
+}
+
+/* ---------- tag buttons ---------- */
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.picker button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.picker button.on {
+  background: $accent;
+  color: $on-accent;
+}

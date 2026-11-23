@@ -1,0 +1,135 @@
+// The rows of Maps, Sessions and saved Notes, which all look the same.
+@use 'variables' as *;
+
+/* ---------- lists (maps, sessions, saved notes) ---------- */
+
+/* One row per item. The row that's live (on screen, playing) gets a sage bar,
+   a lighter background and its badge. */
+.list {
+  margin-top: 12px;
+  border-top: 1px solid $btn;
+}
+
+.list-row {
+  display: flex;
+  flex-wrap: wrap; /* on a phone the buttons move under the text */
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 4px 10px 12px;
+  border-bottom: 1px solid $btn;
+  border-left: 3px solid transparent;
+}
+
+.list-row.live {
+  border-left-color: $accent;
+  background: $card;
+}
+
+.row-thumb {
+  flex: none;
+  width: 120px;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: black;
+}
+
+.row-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.row-body {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.row-title {
+  display: block;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: normal;
+  color: $accent;
+  word-break: break-word;
+}
+
+.row-body .hint {
+  margin: 2px 0 0;
+}
+
+.row-badge {
+  display: none;
+  margin-bottom: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: $accent;
+  color: $on-accent;
+}
+
+.list-row.live .row-badge {
+  display: inline-block;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.row-actions button {
+  padding: 6px 12px;
+}
+
+/* stronger than button.ghost */
+button.danger-text {
+  color: $error-text;
+}
+
+/* Maps: the thumbnail opens the preview; a search result flashes. */
+.map-card .preview {
+  cursor: zoom-in;
+}
+
+.map-card.highlight {
+  box-shadow: inset 0 0 0 2px $accent;
+}
+
+.map-card .tag-list {
+  margin: 4px 0 0;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+
+.tag-list span {
+  font-size: 0.75rem;
+  background: $btn;
+  color: $accent-2;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions > * {
+  flex: 1;
+}
+
+.actions button {
+  width: 100%;
+}
+
+.empty {
+  opacity: 0.7;
+}

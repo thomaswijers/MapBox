@@ -1,5 +1,6 @@
 import { $, CONFIG, withLoading } from './util.js';
-import { askConfirm, errorText, tell } from './dialogs.js';
+import { confirmDelete, errorText, tell } from './dialogs.js';
+import { postJson } from './api.js';
 import { current, removeOverlay, setOverlay } from './overlays.js';
 
 // The Notes tab. The tab itself is for showing: what's on the box now (top) and
@@ -79,18 +80,13 @@ function render() {
 }
 
 async function deleteNote(note) {
-  const ok = await askConfirm({
+  const deleted = await confirmDelete({
     title: 'Delete this note?',
     text: (note.title || note.text) + (note.id === liveId() ? ' (it stays on the screen until you remove it)' : ''),
-    confirm: 'Delete',
-    danger: true,
+    url: `/notes/${note.id}/delete`,
+    failed: 'Could not delete the note',
   });
-  if (!ok) return;
-  const res = await fetch(`/notes/${note.id}/delete`, { method: 'POST' }).catch(() => null);
-  if (!res?.ok) {
-    await tell('Could not delete the note', await errorText(res));
-    return;
-  }
+  if (!deleted) return;
   saved = saved.filter(n => n.id !== note.id);
   render();
 }
@@ -143,10 +139,8 @@ document.addEventListener('screenchange', e => showMapBehindPreview(e.detail));
 /** Saves the note in the popup. Resolves with the saved note, or null on failure. */
 async function save(button) {
   if (!form.reportValidity()) return null;
-  const body = JSON.stringify({ id: editingId, title: titleInput.value, text: textInput.value, side });
-  const res = await withLoading(button, 'Saving...', () => fetch('/notes', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
-  }).catch(() => null));
+  const res = await withLoading(button, 'Saving...',
+    () => postJson('/notes', { id: editingId, title: titleInput.value, text: textInput.value, side }));
   if (!res?.ok) {
     error.textContent = await errorText(res);
     error.hidden = false;
@@ -171,7 +165,6 @@ form.addEventListener('submit', async e => {
   else render();
 });
 
-$('note-cancel').addEventListener('click', () => dialog.close());
 $('note-new').addEventListener('click', () => openEditor(null));
 sides.addEventListener('click', e => {
   const button = e.target.closest('button');

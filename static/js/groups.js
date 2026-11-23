@@ -1,5 +1,6 @@
 import { $, CONFIG, withLoading } from './util.js';
-import { askConfirm, errorText, tell } from './dialogs.js';
+import { confirmDelete, errorText } from './dialogs.js';
+import { postJson } from './api.js';
 import { playingId, startSession, stopSession } from './session.js';
 
 // Sessions: the list and the editor. In the code and files a session is a
@@ -110,11 +111,8 @@ function openEditor(group) {
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const res = await withLoading($('group-save'), 'Saving...', () => fetch('/groups', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id: editingId, name: nameInput.value, maps: chosen }),
-  }).catch(() => null));
+  const res = await withLoading($('group-save'), 'Saving...',
+    () => postJson('/groups', { id: editingId, name: nameInput.value, maps: chosen }));
   if (res?.ok) {
     location.reload();
     return;
@@ -123,21 +121,15 @@ form.addEventListener('submit', async e => {
   $('group-error').hidden = false;
 });
 
-$('group-cancel').addEventListener('click', () => dialog.close());
-
 async function deleteGroup(group) {
-  const sure = await askConfirm({
+  const deleted = await confirmDelete({
     title: 'Delete this session?',
     text: `"${group.name}" will be removed. Its maps stay on the box.`,
     confirm: 'Delete session',
-    danger: true,
+    url: `/groups/${group.id}/delete`,
+    failed: 'Could not delete the session',
   });
-  if (!sure) return;
-  const res = await fetch(`/groups/${group.id}/delete`, { method: 'POST' }).catch(() => null);
-  if (!res?.ok) {
-    await tell('Could not delete the session', await errorText(res));
-    return;
-  }
+  if (!deleted) return;
   if (playingId() === group.id) stopSession();
   location.reload();
 }
@@ -159,7 +151,7 @@ rows.forEach(row => {
 function markPlaying(id) {
   for (const row of rows) {
     const playing = row.dataset.id === id;
-    row.classList.toggle('playing', playing);
+    row.classList.toggle('live', playing);
     row.querySelector('.play-group').textContent = playing ? 'Stop' : 'Play';
   }
 }

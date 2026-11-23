@@ -1,18 +1,4 @@
 @charset "UTF-8";
-/* Dark walnut with pastel sage: green is for the main actions only, peach for
-   small highlights like tags, terracotta for anything that deletes. */
-:root {
-  --bg: #211d19;
-  --card: #2c2620;
-  --btn: #3b342c;
-  --line: #625a4e; /* outlines of quiet buttons */
-  --text: #ede4d3;
-  --accent: #a8cc9c;
-  --on-accent: #211d19;
-  --accent-2: #e8bf98;
-  --danger: #b5694f;
-}
-
 /* ---------- base ---------- */
 * {
   box-sizing: border-box;
@@ -24,8 +10,8 @@
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
+  background: #211d19;
+  color: #ede4d3;
   font-family: Georgia, serif;
 }
 
@@ -44,7 +30,7 @@ header {
 }
 
 h1 {
-  color: var(--accent);
+  color: #a8cc9c;
   margin: 0;
 }
 
@@ -56,30 +42,32 @@ button {
   padding: 10px;
   border: 0;
   border-radius: 6px;
-  background: var(--btn);
-  color: var(--text);
+  background: #3b342c;
+  color: #ede4d3;
   cursor: pointer;
 }
 
 button.primary {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: #a8cc9c;
+  color: #211d19;
 }
 
 button.danger {
-  background: var(--danger);
+  background: #b5694f;
 }
 
 button.ghost {
   background: transparent;
-  border: 1px solid var(--line);
-  color: var(--text);
+  border: 1px solid #625a4e;
+  color: #ede4d3;
 }
 
+/* e.g. a note is on screen */
 button.ghost.active {
-  background: var(--accent);
-  color: var(--on-accent);
-} /* e.g. a note is on screen */
+  background: #a8cc9c;
+  color: #211d19;
+}
+
 button:disabled {
   opacity: 0.5;
   cursor: default;
@@ -89,8 +77,8 @@ input[type=text], input[type=search], input[type=password], select, textarea {
   padding: 10px;
   border: 0;
   border-radius: 6px;
-  background: var(--card);
-  color: var(--text);
+  background: #2c2620;
+  color: #ede4d3;
 }
 
 .hint {
@@ -118,7 +106,7 @@ input[type=text], input[type=search], input[type=password], select, textarea {
   width: 28px;
   height: 28px;
   border: 3px solid rgba(237, 228, 211, 0.25);
-  border-top-color: var(--accent);
+  border-top-color: #a8cc9c;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -144,6 +132,88 @@ button.loading:disabled {
   cursor: progress;
 }
 
+/* ---------- header, sections, links styled as buttons ---------- */
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #a8cc9c;
+}
+
+/* hidden from view but still tappable through its label (unlike display: none) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+a.button, label.button {
+  white-space: nowrap;
+  display: inline-block;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 6px;
+  background: #3b342c;
+  color: #ede4d3;
+  text-decoration: none;
+  text-align: center;
+}
+
+/* ---------- tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #3b342c;
+}
+
+.tabs button {
+  flex: 1;
+  background: none;
+  color: #ede4d3;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  opacity: 0.7;
+}
+
+.tabs button[aria-selected=true] {
+  border-bottom-color: #a8cc9c;
+  color: #a8cc9c;
+  opacity: 1;
+}
+
+/* ---------- tag buttons ---------- */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.picker button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.picker button.on {
+  background: #a8cc9c;
+  color: #211d19;
+}
+
 /* ---------- upload ---------- */
 .upload {
   margin: 12px 0 16px;
@@ -157,7 +227,7 @@ button.loading:disabled {
   align-items: center;
   justify-content: space-between;
   padding: 8px 8px 8px 14px;
-  border: 1px dashed var(--line);
+  border: 1px dashed #625a4e;
   border-radius: 8px;
 }
 
@@ -171,8 +241,8 @@ button.loading:disabled {
 }
 
 .drop.over {
-  border-color: var(--accent);
-  background: var(--card);
+  border-color: #a8cc9c;
+  background: #2c2620;
 }
 
 .drop.busy {
@@ -192,17 +262,17 @@ button.loading:disabled {
 .pending-item {
   display: flex;
   gap: 12px;
-  background: var(--card);
+  background: #2c2620;
   border-radius: 8px;
   padding: 10px;
 }
 
 .pending-item[data-state=done] {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 2px #a8cc9c;
 }
 
 .pending-item[data-state=failed] {
-  box-shadow: inset 0 0 0 2px var(--danger);
+  box-shadow: inset 0 0 0 2px #b5694f;
 }
 
 .thumb {
@@ -259,8 +329,8 @@ button.loading:disabled {
 }
 
 [data-state=done] .state-text::before {
-  content: "✓ ";
-  color: var(--accent);
+  content: "✓";
+  color: #a8cc9c;
 }
 
 [data-state=failed] .state {
@@ -276,7 +346,7 @@ button.loading:disabled {
 }
 
 .fields input[type=text] {
-  background: var(--btn);
+  background: #3b342c;
   width: 100%;
 }
 
@@ -288,7 +358,7 @@ button.loading:disabled {
 
 .bar {
   height: 10px;
-  background: var(--card);
+  background: #2c2620;
   border-radius: 5px;
   overflow: hidden;
   margin: 10px 0;
@@ -297,26 +367,8 @@ button.loading:disabled {
 #bar-fill {
   height: 100%;
   width: 0;
-  background: var(--accent);
+  background: #a8cc9c;
   transition: width 0.15s;
-}
-
-/* ---------- tag buttons ---------- */
-.picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.picker button {
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-}
-
-.picker button.on {
-  background: var(--accent);
-  color: var(--on-accent);
 }
 
 /* ---------- search ---------- */
@@ -345,7 +397,7 @@ button.loading:disabled {
   margin: 4px 0 0;
   padding: 0;
   list-style: none;
-  background: var(--card);
+  background: #2c2620;
   border-radius: 6px;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
   z-index: 10;
@@ -358,8 +410,8 @@ button.loading:disabled {
 }
 
 #suggest li:hover, #suggest li.active, #suggest li:focus {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: #a8cc9c;
+  color: #211d19;
   outline: none;
 }
 
@@ -382,14 +434,14 @@ button.loading:disabled {
   padding: 4px 12px;
   font-size: 0.9rem;
   border-radius: 999px;
-  background: var(--card);
-  color: var(--text);
+  background: #2c2620;
+  color: #ede4d3;
   text-decoration: none;
 }
 
 .tags a.on {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: #a8cc9c;
+  color: #211d19;
 }
 
 .sort {
@@ -397,31 +449,36 @@ button.loading:disabled {
   flex: none;
 }
 
-/* ---------- map list ---------- */
-/* A full-width list like Sessions and Notes. The thumbnail opens the preview. */
-.maps {
-  border-top: 1px solid var(--btn);
+/* Phones: a small picture on the left, the fields beside it. */
+@media (max-width: 520px) {
+  .thumb {
+    flex-basis: 100px;
+  }
+}
+/* ---------- lists (maps, sessions, saved notes) ---------- */
+/* One row per item. The row that's live (on screen, playing) gets a sage bar,
+   a lighter background and its badge. */
+.list {
+  margin-top: 12px;
+  border-top: 1px solid #3b342c;
 }
 
-.map-card {
+.list-row {
   display: flex;
   flex-wrap: wrap; /* on a phone the buttons move under the text */
   align-items: center;
   gap: 8px 12px;
   padding: 10px 4px 10px 12px;
-  border-bottom: 1px solid var(--btn);
+  border-bottom: 1px solid #3b342c;
   border-left: 3px solid transparent;
 }
 
-.map-card.current {
-  border-left-color: var(--accent);
-  background: var(--card);
+.list-row.live {
+  border-left-color: #a8cc9c;
+  background: #2c2620;
 }
 
-.map-card.highlight {
-  box-shadow: inset 0 0 0 2px var(--accent);
-} /* picked in search */
-.map-card .preview {
+.row-thumb {
   flex: none;
   width: 120px;
   aspect-ratio: 16/9;
@@ -429,60 +486,73 @@ button.loading:disabled {
   overflow: hidden;
   border-radius: 4px;
   background: black;
-  cursor: zoom-in;
 }
 
-.map-card .preview img {
+.row-thumb img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   display: block;
 }
 
-.map-body {
+.row-body {
   flex: 1 1 160px;
   min-width: 0;
 }
 
-.map-body h3 {
+.row-title {
+  display: block;
   margin: 0;
   font-size: 1rem;
   font-weight: normal;
-  color: var(--accent);
+  color: #a8cc9c;
   word-break: break-word;
 }
 
-.map-body .tag-list {
-  margin: 4px 0 0;
+.row-body .hint {
+  margin: 2px 0 0;
 }
 
-.map-card .actions {
-  margin-left: auto;
-  gap: 6px;
-}
-
-.map-card .actions > * {
-  flex: none;
-}
-
-.map-card .actions button {
-  width: auto;
-  padding: 6px 12px;
-}
-
-.map-card .delete {
-  color: #eba189;
-}
-
-.badge {
-  display: inline-block;
+.row-badge {
+  display: none;
   margin-bottom: 4px;
   padding: 1px 8px;
   border-radius: 999px;
   font-size: 0.75rem;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: #a8cc9c;
+  color: #211d19;
+}
+
+.list-row.live .row-badge {
+  display: inline-block;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.row-actions button {
+  padding: 6px 12px;
+}
+
+/* stronger than button.ghost */
+button.danger-text {
+  color: #eba189;
+}
+
+/* Maps: the thumbnail opens the preview; a search result flashes. */
+.map-card .preview {
+  cursor: zoom-in;
+}
+
+.map-card.highlight {
+  box-shadow: inset 0 0 0 2px #a8cc9c;
+}
+
+.map-card .tag-list {
+  margin: 4px 0 0;
 }
 
 .tag-list {
@@ -494,8 +564,8 @@ button.loading:disabled {
 
 .tag-list span {
   font-size: 0.75rem;
-  background: var(--btn);
-  color: var(--accent-2);
+  background: #3b342c;
+  color: #e8bf98;
   padding: 2px 8px;
   border-radius: 999px;
 }
@@ -519,8 +589,8 @@ button.loading:disabled {
 
 /* ---------- dialogs ---------- */
 dialog {
-  background: var(--card);
-  color: var(--text);
+  background: #2c2620;
+  color: #ede4d3;
   border: 0;
   border-radius: 10px;
   padding: 20px;
@@ -547,7 +617,7 @@ dialog label.check {
 dialog input[type=text], dialog input[type=password], dialog select, dialog textarea {
   width: 100%;
   margin-top: 4px;
-  background: var(--btn);
+  background: #3b342c;
 }
 
 dialog textarea {
@@ -575,8 +645,7 @@ dialog .actions {
   display: block;
   width: 100%;
   height: 100%;
-  -o-object-fit: contain;
-     object-fit: contain;
+  object-fit: contain;
 }
 
 .screen-frame.loading img {
@@ -591,7 +660,7 @@ dialog .actions {
   width: 28px;
   height: 28px;
   border: 3px solid rgba(237, 228, 211, 0.25);
-  border-top-color: var(--accent);
+  border-top-color: #a8cc9c;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -628,9 +697,7 @@ dialog .actions {
   margin: 12px auto;
   overflow: hidden;
   line-height: 0;
-  -webkit-user-select: none;
-     -moz-user-select: none;
-          user-select: none;
+  user-select: none;
   touch-action: none;
 }
 
@@ -644,7 +711,7 @@ dialog .actions {
 
 .crop-box {
   position: absolute;
-  border: 2px solid var(--accent);
+  border: 2px solid #a8cc9c;
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); /* darkens everything outside the box */
   cursor: move;
   touch-action: none;
@@ -654,7 +721,7 @@ dialog .actions {
   position: absolute;
   width: 20px;
   height: 20px;
-  background: var(--accent);
+  background: #a8cc9c;
   border-radius: 50%;
   touch-action: none;
 }
@@ -707,130 +774,124 @@ dialog .actions {
   cursor: ew-resize;
 }
 
-/* ---------- header, sections, links styled as buttons ---------- */
-.header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+/* ---------- settings and PIN ---------- */
+.settings-dialog {
+  width: min(520px, 96vw);
 }
 
-.section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+.settings-dialog section {
+  padding: 12px 0;
+  border-top: 1px solid #3b342c;
 }
 
-.section-head h2 {
-  margin: 0;
-  font-size: 1.2rem;
-  color: var(--accent);
+.settings-dialog h4 {
+  margin: 0 0 8px;
 }
 
-/* hidden from view but still tappable through its label (unlike display: none) */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  overflow: hidden;
+.settings-dialog .hint {
+  margin: 8px 0 0;
 }
 
-a.button, label.button {
-  white-space: nowrap;
-  display: inline-block;
-  cursor: pointer;
-  padding: 10px;
-  border-radius: 6px;
-  background: var(--btn);
-  color: var(--text);
-  text-decoration: none;
+.pin-input {
+  width: 100%;
+  font-size: 1.4rem;
+  letter-spacing: 0.3em;
   text-align: center;
 }
 
-/* ---------- groups ---------- */
-/* Sessions: a full-width list like the saved notes. */
-.session-list {
-  margin-top: 12px;
-  border-top: 1px solid var(--btn);
+#pin-change-form .pin-input {
+  flex: 1 1 100px;
+  width: auto;
+  font-size: 1rem;
+  background: #3b342c;
 }
 
-.session-row {
+/* ---------- grid choice, picture editing, help ---------- */
+.grid-choice {
   display: flex;
-  flex-wrap: wrap; /* on a phone the buttons move under the text */
-  align-items: center;
-  gap: 8px 12px;
-  padding: 10px 4px 10px 12px;
-  border-bottom: 1px solid var(--btn);
-  border-left: 3px solid transparent;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.session-row.playing {
-  border-left-color: var(--accent);
-  background: var(--card);
+.fields .grid-choice select {
+  background: #3b342c;
 }
 
-.session-thumb {
-  flex: none;
-  width: 120px;
-  aspect-ratio: 16/9;
-  background: black;
-  border-radius: 4px;
+.edit-picture {
+  margin: 12px 0;
+}
+
+.edit-picture .row {
+  margin-top: 8px;
+}
+
+.usage-bar {
+  display: flex;
+  height: 14px;
+  background: #3b342c;
+  border-radius: 7px;
   overflow: hidden;
+  margin: 4px 0 8px;
 }
 
-.session-thumb img {
-  width: 100%;
+.usage-bar > div {
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
-  display: block;
 }
 
-.session-row-body {
-  flex: 1 1 160px;
-  min-width: 0;
+/* stays visible while the maps are still small */
+.usage-maps {
+  background: #a8cc9c;
+  min-width: 3px;
 }
 
-.session-row-body strong {
-  display: block;
-  color: var(--accent);
-  font-weight: normal;
-  word-break: break-word;
+.usage-system {
+  background: #e8bf98;
 }
 
-.session-row-body .hint {
-  margin: 2px 0 0;
+.usage-free {
+  background: #3b342c;
 }
 
-.sr-badge {
-  display: none;
-  margin-bottom: 4px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  background: var(--accent);
-  color: var(--on-accent);
+.usage-bar.low .usage-maps {
+  background: #b5694f;
 }
 
-.session-row.playing .sr-badge {
+.usage-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  display: grid;
+  gap: 2px;
+}
+
+.usage-legend .swatch {
   display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
 }
 
-.session-row .actions {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
+.blank-preview {
+  margin-bottom: 8px;
 }
 
-.session-row .actions button {
-  padding: 6px 12px;
+.help-dialog {
+  width: min(560px, 96vw);
 }
 
-.session-row .delete-group {
-  color: #eba189;
+.help-dialog h4 {
+  margin: 16px 0 4px;
+  color: #a8cc9c;
 }
 
+.help-dialog p {
+  margin: 4px 0;
+  line-height: 1.45;
+}
+
+/* ---------- groups ---------- */
 .group-dialog {
   width: min(620px, 96vw);
 }
@@ -851,7 +912,7 @@ a.button, label.button {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--btn);
+  background: #3b342c;
   border-radius: 6px;
   padding: 6px;
   transition: transform 0.15s;
@@ -867,8 +928,7 @@ a.button, label.button {
 .group-item img {
   width: 64px;
   height: 36px;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   border-radius: 3px;
   flex: none;
 }
@@ -883,7 +943,7 @@ a.button, label.button {
 
 .group-item button {
   padding: 6px 10px;
-  background: var(--card);
+  background: #2c2620;
 }
 
 .drag-handle {
@@ -895,9 +955,7 @@ a.button, label.button {
   margin: -6px -6px -6px 0;
   cursor: grab;
   touch-action: none;
-  -webkit-user-select: none;
-     -moz-user-select: none;
-          user-select: none;
+  user-select: none;
   letter-spacing: -3px;
   opacity: 0.7;
 }
@@ -926,8 +984,7 @@ a.button, label.button {
 .group-add-item img {
   width: 100%;
   aspect-ratio: 16/9;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   border-radius: 3px;
   display: block;
 }
@@ -951,13 +1008,15 @@ a.button, label.button {
   justify-content: space-between;
   gap: 8px 16px;
   padding: 10px max(16px, (100% - 868px) / 2);
-  background: var(--card);
+  background: #2c2620;
   box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.5);
 }
 
+/* keeps the last cards above the bar */
 body.in-session {
   padding-bottom: 130px;
-} /* keeps the last cards above the bar */
+}
+
 .session-info {
   display: flex;
   flex-direction: column;
@@ -994,8 +1053,7 @@ body.in-session {
 .session-upnext img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   display: block;
 }
 
@@ -1018,126 +1076,8 @@ body.in-session {
   flex: 0 1 140px;
 }
 
-/* ---------- settings and PIN ---------- */
-.settings-dialog {
-  width: min(520px, 96vw);
-}
-
-.settings-dialog section {
-  padding: 12px 0;
-  border-top: 1px solid var(--btn);
-}
-
-.settings-dialog h4 {
-  margin: 0 0 8px;
-}
-
-.settings-dialog .hint {
-  margin: 8px 0 0;
-}
-
-.pin-input {
-  width: 100%;
-  font-size: 1.4rem;
-  letter-spacing: 0.3em;
-  text-align: center;
-}
-
-#pin-change-form .pin-input {
-  flex: 1 1 100px;
-  width: auto;
-  font-size: 1rem;
-  background: var(--btn);
-}
-
-/* ---------- grid choice, picture editing, help ---------- */
-.grid-choice {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.fields .grid-choice select {
-  background: var(--btn);
-}
-
-.edit-picture {
-  margin: 12px 0;
-}
-
-.edit-picture .row {
-  margin-top: 8px;
-}
-
-.usage-bar {
-  display: flex;
-  height: 14px;
-  background: var(--btn);
-  border-radius: 7px;
-  overflow: hidden;
-  margin: 4px 0 8px;
-}
-
-.usage-bar > div {
-  height: 100%;
-}
-
-.usage-maps {
-  background: var(--accent);
-  min-width: 3px;
-} /* stays visible while the maps are still small */
-.usage-system {
-  background: var(--accent-2);
-}
-
-.usage-free {
-  background: var(--btn);
-}
-
-.usage-bar.low .usage-maps {
-  background: var(--danger);
-}
-
-.usage-legend {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-size: 0.85rem;
-  display: grid;
-  gap: 2px;
-}
-
-.usage-legend .swatch {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  margin-right: 6px;
-}
-
-.blank-preview {
-  margin-bottom: 8px;
-}
-
-.help-dialog {
-  width: min(560px, 96vw);
-}
-
-.help-dialog h4 {
-  margin: 16px 0 4px;
-  color: var(--accent);
-}
-
-.help-dialog p {
-  margin: 4px 0;
-  line-height: 1.45;
-}
-
-/* ---------- phones ---------- */
+/* Phones: Previous and Next share the whole width. */
 @media (max-width: 520px) {
-  .thumb {
-    flex-basis: 100px;
-  } /* small picture on the left, the fields beside it */
   .session-buttons {
     flex-basis: 100%;
   }
@@ -1145,50 +1085,6 @@ body.in-session {
     flex: 1;
   }
 }
-/* ---------- lock screen ---------- */
-.locked {
-  max-width: 360px;
-  margin: 12vh auto 0;
-}
-
-.lock-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  text-align: center;
-}
-
-.lock-form h1 {
-  margin: 0;
-}
-
-.lock-form .hint, .lock-form .error {
-  margin: 0;
-}
-
-/* ---------- tabs ---------- */
-.tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--btn);
-}
-
-.tabs button {
-  flex: 1;
-  background: none;
-  color: var(--text);
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-  opacity: 0.7;
-}
-
-.tabs button[aria-selected=true] {
-  border-bottom-color: var(--accent);
-  color: var(--accent);
-  opacity: 1;
-}
-
 /* ---------- Notes tab ---------- */
 .tabs button.live::after {
   content: "";
@@ -1197,7 +1093,7 @@ body.in-session {
   height: 8px;
   margin-left: 6px;
   border-radius: 50%;
-  background: var(--accent);
+  background: #a8cc9c;
   vertical-align: middle;
 }
 
@@ -1206,11 +1102,11 @@ body.in-session {
   margin-bottom: 24px;
   padding: 12px 14px;
   border-radius: 8px;
-  background: var(--card);
+  background: #2c2620;
 }
 
 .note-live.showing {
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px #a8cc9c;
 }
 
 .note-live p {
@@ -1224,7 +1120,7 @@ body.in-session {
 }
 
 #note-live-none .live-dot {
-  background: var(--line);
+  background: #625a4e;
 }
 
 /* While a note shows: the same two lines as the empty state, with Hide beside them. */
@@ -1243,7 +1139,7 @@ body.in-session {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--accent);
+  color: #a8cc9c;
 }
 
 .note-live-row button {
@@ -1256,78 +1152,19 @@ body.in-session {
   height: 8px;
   margin-right: 4px;
   border-radius: 50%;
-  background: var(--accent);
+  background: #a8cc9c;
 }
 
-/* Saved notes: a full-width list, one row per note. */
-.saved-notes {
-  margin-top: 12px;
-  border-top: 1px solid var(--btn);
-}
-
-.saved-note {
-  display: flex;
-  flex-wrap: wrap; /* on a phone the buttons move under the text */
-  align-items: center;
-  gap: 8px 12px;
-  padding: 12px 4px 12px 12px;
-  border-bottom: 1px solid var(--btn);
-  border-left: 3px solid transparent;
-}
-
-.saved-note.live {
-  border-left-color: var(--accent);
-  background: var(--card);
-}
-
-.sn-body {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-
-.sn-badge {
-  display: none;
-  margin-bottom: 4px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.saved-note.live .sn-badge {
-  display: inline-block;
-}
-
-.saved-note .sn-title {
-  display: block;
-  color: var(--accent);
-  font-weight: normal;
-}
-
+/* Saved notes show at most two lines; the full text is in the popup. */
 .saved-note .sn-text {
   display: -webkit-box;
   margin: 2px 0 0;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2; /* the full text is in the popup and the On screen card */
+  -webkit-line-clamp: 2;
   white-space: pre-wrap;
   font-size: 0.9rem;
   opacity: 0.85;
-}
-
-.saved-note .actions {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-}
-
-.saved-note .actions button {
-  padding: 6px 12px;
-}
-
-.saved-note .sn-delete {
-  color: #eba189;
 }
 
 /* The note editor popup */
@@ -1355,7 +1192,7 @@ body.in-session {
 .note-live-hint {
   margin: 0;
   font-size: 0.85rem;
-  color: var(--accent);
+  color: #a8cc9c;
 }
 
 .note-side-row {
@@ -1375,8 +1212,8 @@ body.in-session {
 }
 
 .side-picker button.on {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: #a8cc9c;
+  color: #211d19;
 }
 
 /* A small copy of the box's screen. --s is the scale (set in note.js); the
@@ -1390,17 +1227,17 @@ body.in-session {
   overflow: hidden;
   border-radius: 4px;
   background: #2a2520 center/cover no-repeat;
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow: 0 0 0 1px #625a4e;
 }
 
 .note-preview {
   position: absolute;
   max-width: calc(420px * var(--s));
   padding: calc(8px * var(--s));
-  border: 1px solid var(--accent);
+  border: 1px solid #a8cc9c;
   border-radius: 2px;
   background: rgba(33, 29, 25, 0.88);
-  color: var(--text);
+  color: #ede4d3;
   font: calc(24px * var(--s))/calc(30px * var(--s)) sans-serif;
   overflow-wrap: anywhere;
 }
@@ -1416,7 +1253,7 @@ body.in-session {
 
 .note-preview strong {
   display: block;
-  color: var(--accent);
+  color: #a8cc9c;
   font-weight: normal;
 }
 
@@ -1464,8 +1301,8 @@ body.in-session {
 }
 
 .fx-tools button[aria-checked=true] {
-  box-shadow: 0 0 0 2px var(--accent);
-  background: var(--card);
+  box-shadow: 0 0 0 2px #a8cc9c;
+  background: #2c2620;
 }
 
 .swatch {
@@ -1516,5 +1353,26 @@ body.in-session {
 
 .fx-unsaved {
   margin-right: auto;
-  color: var(--accent);
+  color: #a8cc9c;
+}
+
+/* ---------- lock screen ---------- */
+.locked {
+  max-width: 360px;
+  margin: 12vh auto 0;
+}
+
+.lock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+
+.lock-form h1 {
+  margin: 0;
+}
+
+.lock-form .hint, .lock-form .error {
+  margin: 0;
 }

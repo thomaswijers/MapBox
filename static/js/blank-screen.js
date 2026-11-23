@@ -1,4 +1,5 @@
-import { $, post, withLoading } from './util.js';
+import { $, withLoading } from './util.js';
+import { post } from './api.js';
 import { errorText, tell } from './dialogs.js';
 import { MAX_IMAGE_PX, renderImage, toJpeg } from './image.js';
 import { openCrop } from './crop.js';

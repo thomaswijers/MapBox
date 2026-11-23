@@ -12,3 +12,4 @@ settings.json
 
 # Maps, thumbnails, groups and notes uploaded while testing on this PC
 maps/
+node_modules/

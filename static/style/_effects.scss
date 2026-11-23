@@ -1,0 +1,78 @@
+// The Effects tab: the effect buttons, the painting canvas and Save.
+@use 'variables' as *;
+
+/* ---------- Effects tab ---------- */
+
+.fx-head {
+  margin: 0 0 12px;
+}
+
+.fx-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.fx-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+}
+
+.fx-tools button[aria-checked="true"] {
+  box-shadow: 0 0 0 2px $accent;
+  background: $card;
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--fill);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+.swatch.striped {
+  background: repeating-linear-gradient(45deg, var(--stripes) 0 2px, var(--fill) 2px 6px);
+}
+
+.fx-stage {
+  position: relative;
+}
+
+#fx-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: black;
+  touch-action: pinch-zoom; /* one finger paints, two fingers zoom the page */
+  cursor: crosshair;
+}
+
+.fx-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.fx-loading[hidden] {
+  display: none;
+}
+
+.fx-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.fx-unsaved {
+  margin-right: auto;
+  color: $accent;
+}

@@ -1,0 +1,247 @@
+// The Maps tab: the upload bar and queue, search, tag filters and sort.
+@use 'variables' as *;
+
+/* ---------- upload ---------- */
+
+.upload {
+  margin: 12px 0 16px;
+}
+
+/* A thin bar: "Drop maps here or [Choose files]". */
+.drop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 8px 14px;
+  border: 1px dashed $line;
+  border-radius: 8px;
+}
+
+.drop p {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.drop .button {
+  padding: 6px 12px;
+}
+
+.drop.over {
+  border-color: $accent;
+  background: $card;
+}
+
+.drop.busy {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+#pending {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.pending-item {
+  display: flex;
+  gap: 12px;
+  background: $card;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.pending-item[data-state="done"] {
+  box-shadow: inset 0 0 0 2px $accent;
+}
+
+.pending-item[data-state="failed"] {
+  box-shadow: inset 0 0 0 2px $danger;
+}
+
+.thumb {
+  flex: 0 0 160px;
+  align-self: flex-start;
+}
+
+.pending-item .row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pending-item .row button {
+  padding: 6px 10px;
+}
+
+.thumb-in {
+  position: relative;
+  cursor: zoom-in;
+}
+
+.thumb canvas {
+  width: 100%;
+  border-radius: 4px;
+  display: block;
+}
+
+/* status shown over the thumbnail while uploading */
+.state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba($bg, 0.7);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.state .spin {
+  display: none;
+}
+
+[data-state="busy"] .state .spin {
+  display: block;
+}
+
+[data-state="waiting"] .state {
+  background: rgba($bg, 0.45);
+  opacity: 0.8;
+}
+
+[data-state="done"] .state-text::before {
+  content: "\2713 ";
+  color: $accent;
+}
+
+[data-state="failed"] .state {
+  background: rgba($danger, 0.8);
+}
+
+.fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fields input[type="text"] {
+  background: $btn;
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bar {
+  height: 10px;
+  background: $card;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+#bar-fill {
+  height: 100%;
+  width: 0;
+  background: $accent;
+  transition: width 0.15s;
+}
+
+/* ---------- search ---------- */
+
+/* Search and sort on one line, the tag filters under them. */
+.map-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search input {
+  width: 100%;
+}
+
+#suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  background: $card;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  z-index: 10;
+  overflow: hidden;
+}
+
+#suggest li {
+  padding: 10px;
+  cursor: pointer;
+}
+
+#suggest li:hover, #suggest li.active, #suggest li:focus {
+  background: $accent;
+  color: $on-accent;
+  outline: none;
+}
+
+#suggest li.none, #suggest li.none:hover {
+  opacity: 0.6;
+  cursor: default;
+  background: none;
+  color: inherit;
+}
+
+/* ---------- tag filter and sort ---------- */
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.tags a {
+  padding: 4px 12px;
+  font-size: 0.9rem;
+  border-radius: 999px;
+  background: $card;
+  color: $text;
+  text-decoration: none;
+}
+
+.tags a.on {
+  background: $accent;
+  color: $on-accent;
+}
+
+.sort {
+  display: flex;
+  flex: none;
+}
+
+/* Phones: a small picture on the left, the fields beside it. */
+@media (max-width: 520px) {
+  .thumb {
+    flex-basis: 100px;
+  }
+}

@@ -20,6 +20,3 @@ export async function withLoading(button, busyText, work) {
     button.textContent = text;
   }
 }
-
-/** POST without throwing: resolves with the response, or null if the box can't be reached. */
-export const post = (url, body) => fetch(url, { method: 'POST', body }).catch(() => null);

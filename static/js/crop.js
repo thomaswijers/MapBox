@@ -140,7 +140,6 @@ $('crop-reset').addEventListener('click', () => {
   paint();
 });
 
-$('crop-cancel').addEventListener('click', () => dialog.close());
 
 $('crop-apply').addEventListener('click', () => {
   const wholeImage = rect.w >= image.w - 1 && rect.h >= image.h - 1;

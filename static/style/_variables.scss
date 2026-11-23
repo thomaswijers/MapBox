@@ -1,0 +1,15 @@
+// Colours of Map Box: dark walnut with pastel sage. Green is for the main
+// actions only, peach for small highlights like tags, terracotta for anything
+// that deletes. The box's own screens use the same colours (images.py).
+
+$bg: #211d19;
+$card: #2c2620;
+$btn: #3b342c;
+$line: #625a4e;        // outlines of quiet buttons
+$text: #ede4d3;
+$accent: #a8cc9c;
+$on-accent: #211d19;   // text on a sage button
+$accent-2: #e8bf98;    // peach
+$danger: #b5694f;
+$error-text: #eba189;  // light terracotta, readable on the dark background
+$preview-bg: #2a2520;  // the little screen in the note editor

@@ -26,7 +26,6 @@ export function openPreview(name, content, mapId = null) {
   dialog.showModal();
 }
 
-$('preview-close').addEventListener('click', () => dialog.close());
 
 document.querySelectorAll('.map-card .preview').forEach(button => {
   button.addEventListener('click', () => {

@@ -17,6 +17,7 @@ import notes
 import overlays
 import screen
 import security
+from storage import NotFound
 from config import (CACHE_DIR, CUSTOM_BLANK_FILE, EFFECTS, GRID_CHOICES, GRID_PX, GRID_STYLES,
                     HOTSPOT_ADDRESS, HOTSPOT_NAME, MAP_DIR, ON_PI, PIN_UNLOCK_SECONDS, SCREEN_H,
                     SCREEN_W, STRIPE_GAP, STRIPE_WIDTH)
@@ -88,6 +89,19 @@ def entry_or_404(map_id):
     return entry
 
 
+def uploaded_image(formats=("JPEG", "PNG")):
+    """The uploaded "file" as (data, extension). Raises ValueError if it's too
+    big or not one of `formats`."""
+    file = request.files.get("file")
+    data = file.read(MAX_MAP_BYTES + 1) if file else b""
+    if len(data) > MAX_MAP_BYTES:
+        raise ValueError("The image is too big")
+    fmt = image_format(data)
+    if fmt not in formats:
+        raise ValueError(f"Not a {' or '.join(formats)} image")
+    return data, ".png" if fmt == "PNG" else ".jpg"
+
+
 def image_format(data):
     """'JPEG', 'PNG', ... or None if the data isn't an image."""
     try:
@@ -96,6 +110,21 @@ def image_format(data):
             return img.format
     except Exception:
         return None
+
+
+# ---------- errors ----------
+
+# A check that fails raises ValueError with a message for the DM; asking for
+# something that doesn't exist raises NotFound. Every route answers them the same way.
+
+@app.errorhandler(ValueError)
+def bad_request(error):
+    return jsonify(message=str(error)), 400
+
+
+@app.errorhandler(NotFound)
+def not_found(error):
+    return jsonify(message="That no longer exists. Reload the page."), 404
 
 
 # ---------- captive portal ----------
@@ -137,7 +166,7 @@ def require_pin():
         if request.endpoint == "index":
             return render_template("locked.html")
         return jsonify(pin_required=True,
-                       message="The PIN has expired. Reload the page and enter it again."), 403
+                       message="The PIN has expired. Enter it again to carry on."), 403
     session["unlocked_until"] = time.time() + PIN_UNLOCK_SECONDS
     return None
 
@@ -210,17 +239,10 @@ def screen_preview(map_id):
 
 @app.post("/upload")
 def upload():
-    file = request.files.get("file")
-    data = file.read(MAX_MAP_BYTES + 1) if file else b""
-    if len(data) > MAX_MAP_BYTES:
-        return jsonify(message="The image is too big"), 413
-    fmt = image_format(data)
-    if fmt not in ("JPEG", "PNG"):
-        return jsonify(message="Not a JPEG or PNG image"), 400
-
+    data, extension = uploaded_image()
     map_id, duplicate_of = library.add(
         data,
-        extension=".png" if fmt == "PNG" else ".jpg",
+        extension=extension,
         name=(request.form.get("name") or "").strip()[:80] or "Untitled map",
         tags=library.clean_tags(request.form.get("tags", "")),
         grid=grid_choice(request.form.get("grid")),
@@ -249,12 +271,7 @@ def edit(map_id):
 def replace_image(map_id):
     """Saves the rotated or cropped picture from the Edit dialog over the old one."""
     entry_or_404(map_id)
-    file = request.files.get("file")
-    data = file.read(MAX_MAP_BYTES + 1) if file else b""
-    fmt = image_format(data)
-    if len(data) > MAX_MAP_BYTES or fmt not in ("JPEG", "PNG"):
-        return jsonify(message="Not a JPEG or PNG image"), 400
-    library.replace_image(map_id, data, ".png" if fmt == "PNG" else ".jpg")
+    library.replace_image(map_id, *uploaded_image())
     screen.forget(map_id)
     screen.redraw_if_showing(map_id)
     screen.prepare_in_background([map_id])
@@ -300,10 +317,7 @@ def blank_screen_image():
 
 @app.post("/blank-screen")
 def set_blank_screen():
-    file = request.files.get("file")
-    data = file.read(MAX_MAP_BYTES + 1) if file else b""
-    if len(data) > MAX_MAP_BYTES or image_format(data) != "JPEG":
-        return jsonify(message="Not a JPEG image"), 400
+    data, _ = uploaded_image(formats=("JPEG",))
     screen.set_blank_picture(data)
     return jsonify(ok=True)
 
@@ -317,10 +331,7 @@ def reset_blank_screen():
 @app.post("/overlays/<name>")
 def set_overlay(name):
     """Puts an overlay (see overlays.py) on the screen, replacing the one with this name."""
-    try:
-        overlay = overlays.clean(request.get_json(silent=True))
-    except ValueError as e:
-        return jsonify(message=str(e)), 400
+    overlay = overlays.clean(request.get_json(silent=True))
     screen.set_overlay(name[:30], overlay)
     return jsonify(ok=True)
 
@@ -344,11 +355,7 @@ def get_effects(map_id):
 @app.post("/effects/<map_id>")
 def save_effects(map_id):
     entry = entry_or_404(map_id)
-    try:
-        cleaned = effects.clean((request.get_json(silent=True) or {}).get("effects"),
-                                effects.rect_of(entry))
-    except ValueError as e:
-        return jsonify(message=str(e)), 400
+    cleaned = effects.clean((request.get_json(silent=True) or {}).get("effects"), effects.rect_of(entry))
     library.set_effects(map_id, cleaned)
     screen.redraw_if_showing(map_id)
     return jsonify(ok=True)
@@ -359,13 +366,8 @@ def save_effects(map_id):
 @app.post("/notes")
 def save_note():
     data = request.get_json(silent=True) or {}
-    try:
-        note = overlays.clean({**data, "type": "note"})
-        note_id = notes.save(data.get("id"), note)
-    except ValueError as e:
-        return jsonify(message=str(e)), 400
-    except KeyError:
-        abort(404)
+    note = overlays.clean({**data, "type": "note"})
+    note_id = notes.save(data.get("id"), note)
     return jsonify(id=note_id, note=note)
 
 
@@ -382,14 +384,10 @@ def save_group():
     data = request.get_json(silent=True) or {}
     name = str(data.get("name", "")).strip()[:60]
     if not name:
-        return jsonify(message="Give the session a name"), 400
+        raise ValueError("Give the session a name")
     known = {m["id"] for m in library.all_maps()}
     map_ids = [m for m in data.get("maps", []) if m in known]
-    try:
-        group_id = groups.save(data.get("id"), name, map_ids)
-    except KeyError:
-        abort(404)
-    return jsonify(id=group_id)
+    return jsonify(id=groups.save(data.get("id"), name, map_ids))
 
 
 @app.post("/groups/<group_id>/delete")
@@ -412,7 +410,7 @@ def unlock():
 def change_pin():
     pin = str(request.form.get("pin", ""))
     if not security.valid_new_pin(pin):
-        return jsonify(message="Use 4 to 8 digits"), 400
+        raise ValueError("Use 4 to 8 digits")
     security.set_pin(pin)
     return jsonify(ok=True)
 
@@ -433,11 +431,8 @@ def download_backup():
 def restore():
     file = request.files.get("file")
     if not file:
-        return jsonify(message="Choose a backup file"), 400
-    try:
-        maps_added, groups_added = backup.restore(file.stream)
-    except ValueError as e:
-        return jsonify(message=str(e)), 400
+        raise ValueError("Choose a backup file")
+    maps_added, groups_added = backup.restore(file.stream)
     screen.prepare_in_background()
     return jsonify(maps=maps_added, groups=groups_added)
 

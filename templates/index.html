@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Map Box</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style/index.css') }}">
 </head>
 
 <body>
@@ -80,27 +80,27 @@
       {% endif %}
     </nav>
 
-    <section class="maps">
+    <section class="maps list">
       {% for m in maps %}
-      <article class="map-card{{ ' current' if m.id == current }}" data-id="{{ m.id }}" data-name="{{ m.name }}"
+      <article class="map-card list-row{{ ' live' if m.id == current }}" data-id="{{ m.id }}" data-name="{{ m.name }}"
         data-tags="{{ m.tags|join(',') }}" data-grid="{{ m.grid }}">
-        <button type="button" class="preview" title="Preview how the box shows this map">
+        <button type="button" class="preview row-thumb" title="Preview how the box shows this map">
           <img src="{{ url_for('thumbnail', map_id=m.id) }}" alt="{{ m.name }}" loading="lazy" decoding="async">
         </button>
-        <div class="map-body">
-          {% if m.id == current %}<span class="badge">On screen</span>{% endif %}
-          <h3>{{ m.name }}</h3>
+        <div class="row-body">
+          <span class="row-badge">On screen</span>
+          <h3 class="row-title">{{ m.name }}</h3>
           {% if m.tags %}
           <p class="tag-list">{% for t in m.tags %}<span>{{ t }}</span>{% endfor %}</p>
           {% endif %}
         </div>
-        <div class="actions">
+        <div class="row-actions">
           <form class="show-form" method="post" action="{{ url_for('show', map_id=m.id) }}" data-map-id="{{ m.id }}">
             <button class="primary">Show</button>
           </form>
           <button type="button" class="ghost edit">Edit</button>
           <form class="delete-form" method="post" action="{{ url_for('delete', map_id=m.id) }}">
-            <button class="ghost delete">Delete</button>
+            <button class="ghost danger-text">Delete</button>
           </form>
         </div>
       </article>
@@ -116,23 +116,23 @@
         <button type="button" id="new-group">New session</button>
       </div>
       {% if groups %}
-      <div class="session-list">
+      <div class="list">
         {% for g in groups %}
-        <article class="session-row" data-id="{{ g.id }}">
-          <div class="session-thumb">
+        <article class="session-row list-row" data-id="{{ g.id }}">
+          <div class="row-thumb">
             {% if g.maps %}
             <img src="{{ url_for('thumbnail', map_id=g.maps[0]) }}" alt="" loading="lazy">
             {% endif %}
           </div>
-          <div class="session-row-body">
-            <span class="sr-badge">Playing</span>
-            <strong>{{ g.name }}</strong>
+          <div class="row-body">
+            <span class="row-badge">Playing</span>
+            <strong class="row-title">{{ g.name }}</strong>
             <p class="hint">{{ g.maps|length }} map{{ '' if g.maps|length == 1 else 's' }}</p>
           </div>
-          <div class="actions">
+          <div class="row-actions">
             <button type="button" class="primary play-group" {% if not g.maps %}disabled{% endif %}>Play</button>
             <button type="button" class="ghost edit-group">Edit</button>
-            <button type="button" class="ghost delete-group">Delete</button>
+            <button type="button" class="ghost danger-text delete-group">Delete</button>
           </div>
         </article>
         {% endfor %}
@@ -162,7 +162,7 @@
         <button type="button" id="note-new">New note</button>
       </div>
       <p id="saved-empty" class="hint">No saved notes yet. Tap New note to write one.</p>
-      <div id="saved-notes" class="saved-notes"></div>
+      <div id="saved-notes" class="saved-notes list"></div>
     </div>
 
     <div id="tab-effects" role="tabpanel" hidden>
@@ -188,16 +188,16 @@
   </main>
 
   <template id="saved-note-template">
-    <article class="saved-note">
-      <div class="sn-body">
-        <span class="sn-badge">On screen</span>
-        <strong class="sn-title"></strong>
+    <article class="saved-note list-row">
+      <div class="row-body">
+        <span class="row-badge">On screen</span>
+        <strong class="row-title sn-title"></strong>
         <p class="sn-text"></p>
       </div>
-      <div class="actions">
+      <div class="row-actions">
         <button type="button" class="primary sn-show">Show</button>
         <button type="button" class="ghost sn-edit">Edit</button>
-        <button type="button" class="ghost sn-delete">Delete</button>
+        <button type="button" class="ghost danger-text sn-delete">Delete</button>
       </div>
     </article>
   </template>
@@ -257,7 +257,7 @@
       </div>
       <p id="edit-error" class="error" hidden>Could not save the changes. Is the box still connected?</p>
       <div class="actions">
-        <button type="button" id="edit-cancel">Cancel</button>
+        <button type="button" id="edit-cancel" data-close>Cancel</button>
         <button type="submit" class="primary">Save</button>
       </div>
     </form>
@@ -281,7 +281,7 @@
     <p class="hint">Rotate first if the map is sideways. Rotating clears the crop.</p>
     <div class="actions">
       <button type="button" id="crop-reset">Reset</button>
-      <button type="button" id="crop-cancel">Cancel</button>
+      <button type="button" id="crop-cancel" data-close>Cancel</button>
       <button type="button" id="crop-apply" class="primary">Apply</button>
     </div>
   </dialog>
@@ -295,7 +295,7 @@
       <form id="preview-show-form" class="show-form" method="post">
         <button class="primary">Show on box</button>
       </form>
-      <button type="button" id="preview-close">Close</button>
+      <button type="button" id="preview-close" data-close>Close</button>
     </div>
   </dialog>
 
@@ -359,12 +359,12 @@
   <dialog id="pin-dialog">
     <form id="pin-form">
       <h3>Enter PIN</h3>
-      <p id="pin-reason" class="hint"></p>
+      <p class="hint">Your PIN has expired. Enter it to carry on.</p>
       <input type="password" id="pin-input" class="pin-input" inputmode="numeric" pattern="[0-9]*"
         maxlength="8" autocomplete="off" required aria-label="PIN">
       <p id="pin-error" class="error" hidden></p>
       <div class="actions">
-        <button type="button" id="pin-cancel">Cancel</button>
+        <button type="button" id="pin-cancel" data-close>Cancel</button>
         <button type="submit" id="pin-submit" class="primary">Unlock</button>
       </div>
     </form>
@@ -438,7 +438,7 @@
     </section>
 
     <div class="actions">
-      <button type="button" id="settings-close">Close</button>
+      <button type="button" id="settings-close" data-close>Close</button>
     </div>
   </dialog>
 
@@ -469,7 +469,7 @@
       <p id="note-live-hint" class="note-live-hint" hidden>This note is on the screen. Saving updates it.</p>
       <p id="note-error" class="error" hidden></p>
       <div class="actions">
-        <button type="button" id="note-cancel">Cancel</button>
+        <button type="button" id="note-cancel" data-close>Cancel</button>
         <button type="submit" id="note-save" class="primary">Save</button>
       </div>
     </form>
@@ -513,7 +513,7 @@
       Pi stops blinking. Pulling the plug while it runs can damage the memory card.</p>
 
     <div class="actions">
-      <button type="button" id="help-close" class="primary">Got it</button>
+      <button type="button" id="help-close" data-close class="primary">Got it</button>
     </div>
   </dialog>
 
@@ -531,7 +531,7 @@
 
       <p id="group-error" class="error" hidden></p>
       <div class="actions">
-        <button type="button" id="group-cancel">Cancel</button>
+        <button type="button" id="group-cancel" data-close>Cancel</button>
         <button type="submit" id="group-save" class="primary">Save</button>
       </div>
     </form>

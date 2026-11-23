@@ -1,23 +1,15 @@
-import { $, post } from './util.js';
+import { $ } from './util.js';
+import { post } from './api.js';
 
 const screenButtons = () => document.querySelectorAll('.show-form button, #blank-form button, #welcome-form button');
 
 /**
- * Moves the "On screen" badge to the map that's now showing (null: none) and
- * tells the rest of the page with a 'screenchange' event.
+ * Marks the map that's now showing (null: none) as live in the list and tells
+ * the rest of the page with a 'screenchange' event.
  */
 export function markOnScreen(mapId) {
-  for (const card of document.querySelectorAll('.map-card.current')) {
-    card.classList.remove('current');
-    card.querySelector('.badge')?.remove();
-  }
-  const card = mapId && document.querySelector(`.map-card[data-id="${mapId}"]`);
-  if (card) {
-    const badge = document.createElement('span');
-    badge.className = 'badge';
-    badge.textContent = 'On screen';
-    card.classList.add('current');
-    card.querySelector('.map-body').prepend(badge);
+  for (const card of document.querySelectorAll('.map-card')) {
+    card.classList.toggle('live', card.dataset.id === mapId);
   }
   document.dispatchEvent(new CustomEvent('screenchange', { detail: mapId }));
 }

@@ -1,4 +1,5 @@
-import { $, CONFIG, post } from './util.js';
+import { $, CONFIG } from './util.js';
+import { post } from './api.js';
 import { markOnScreen } from './screen.js';
 
 // Playing a session (a "group" in the code and files): a bar with Previous and

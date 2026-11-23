@@ -1,4 +1,5 @@
 import { $ } from './util.js';
+import { post } from './api.js';
 
 /**
  * Opens a <dialog> whose buttons sit in a <form method="dialog"> and resolves
@@ -42,4 +43,21 @@ export async function errorText(res) {
   if (!res) return 'Could not reach the box. Is your phone still on its Wi-Fi?';
   const body = await res.json().catch(() => ({}));
   return body.message || 'Something went wrong. Try again.';
+}
+
+// Any button with data-close closes the dialog it's in (Cancel, Close).
+document.addEventListener('click', e => {
+  e.target.closest('[data-close]')?.closest('dialog')?.close();
+});
+
+/**
+ * Asks "Delete ...?" and, on yes, POSTs to `url`. Shows a message if that fails.
+ * Resolves true when it was deleted.
+ */
+export async function confirmDelete({ title, text, confirm = 'Delete', url, failed }) {
+  if (!await askConfirm({ title, text, confirm, danger: true })) return false;
+  const res = await post(url);
+  if (res?.ok) return true;
+  await tell(failed, await errorText(res));
+  return false;
 }

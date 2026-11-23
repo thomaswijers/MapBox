@@ -1,0 +1,312 @@
+// Popups: the shared dialog look, preview, duplicate question, crop, settings, PIN, edit and help.
+@use 'variables' as *;
+
+/* ---------- dialogs ---------- */
+
+dialog {
+  background: $card;
+  color: $text;
+  border: 0;
+  border-radius: 10px;
+  padding: 20px;
+  width: min(420px, 92vw);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+dialog h3 {
+  margin-top: 0;
+}
+
+dialog label {
+  display: block;
+  margin: 10px 0;
+}
+
+dialog label.check {
+  display: flex;
+}
+
+dialog input[type="text"], dialog input[type="password"], dialog select, dialog textarea {
+  width: 100%;
+  margin-top: 4px;
+  background: $btn;
+}
+
+dialog textarea {
+  resize: vertical;
+}
+
+dialog .actions {
+  margin-top: 16px;
+}
+
+/* ---------- preview ---------- */
+
+.preview-dialog {
+  width: min(1100px, 96vw);
+}
+
+/* shaped like the box's screen; black bars show where the map doesn't fill it */
+.screen-frame {
+  position: relative;
+  background: black;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.screen-frame img, .screen-frame canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.screen-frame.loading img {
+  visibility: hidden;
+}
+
+.screen-frame.loading::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 14px);
+  left: calc(50% - 14px);
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba($text, 0.25);
+  border-top-color: $accent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ---------- duplicate question ---------- */
+
+.duplicate-dialog {
+  width: min(640px, 96vw);
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.compare figure {
+  margin: 0;
+}
+
+.compare figcaption {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* ---------- crop ---------- */
+
+#crop-dialog {
+  width: min(680px, 96vw);
+}
+
+.crop-stage {
+  position: relative;
+  margin: 12px auto;
+  overflow: hidden;
+  line-height: 0;
+  user-select: none;
+  touch-action: none;
+}
+
+.crop-stage canvas {
+  display: block;
+}
+
+.crop-stage.locked .edge {
+  display: none;
+}
+
+.crop-box {
+  position: absolute;
+  border: 2px solid $accent;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); /* darkens everything outside the box */
+  cursor: move;
+  touch-action: none;
+}
+
+.crop-box i {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: $accent;
+  border-radius: 50%;
+  touch-action: none;
+}
+
+.crop-box i.nw {
+  left: -2px;
+  top: -2px;
+  cursor: nwse-resize;
+}
+
+.crop-box i.ne {
+  right: -2px;
+  top: -2px;
+  cursor: nesw-resize;
+}
+
+.crop-box i.sw {
+  left: -2px;
+  bottom: -2px;
+  cursor: nesw-resize;
+}
+
+.crop-box i.se {
+  right: -2px;
+  bottom: -2px;
+  cursor: nwse-resize;
+}
+
+.crop-box i.n {
+  left: calc(50% - 10px);
+  top: -2px;
+  cursor: ns-resize;
+}
+
+.crop-box i.s {
+  left: calc(50% - 10px);
+  bottom: -2px;
+  cursor: ns-resize;
+}
+
+.crop-box i.w {
+  top: calc(50% - 10px);
+  left: -2px;
+  cursor: ew-resize;
+}
+
+.crop-box i.e {
+  top: calc(50% - 10px);
+  right: -2px;
+  cursor: ew-resize;
+}
+
+/* ---------- settings and PIN ---------- */
+
+.settings-dialog {
+  width: min(520px, 96vw);
+}
+
+.settings-dialog section {
+  padding: 12px 0;
+  border-top: 1px solid $btn;
+}
+
+.settings-dialog h4 {
+  margin: 0 0 8px;
+}
+
+.settings-dialog .hint {
+  margin: 8px 0 0;
+}
+
+.pin-input {
+  width: 100%;
+  font-size: 1.4rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+#pin-change-form .pin-input {
+  flex: 1 1 100px;
+  width: auto;
+  font-size: 1rem;
+  background: $btn;
+}
+
+/* ---------- grid choice, picture editing, help ---------- */
+
+.grid-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fields .grid-choice select {
+  background: $btn;
+}
+
+.edit-picture {
+  margin: 12px 0;
+}
+
+.edit-picture .row {
+  margin-top: 8px;
+}
+
+.usage-bar {
+  display: flex;
+  height: 14px;
+  background: $btn;
+  border-radius: 7px;
+  overflow: hidden;
+  margin: 4px 0 8px;
+}
+
+.usage-bar > div {
+  height: 100%;
+}
+
+/* stays visible while the maps are still small */
+.usage-maps {
+  background: $accent;
+  min-width: 3px;
+}
+
+.usage-system {
+  background: $accent-2;
+}
+
+.usage-free {
+  background: $btn;
+}
+
+.usage-bar.low .usage-maps {
+  background: $danger;
+}
+
+.usage-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  display: grid;
+  gap: 2px;
+}
+
+.usage-legend .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+
+.blank-preview {
+  margin-bottom: 8px;
+}
+
+.help-dialog {
+  width: min(560px, 96vw);
+}
+
+.help-dialog h4 {
+  margin: 16px 0 4px;
+  color: $accent;
+}
+
+.help-dialog p {
+  margin: 4px 0;
+  line-height: 1.45;
+}
