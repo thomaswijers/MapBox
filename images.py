@@ -252,7 +252,6 @@ def welcome_screen(out, ssid, password, address, background=None):
         detail_y = 400 + qr_size + 40 if qrcode and qr_data else 420
         pen.text((cx - pen.textlength(detail, font=detail_font) / 2, detail_y), detail, font=detail_font, fill=TEXT)
 
-    _centered(pen, SCREEN_H - 110, "Scan with your phone camera", font(36), (150, 140, 125))
     save_jpeg(img, out)
 
 
