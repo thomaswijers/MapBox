@@ -137,14 +137,15 @@
 
     <div id="tab-notes" role="tabpanel" hidden>
       <section id="note-live" class="note-live" aria-live="polite">
-        <p class="note-live-label"><span class="live-dot"></span> On screen</p>
-        <div id="note-live-note" class="note-live-note" hidden>
-          <strong id="note-live-title"></strong>
-          <p id="note-live-text"></p>
-          <p id="note-live-side" class="hint"></p>
+        <div id="note-live-none">
+          <p class="note-live-label"><span class="live-dot"></span> On screen</p>
+          <p class="hint">No note on the screen.</p>
         </div>
-        <p id="note-live-none" class="hint">No note on the screen.</p>
-        <button type="button" id="note-remove" class="danger" hidden>Remove from screen</button>
+        <div id="note-live-note" class="note-live-row" hidden>
+          <span class="live-dot"></span>
+          <p class="note-live-name">On screen: <strong id="note-live-name"></strong></p>
+          <button type="button" id="note-remove" class="ghost">Hide</button>
+        </div>
       </section>
 
       <div class="section-head">
@@ -179,13 +180,15 @@
 
   <template id="saved-note-template">
     <article class="saved-note">
-      <span class="sn-badge">On screen</span>
-      <strong class="sn-title"></strong>
-      <p class="sn-text"></p>
+      <div class="sn-body">
+        <span class="sn-badge">On screen</span>
+        <strong class="sn-title"></strong>
+        <p class="sn-text"></p>
+      </div>
       <div class="actions">
         <button type="button" class="primary sn-show">Show</button>
-        <button type="button" class="sn-edit">Edit</button>
-        <button type="button" class="danger sn-delete">Delete</button>
+        <button type="button" class="ghost sn-edit">Edit</button>
+        <button type="button" class="ghost sn-delete">Delete</button>
       </div>
     </article>
   </template>
@@ -454,11 +457,11 @@
           <div id="note-preview-flipped" class="note-preview flipped top-left" aria-hidden="true"></div>
         </div>
       </div>
+      <p id="note-live-hint" class="note-live-hint" hidden>This note is on the screen. Saving updates it.</p>
       <p id="note-error" class="error" hidden></p>
       <div class="actions">
         <button type="button" id="note-cancel">Cancel</button>
-        <button type="button" id="note-save">Save</button>
-        <button type="submit" id="note-save-show" class="primary">Save and show</button>
+        <button type="submit" id="note-save" class="primary">Save</button>
       </div>
     </form>
   </dialog>

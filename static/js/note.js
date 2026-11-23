@@ -3,7 +3,9 @@ import { askConfirm, errorText, tell } from './dialogs.js';
 import { current, removeOverlay, setOverlay } from './overlays.js';
 
 // The Notes tab. The tab itself is for showing: what's on the box now (top) and
-// the saved notes. Writing happens in a popup (New note / Edit).
+// the saved notes. Writing happens in a popup (New note / Edit), which only
+// saves: nothing goes on the box from there, except that editing the note that's
+// already on screen updates it.
 const NAME = 'note';
 
 const dialog = $('note-dialog');
@@ -32,14 +34,9 @@ function renderLive() {
   $('note-live').classList.toggle('showing', Boolean(note));
   $('note-live-note').hidden = !note;
   $('note-live-none').hidden = Boolean(note);
-  $('note-remove').hidden = !note;
   $('notes-tab').classList.toggle('live', Boolean(note));
-  if (note) {
-    $('note-live-title').textContent = note.title || '';
-    $('note-live-title').hidden = !note.title;
-    $('note-live-text').textContent = note.text;
-    $('note-live-side').textContent = sideOf(note) === 'left' ? 'Left side' : 'Right side';
-  }
+  // Its title, or the first line when it has none; the full note is on the table.
+  if (note) $('note-live-name').textContent = note.title || note.text.split('\n')[0];
 }
 
 async function show(note, button) {
@@ -106,6 +103,7 @@ function openEditor(note) {
   titleInput.value = note?.title || '';
   textInput.value = note?.text || '';
   setSide(note ? sideOf(note) : side);
+  $('note-live-hint').hidden = !note || note.id !== liveId();
   error.hidden = true;
   dialog.showModal();
   textInput.focus();
@@ -162,7 +160,8 @@ async function save(button) {
   return savedNote;
 }
 
-$('note-save').addEventListener('click', async () => {
+form.addEventListener('submit', async e => {
+  e.preventDefault();
   const button = $('note-save');
   const note = await save(button);
   if (!note) return;
@@ -170,15 +169,6 @@ $('note-save').addEventListener('click', async () => {
   // Editing the note that's on the box updates the box too, so it never shows an old version.
   if (note.id === liveId()) await show(note, button);
   else render();
-});
-
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  const button = $('note-save-show');
-  const note = await save(button);
-  if (!note) return;
-  dialog.close();
-  await show(note, button);
 });
 
 $('note-cancel').addEventListener('click', () => dialog.close());
