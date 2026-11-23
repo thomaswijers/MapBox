@@ -32,16 +32,19 @@
     </nav>
 
     <div id="tab-maps" role="tabpanel">
+    <div class="section-head">
+      <h2>Maps</h2>
+    </div>
+
     <section class="upload">
+      <!-- A thin bar; the queue of new maps appears under it while files wait. -->
       <div id="drop" class="drop">
-        <p>Drag maps here or</p>
-        <!-- A label instead of a button: phones' "sign in to Wi-Fi" windows only open
-             the file picker when the tap lands on the file input itself. -->
+        <p>Drop maps here or</p>
         <label for="file-input" class="button">Choose files</label>
         <input type="file" id="file-input" class="visually-hidden" accept="image/*" multiple>
       </div>
-      <p class="hint">Maps without a grid get a {{ grid_px }} px grid drawn over them on the screen.</p>
       <ul id="pending"></ul>
+      <p id="pending-hint" class="hint" hidden>Maps without a grid get a {{ grid_px }} px grid drawn over them on the screen.</p>
       <div id="bar" class="bar" hidden>
         <div id="bar-fill"></div>
       </div>
@@ -49,9 +52,22 @@
       <button type="button" id="upload-btn" class="primary" hidden>Upload</button>
     </section>
 
-    <div id="search-box" class="search">
-      <input type="search" id="search" placeholder="Search maps..." autocomplete="off">
-      <ul id="suggest" hidden></ul>
+    <div class="map-toolbar">
+      <div id="search-box" class="search">
+        <input type="search" id="search" placeholder="Search maps..." autocomplete="off">
+        <ul id="suggest" hidden></ul>
+      </div>
+      <form class="sort" method="get" action="{{ url_for('index') }}">
+        {% if untagged %}<input type="hidden" name="untagged" value="1">
+        {% elif tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
+        <label for="sort" class="visually-hidden">Sort by</label>
+        <select name="sort" id="sort">
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+          <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+          <option value="az" {% if sort == 'az' %}selected{% endif %}>Name A to Z</option>
+          <option value="za" {% if sort == 'za' %}selected{% endif %}>Name Z to A</option>
+        </select>
+      </form>
     </div>
 
     <nav class="tags">
@@ -64,43 +80,32 @@
       {% endif %}
     </nav>
 
-    <form class="sort" method="get" action="{{ url_for('index') }}">
-      {% if untagged %}<input type="hidden" name="untagged" value="1">
-      {% elif tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
-      <label for="sort">Sort by</label>
-      <select name="sort" id="sort">
-        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
-        <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
-        <option value="az" {% if sort == 'az' %}selected{% endif %}>Name A to Z</option>
-        <option value="za" {% if sort == 'za' %}selected{% endif %}>Name Z to A</option>
-      </select>
-    </form>
-
     <section class="maps">
       {% for m in maps %}
       <article class="map-card{{ ' current' if m.id == current }}" data-id="{{ m.id }}" data-name="{{ m.name }}"
         data-tags="{{ m.tags|join(',') }}" data-grid="{{ m.grid }}">
-        {% if m.id == current %}<span class="badge">On screen</span>{% endif %}
         <button type="button" class="preview" title="Preview how the box shows this map">
           <img src="{{ url_for('thumbnail', map_id=m.id) }}" alt="{{ m.name }}" loading="lazy" decoding="async">
-          <span class="preview-label">Preview</span>
         </button>
-        <h2>{{ m.name }}</h2>
-        {% if m.tags %}
-        <p class="tag-list">{% for t in m.tags %}<span>{{ t }}</span>{% endfor %}</p>
-        {% endif %}
+        <div class="map-body">
+          {% if m.id == current %}<span class="badge">On screen</span>{% endif %}
+          <h3>{{ m.name }}</h3>
+          {% if m.tags %}
+          <p class="tag-list">{% for t in m.tags %}<span>{{ t }}</span>{% endfor %}</p>
+          {% endif %}
+        </div>
         <div class="actions">
           <form class="show-form" method="post" action="{{ url_for('show', map_id=m.id) }}" data-map-id="{{ m.id }}">
             <button class="primary">Show</button>
           </form>
-          <button type="button" class="edit">Edit</button>
+          <button type="button" class="ghost edit">Edit</button>
           <form class="delete-form" method="post" action="{{ url_for('delete', map_id=m.id) }}">
-            <button class="danger">Delete</button>
+            <button class="ghost delete">Delete</button>
           </form>
         </div>
       </article>
       {% else %}
-      <p class="empty">No maps here yet.</p>
+      <p class="hint">{{ 'No maps match this filter.' if map_count else 'No maps yet. Choose files above to add one.' }}</p>
       {% endfor %}
     </section>
     </div>

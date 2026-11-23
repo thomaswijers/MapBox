@@ -104,6 +104,7 @@ function removeItem(item) {
 
 function updateUploadButton() {
   uploadButton.hidden = queue.length === 0;
+  $('pending-hint').hidden = queue.length === 0;
   uploadButton.textContent = `Upload ${mapCount(queue.length)}`;
 }
 

@@ -82,28 +82,32 @@ button.loading:disabled { opacity: 1; cursor: progress; }
 
 /* ---------- upload ---------- */
 
-.upload { margin-bottom: 24px; }
+.upload { margin: 12px 0 16px; }
 
+/* A thin bar: "Drop maps here or [Choose files]". */
 .drop {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px 12px;
   align-items: center;
-  justify-content: center;
-  padding: 24px;
-  border: 2px dashed var(--btn);
-  border-radius: 10px;
+  justify-content: space-between;
+  padding: 8px 8px 8px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
 }
-.drop p { margin: 0; }
+.drop p { margin: 0; opacity: 0.7; }
+.drop .button { padding: 6px 12px; }
 .drop.over { border-color: var(--accent); background: var(--card); }
 .drop.busy { opacity: 0.5; pointer-events: none; }
 
-#pending { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 12px; }
+#pending { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .pending-item { display: flex; gap: 12px; background: var(--card); border-radius: 8px; padding: 10px; }
 .pending-item[data-state="done"] { box-shadow: inset 0 0 0 2px var(--accent); }
 .pending-item[data-state="failed"] { box-shadow: inset 0 0 0 2px var(--danger); }
 
-.thumb { flex: 0 0 200px; align-self: flex-start; }
+.thumb { flex: 0 0 160px; align-self: flex-start; }
+.pending-item .row { flex-wrap: wrap; gap: 6px; }
+.pending-item .row button { padding: 6px 10px; }
 .thumb-in { position: relative; cursor: zoom-in; }
 .thumb canvas { width: 100%; border-radius: 4px; display: block; }
 
@@ -142,7 +146,9 @@ button.loading:disabled { opacity: 1; cursor: progress; }
 
 /* ---------- search ---------- */
 
-.search { position: relative; margin-bottom: 16px; }
+/* Search and sort on one line, the tag filters under them. */
+.map-toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+.search { position: relative; flex: 1; min-width: 0; }
 .search input { width: 100%; }
 
 #suggest {
@@ -165,9 +171,10 @@ button.loading:disabled { opacity: 1; cursor: progress; }
 
 /* ---------- tag filter and sort ---------- */
 
-.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .tags a {
-  padding: 6px 12px;
+  padding: 4px 12px;
+  font-size: 0.9rem;
   border-radius: 999px;
   background: var(--card);
   color: var(--text);
@@ -175,39 +182,50 @@ button.loading:disabled { opacity: 1; cursor: progress; }
 }
 .tags a.on { background: var(--accent); color: var(--on-accent); }
 
-.sort { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.sort { display: flex; flex: none; }
 
-/* ---------- map cards ---------- */
+/* ---------- map list ---------- */
 
-.maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-.map-card { position: relative; background: var(--card); border-radius: 8px; padding: 10px; }
-.map-card img { width: 100%; border-radius: 4px; display: block; }
-
-/* the map picture opens the preview */
-.map-card .preview { position: relative; display: block; width: 100%; padding: 0; background: none; cursor: zoom-in; }
-.preview-label {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(33, 29, 25, 0.8);
-  font-size: 0.75rem;
+/* A full-width list like Sessions and Notes. The thumbnail opens the preview. */
+.maps { border-top: 1px solid var(--btn); }
+.map-card {
+  display: flex;
+  flex-wrap: wrap;             /* on a phone the buttons move under the text */
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 4px 10px 12px;
+  border-bottom: 1px solid var(--btn);
+  border-left: 3px solid transparent;
 }
-.map-card .preview:hover .preview-label,
-.map-card .preview:focus-visible .preview-label { background: var(--accent); color: var(--on-accent); }
-.map-card h2 { font-size: 0.95rem; margin: 8px 0; word-break: break-word; }
-.map-card.current, .map-card.highlight { outline: 2px solid var(--accent); }
+.map-card.current { border-left-color: var(--accent); background: var(--card); }
+.map-card.highlight { box-shadow: inset 0 0 0 2px var(--accent); }  /* picked in search */
+.map-card .preview {
+  flex: none;
+  width: 120px;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: black;
+  cursor: zoom-in;
+}
+.map-card .preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.map-body { flex: 1 1 160px; min-width: 0; }
+.map-body h3 { margin: 0; font-size: 1rem; font-weight: normal; color: var(--accent); word-break: break-word; }
+.map-body .tag-list { margin: 4px 0 0; }
+.map-card .actions { margin-left: auto; gap: 6px; }
+.map-card .actions > * { flex: none; }
+.map-card .actions button { width: auto; padding: 6px 12px; }
+.map-card .delete { color: #eba189; }
 
 .badge {
-  position: absolute;
-  top: 16px;
-  left: 16px;
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
   background: var(--accent);
   color: var(--on-accent);
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.8rem;
 }
 
 .tag-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
@@ -348,7 +366,7 @@ a.button, label.button {
   border-left: 3px solid transparent;
 }
 .session-row.playing { border-left-color: var(--accent); background: var(--card); }
-.session-thumb { flex: none; width: 80px; aspect-ratio: 16 / 9; background: black; border-radius: 4px; overflow: hidden; }
+.session-thumb { flex: none; width: 120px; aspect-ratio: 16 / 9; background: black; border-radius: 4px; overflow: hidden; }
 .session-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .session-row-body { flex: 1 1 160px; min-width: 0; }
 .session-row-body strong { display: block; color: var(--accent); font-weight: normal; word-break: break-word; }
@@ -478,8 +496,7 @@ body.in-session { padding-bottom: 130px; } /* keeps the last cards above the bar
 /* ---------- phones ---------- */
 
 @media (max-width: 520px) {
-  .pending-item { flex-direction: column; }
-  .thumb { flex-basis: auto; }
+  .thumb { flex-basis: 100px; }  /* small picture on the left, the fields beside it */
   .session-buttons { flex-basis: 100%; }
   .session-buttons button { flex: 1; }
 }

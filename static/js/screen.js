@@ -17,7 +17,7 @@ export function markOnScreen(mapId) {
     badge.className = 'badge';
     badge.textContent = 'On screen';
     card.classList.add('current');
-    card.prepend(badge);
+    card.querySelector('.map-body').prepend(badge);
   }
   document.dispatchEvent(new CustomEvent('screenchange', { detail: mapId }));
 }
