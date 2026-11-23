@@ -1,7 +1,9 @@
 import { $, CONFIG, post } from './util.js';
 import { markOnScreen } from './screen.js';
 
-// The group being played is remembered in this browser, so the bar survives a reload.
+// Playing a session (a "group" in the code and files): a bar with Previous and
+// Next, and a small picture of the next map. The session being played is
+// remembered in this browser, so the bar survives a reload.
 const STORAGE_KEY = 'mapbox-session';
 
 const bar = $('session-bar');
@@ -9,8 +11,7 @@ const nameText = $('session-name');
 const positionText = $('session-position');
 const prevButton = $('session-prev');
 const nextButton = $('session-next');
-const blankButton = $('session-blank');
-const buttons = [prevButton, nextButton, blankButton];
+const upNext = $('session-upnext');
 const mapNames = new Map(CONFIG.maps.map(m => [m.id, m.name]));
 
 let group = null;
@@ -37,18 +38,28 @@ function remembered() {
 function update() {
   bar.hidden = !group;
   document.body.classList.toggle('in-session', Boolean(group));
+  document.dispatchEvent(new CustomEvent('sessionchange', { detail: group?.id ?? null }));
   if (!group) return;
 
   const i = group.maps.indexOf(current);
   const total = group.maps.length;
   nameText.textContent = group.name;
   if (i >= 0) positionText.textContent = `${i + 1} of ${total}: ${mapNames.get(current)}`;
-  else if (current) positionText.textContent = 'Showing a map from outside this group';
-  else positionText.textContent = total ? `${total} maps, screen is blank` : 'This group has no maps yet';
+  else if (current) positionText.textContent = 'Showing a map from outside this session';
+  else positionText.textContent = total ? `${total} maps, screen is blank` : 'This session has no maps yet';
 
   prevButton.disabled = busy || i <= 0;
   nextButton.disabled = busy || i >= total - 1;
-  blankButton.disabled = busy || !current;
+
+  // Next shows the map after the current one, or the first when none of them is showing.
+  const next = group.maps[i + 1];
+  upNext.hidden = !next;
+  if (next) {
+    const src = '/thumbs/' + next;
+    if (upNext.dataset.mapId !== next) $('session-upnext-img').src = src;
+    upNext.dataset.mapId = next;
+    upNext.title = 'Next: ' + mapNames.get(next);
+  }
 }
 
 async function send(url, button, busyText, mapId) {
@@ -72,7 +83,7 @@ function showAt(index, button) {
   send('/show/' + mapId, button, 'Showing...', mapId);
 }
 
-/** Starts playing a group: shows the bar and puts its first map on the screen. */
+/** Starts playing a session: shows the bar and puts its first map on the screen. */
 export function startSession(groupId) {
   group = CONFIG.groups.find(g => g.id === groupId) || null;
   remember(group?.id);
@@ -82,16 +93,23 @@ export function startSession(groupId) {
 
 prevButton.addEventListener('click', () => showAt(group.maps.indexOf(current) - 1, prevButton));
 nextButton.addEventListener('click', () => showAt(group.maps.indexOf(current) + 1, nextButton));
-blankButton.addEventListener('click', () => send('/blank', blankButton, 'Blanking...', null));
-$('session-stop').addEventListener('click', () => {
+/** Stops playing: hides the bar (the screen keeps showing what it shows). */
+export function stopSession() {
   group = null;
   remember(null);
   update();
-});
+}
+
+/** The id of the session being played, or null. */
+export const playingId = () => group?.id ?? null;
+
+$('session-stop').addEventListener('click', stopSession);
 
 document.addEventListener('screenchange', e => {
   current = e.detail;
-  update();
+  // Blank screen or Welcome screen ends the session (the bar itself only shows maps).
+  if (!current && group) stopSession();
+  else update();
 });
 
 group = CONFIG.groups.find(g => g.id === remembered()) || null;

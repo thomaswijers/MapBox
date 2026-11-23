@@ -1,5 +1,5 @@
-// The Maps, Groups and Notes tabs. The open tab is kept in the address
-// ("#groups"), so it stays open after the page reloads, e.g. after saving a group.
+// The page's tabs. The open tab is kept in the address ("#sessions"), so it
+// stays open after the page reloads, e.g. after saving a session.
 const tabs = document.querySelectorAll('.tabs [data-tab]');
 
 function openTab(name) {
@@ -17,5 +17,5 @@ for (const tab of tabs) {
   });
 }
 
-const fromAddress = location.hash.slice(1);
+const fromAddress = location.hash === '#groups' ? 'sessions' : location.hash.slice(1); // #groups: from before the rename
 openTab([...tabs].some(t => t.dataset.tab === fromAddress) ? fromAddress : 'maps');

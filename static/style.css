@@ -336,15 +336,36 @@ a.button, label.button {
 
 /* ---------- groups ---------- */
 
-.groups { margin-bottom: 24px; }
-.group-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
-.group-card { background: var(--card); border-radius: 8px; padding: 10px; }
-.group-card h3 { margin: 8px 0 0; font-size: 1rem; word-break: break-word; }
-.group-card .hint { margin: 2px 0 8px; }
-
-/* the group's first map */
-.group-thumb { aspect-ratio: 16 / 9; background: black; border-radius: 4px; overflow: hidden; }
-.group-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Sessions: a full-width list like the saved notes. */
+.session-list { margin-top: 12px; border-top: 1px solid var(--btn); }
+.session-row {
+  display: flex;
+  flex-wrap: wrap;             /* on a phone the buttons move under the text */
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 4px 10px 12px;
+  border-bottom: 1px solid var(--btn);
+  border-left: 3px solid transparent;
+}
+.session-row.playing { border-left-color: var(--accent); background: var(--card); }
+.session-thumb { flex: none; width: 80px; aspect-ratio: 16 / 9; background: black; border-radius: 4px; overflow: hidden; }
+.session-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.session-row-body { flex: 1 1 160px; min-width: 0; }
+.session-row-body strong { display: block; color: var(--accent); font-weight: normal; word-break: break-word; }
+.session-row-body .hint { margin: 2px 0 0; }
+.sr-badge {
+  display: none;
+  margin-bottom: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.session-row.playing .sr-badge { display: inline-block; }
+.session-row .actions { display: flex; gap: 6px; margin-left: auto; }
+.session-row .actions button { padding: 6px 12px; }
+.session-row .delete-group { color: #eba189; }
 
 .group-dialog { width: min(620px, 96vw); }
 .group-dialog h4 { margin: 16px 0 8px; }
@@ -383,7 +404,7 @@ a.button, label.button {
 .group-add-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 3px; display: block; }
 .group-add-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- session bar (playing a group) ---------- */
+/* ---------- session bar (playing a session) ---------- */
 
 .session-bar {
   position: fixed;
@@ -404,6 +425,18 @@ body.in-session { padding-bottom: 130px; } /* keeps the last cards above the bar
 .session-info { display: flex; flex-direction: column; min-width: 0; }
 .session-info span { font-size: 0.85rem; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .session-buttons { display: flex; gap: 8px; flex: 1; justify-content: flex-end; }
+/* A small picture of the map that comes next. */
+.session-upnext { position: relative; flex: none; margin: 0; width: 80px; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: black; }
+.session-upnext img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.session-upnext figcaption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 0 5px;
+  border-top-right-radius: 4px;
+  font-size: 0.7rem;
+  background: rgba(33, 29, 25, 0.85);
+}
 .session-buttons button { padding: 12px 14px; white-space: nowrap; }
 #session-next { flex: 0 1 140px; }
 

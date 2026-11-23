@@ -26,7 +26,7 @@
 
     <nav class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="maps" aria-selected="true">Maps</button>
-      <button type="button" role="tab" data-tab="groups" aria-selected="false">Groups</button>
+      <button type="button" role="tab" data-tab="sessions" aria-selected="false">Sessions</button>
       <button type="button" role="tab" data-tab="notes" aria-selected="false" id="notes-tab">Notes</button>
       <button type="button" role="tab" data-tab="effects" aria-selected="false">Effects</button>
     </nav>
@@ -105,34 +105,36 @@
     </section>
     </div>
 
-    <div id="tab-groups" role="tabpanel" hidden>
-    <section class="groups">
+    <div id="tab-sessions" role="tabpanel" hidden>
       <div class="section-head">
-        <h2>Groups</h2>
-        <button type="button" id="new-group">New group</button>
+        <h2>Sessions</h2>
+        <button type="button" id="new-group">New session</button>
       </div>
       {% if groups %}
-      <div class="group-list">
+      <div class="session-list">
         {% for g in groups %}
-        <article class="group-card" data-id="{{ g.id }}">
-          <div class="group-thumb">
+        <article class="session-row" data-id="{{ g.id }}">
+          <div class="session-thumb">
             {% if g.maps %}
             <img src="{{ url_for('thumbnail', map_id=g.maps[0]) }}" alt="" loading="lazy">
             {% endif %}
           </div>
-          <h3>{{ g.name }}</h3>
-          <p class="hint">{{ g.maps|length }} map{{ '' if g.maps|length == 1 else 's' }}</p>
+          <div class="session-row-body">
+            <span class="sr-badge">Playing</span>
+            <strong>{{ g.name }}</strong>
+            <p class="hint">{{ g.maps|length }} map{{ '' if g.maps|length == 1 else 's' }}</p>
+          </div>
           <div class="actions">
             <button type="button" class="primary play-group" {% if not g.maps %}disabled{% endif %}>Play</button>
-            <button type="button" class="edit-group">Edit</button>
+            <button type="button" class="ghost edit-group">Edit</button>
+            <button type="button" class="ghost delete-group">Delete</button>
           </div>
         </article>
         {% endfor %}
       </div>
       {% else %}
-      <p class="hint">Put the maps for a session in a group, then play it with Next and Previous.</p>
+      <p class="hint">No sessions yet. Tap New session to make one.</p>
       {% endif %}
-    </section>
     </div>
 
     <div id="tab-notes" role="tabpanel" hidden>
@@ -386,7 +388,7 @@
         <label for="restore-file" id="restore-btn" class="button">Restore a backup</label>
         <input type="file" id="restore-file" class="visually-hidden" accept=".zip,application/zip">
       </div>
-      <p class="hint">A backup holds every map and group. Restoring only adds what's missing.</p>
+      <p class="hint">A backup holds every map, session and saved note. Restoring only adds what's missing.</p>
     </section>
 
     <section>
@@ -493,9 +495,9 @@
       clears one effect from all squares connected to the one you tap. Nothing changes on the box until you tap
       <b>Save effects</b>. Each map keeps its own effects, so they come back when you show it again.</p>
 
-    <h4>Groups</h4>
-    <p>Put the maps for a session in a group and drag them into order. <b>Play</b> shows the first
-      map and a bar with Previous, Blank and Next.</p>
+    <h4>Sessions</h4>
+    <p>Put the maps for a game night in a session and drag them into order. <b>Play</b> shows the first
+      map and a bar with Previous and Next, and a small picture of the map that comes next.</p>
 
     <h4>PIN</h4>
     <p>Map Box asks for the PIN when you open it, so players on the box's Wi-Fi can't see your maps.
@@ -512,7 +514,7 @@
 
   <dialog id="group-dialog" class="group-dialog">
     <form id="group-form">
-      <h3 id="group-title">New group</h3>
+      <h3 id="group-title">New session</h3>
       <label>Name <input type="text" id="group-name" maxlength="60" required placeholder="Session 3: the goblin caves"></label>
 
       <h4>Maps, in playing order</h4>
@@ -524,7 +526,6 @@
 
       <p id="group-error" class="error" hidden></p>
       <div class="actions">
-        <button type="button" id="group-delete" class="danger">Delete group</button>
         <button type="button" id="group-cancel">Cancel</button>
         <button type="submit" id="group-save" class="primary">Save</button>
       </div>
@@ -535,7 +536,7 @@
     <li class="group-item">
       <img alt="">
       <span class="group-item-name"></span>
-      <button type="button" class="remove-from-group" aria-label="Remove from group">&#10005;</button>
+      <button type="button" class="remove-from-group" aria-label="Remove from session">&#10005;</button>
       <span class="drag-handle" title="Drag to change the order" aria-hidden="true">&#8942;&#8942;</span>
     </li>
   </template>
@@ -552,11 +553,14 @@
       <strong id="session-name"></strong>
       <span id="session-position"></span>
     </div>
+    <figure id="session-upnext" class="session-upnext" hidden>
+      <img id="session-upnext-img" alt="">
+      <figcaption>Next</figcaption>
+    </figure>
     <div class="session-buttons">
       <button type="button" id="session-prev">&#9664; Previous</button>
-      <button type="button" id="session-blank">Blank</button>
       <button type="button" id="session-next" class="primary">Next &#9654;</button>
-      <button type="button" id="session-stop" aria-label="Stop playing this group">&#10005;</button>
+      <button type="button" id="session-stop" aria-label="Stop playing this session">&#10005;</button>
     </div>
   </div>
 

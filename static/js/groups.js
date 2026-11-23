@@ -1,6 +1,9 @@
 import { $, CONFIG, withLoading } from './util.js';
 import { askConfirm, errorText, tell } from './dialogs.js';
-import { startSession } from './session.js';
+import { playingId, startSession, stopSession } from './session.js';
+
+// Sessions: the list and the editor. In the code and files a session is a
+// "group", so existing data and backups keep working.
 
 const dialog = $('group-dialog');
 const form = $('group-form');
@@ -9,12 +12,11 @@ const nameInput = $('group-name');
 const orderList = $('group-order');
 const emptyText = $('group-empty');
 const addList = $('group-add');
-const deleteButton = $('group-delete');
 const itemTemplate = $('group-item-template');
 const addTemplate = $('group-add-template');
 const mapNames = new Map(CONFIG.maps.map(m => [m.id, m.name]));
 
-let editingId = null; // null while making a new group
+let editingId = null; // null while making a new session
 let chosen = [];      // map ids, in playing order
 
 function thumbnail(img, mapId) {
@@ -99,9 +101,8 @@ function render() {
 function openEditor(group) {
   editingId = group?.id ?? null;
   chosen = [...(group?.maps ?? [])];
-  title.textContent = group ? 'Edit group' : 'New group';
+  title.textContent = group ? 'Edit session' : 'New session';
   nameInput.value = group?.name ?? '';
-  deleteButton.hidden = !group;
   $('group-error').hidden = true;
   render();
   dialog.showModal();
@@ -124,23 +125,44 @@ form.addEventListener('submit', async e => {
 
 $('group-cancel').addEventListener('click', () => dialog.close());
 
-deleteButton.addEventListener('click', async () => {
+async function deleteGroup(group) {
   const sure = await askConfirm({
-    title: 'Delete this group?',
-    text: `"${nameInput.value}" will be removed. Its maps stay on the box.`,
-    confirm: 'Delete group',
+    title: 'Delete this session?',
+    text: `"${group.name}" will be removed. Its maps stay on the box.`,
+    confirm: 'Delete session',
     danger: true,
   });
   if (!sure) return;
-  const res = await fetch(`/groups/${editingId}/delete`, { method: 'POST' }).catch(() => null);
-  if (res?.ok) location.reload();
-  else await tell('Could not delete the group', await errorText(res));
-});
+  const res = await fetch(`/groups/${group.id}/delete`, { method: 'POST' }).catch(() => null);
+  if (!res?.ok) {
+    await tell('Could not delete the session', await errorText(res));
+    return;
+  }
+  if (playingId() === group.id) stopSession();
+  location.reload();
+}
 
 $('new-group').addEventListener('click', () => openEditor(null));
 
-document.querySelectorAll('.group-card').forEach(card => {
-  const group = CONFIG.groups.find(g => g.id === card.dataset.id);
-  card.querySelector('.edit-group').addEventListener('click', () => openEditor(group));
-  card.querySelector('.play-group').addEventListener('click', () => startSession(group.id));
+const rows = [...document.querySelectorAll('.session-row')];
+rows.forEach(row => {
+  const group = CONFIG.groups.find(g => g.id === row.dataset.id);
+  row.querySelector('.edit-group').addEventListener('click', () => openEditor(group));
+  row.querySelector('.delete-group').addEventListener('click', () => deleteGroup(group));
+  row.querySelector('.play-group').addEventListener('click', () => {
+    if (playingId() === group.id) stopSession();
+    else startSession(group.id);
+  });
 });
+
+// The session being played gets a "Playing" mark, and its Play button stops it.
+function markPlaying(id) {
+  for (const row of rows) {
+    const playing = row.dataset.id === id;
+    row.classList.toggle('playing', playing);
+    row.querySelector('.play-group').textContent = playing ? 'Stop' : 'Play';
+  }
+}
+
+document.addEventListener('sessionchange', e => markPlaying(e.detail));
+markPlaying(playingId());

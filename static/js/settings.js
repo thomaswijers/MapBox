@@ -31,7 +31,7 @@ restoreInput.addEventListener('change', async () => {
   const { maps, groups } = await res.json();
   const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   await tell('Backup restored', maps || groups
-    ? `Added ${count(maps, 'map')} and ${count(groups, 'group')}. Maps you already had were left alone.`
+    ? `Added ${count(maps, 'map')} and ${count(groups, 'session')}. Maps you already had were left alone.`
     : 'Everything in this backup is already on the box.');
   location.reload();
 });

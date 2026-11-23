@@ -382,7 +382,7 @@ def save_group():
     data = request.get_json(silent=True) or {}
     name = str(data.get("name", "")).strip()[:60]
     if not name:
-        return jsonify(message="Give the group a name"), 400
+        return jsonify(message="Give the session a name"), 400
     known = {m["id"] for m in library.all_maps()}
     map_ids = [m for m in data.get("maps", []) if m in known]
     try:
