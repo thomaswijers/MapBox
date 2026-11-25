@@ -1,6 +1,6 @@
 import { $, CONFIG, withLoading } from './util.js';
 import { askConfirm, errorText, tell, waitForChoice } from './dialogs.js';
-import { drawGrid } from './screen-preview.js';
+import { drawGrid, gridLines } from './screen-preview.js';
 import { get, postJson } from './api.js';
 
 // The Effects tab: paint fog, fire, ... on the grid squares of the map on screen.
@@ -100,19 +100,19 @@ document.addEventListener('screenchange', e => {
 
 // ---------- drawing (mirrors draw_effects and draw_grid in images.py) ----------
 
-function squarePolygons(key, count, x0, y0) {
+function squarePolygons(key, count, { xs, ys }) {
   const [col, row] = key.split(',').map(Number);
-  const s = CONFIG.gridPx;
-  const l = x0 + col * s, t = y0 + row * s, r = l + s, b = t + s;
+  const l = xs[col], r = xs[col + 1], t = ys[row], b = ys[row + 1];
   if (count === 1) return [[[l, t], [r, t], [r, b], [l, b]]];
   return [[[l, t], [r, t], [l, b]], [[r, t], [r, b], [l, b]]]; // the older effect gets the top-left half
 }
 
 function drawEffects() {
   const [x0, y0, w, h] = map.rect;
+  const lines = gridLines(x0, y0, w, h);
   const shapes = {};
   for (const [key, names] of Object.entries(effects)) {
-    squarePolygons(key, names.length, x0, y0).forEach((polygon, i) => {
+    squarePolygons(key, names.length, lines).forEach((polygon, i) => {
       (shapes[names[i]] ||= []).push(polygon);
     });
   }
@@ -224,7 +224,10 @@ function screenPoint(e) {
 function squareAt({ x, y }) {
   const [x0, y0, w, h] = map.rect;
   if (x < x0 || y < y0 || x >= x0 + w || y >= y0 + h) return null;
-  return `${Math.floor((x - x0) / CONFIG.gridPx)},${Math.floor((y - y0) / CONFIG.gridPx)}`;
+  const { xs, ys } = gridLines(x0, y0, w, h);
+  const col = xs.findLastIndex(edge => edge <= x);
+  const row = ys.findLastIndex(edge => edge <= y);
+  return `${col},${row}`;
 }
 
 /** Paints or erases one square, once per drag. Returns true if it was new. */

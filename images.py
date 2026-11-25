@@ -52,6 +52,21 @@ def render_for_screen(source, out, grid):
     save_jpeg(draw_grid(canvas, rect, grid), out)
 
 
+def grid_lines(rect):
+    """Where the grid lines go on the map `rect`: (xs, ys), from its left/top edge
+    to its right/bottom edge. The squares fill the map exactly, as close to
+    GRID_PX (1 inch) as possible, so there's never a narrow last row or column.
+    Square (col, row) spans xs[col]..xs[col + 1] and ys[row]..ys[row + 1].
+    static/js/screen-preview.js gridLines does the same for the page."""
+    x0, y0, w, h = rect
+    cols = max(1, math.floor(w / GRID_PX + 0.5))
+    rows = max(1, math.floor(h / GRID_PX + 0.5))
+    # floor(v + 0.5) rounds like JavaScript's Math.round, so both draw the same pixels.
+    xs = [x0 + math.floor(i * w / cols + 0.5) for i in range(cols + 1)]
+    ys = [y0 + math.floor(i * h / rows + 0.5) for i in range(rows + 1)]
+    return xs, ys
+
+
 def draw_grid(img, rect, grid):
     """Returns `img` with the grid lines over the map area `rect`."""
     if grid not in GRID_STYLES:
@@ -59,24 +74,30 @@ def draw_grid(img, rect, grid):
     x0, y0, w, h = rect
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     pen = ImageDraw.Draw(layer)
-    lines = [[(x, y0), (x, y0 + h)] for x in range(x0, x0 + w + 1, GRID_PX)]
-    lines += [[(x0, y), (x0 + w, y)] for y in range(y0, y0 + h + 1, GRID_PX)]
+    # The lines inside the map...
+    xs, ys = grid_lines(rect)
+    lines = [[(x, y0), (x, y0 + h - 1)] for x in xs[1:-1]]
+    lines += [[(x0, y), (x0 + w - 1, y)] for y in ys[1:-1]]
+    # ...and a frame drawn inward along its edge, so the outer lines are never
+    # cut off by the screen: the line on the outer pixels, a thin edge inside it.
     style = GRID_STYLES[grid]
-    for part in (style["edge"], style["line"]):
+    frame = (x0, y0, x0 + w - 1, y0 + h - 1)
+    frame_widths = ((style["edge"]["width"] + style["line"]["width"]) // 2, style["line"]["width"])
+    for part, frame_width in zip((style["edge"], style["line"]), frame_widths):
         for line in lines:
             pen.line(line, fill=part["color"], width=part["width"])
+        pen.rectangle(frame, outline=part["color"], width=frame_width)
     return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
 
 
 def effect_shapes(rect, effects):
     """{effect name: [polygons]} for the squares in `effects` ({"col,row": [names]}).
     One effect fills its square; with two, the older one gets the top-left half."""
-    x0, y0 = rect[0], rect[1]
+    xs, ys = grid_lines(rect)
     shapes = {}
     for key, names in effects.items():
         col, row = map(int, key.split(","))
-        left, top = x0 + col * GRID_PX, y0 + row * GRID_PX
-        right, bottom = left + GRID_PX, top + GRID_PX
+        left, right, top, bottom = xs[col], xs[col + 1], ys[row], ys[row + 1]
         if len(names) == 1:
             parts = [[(left, top), (right, top), (right, bottom), (left, bottom)]]
         else:

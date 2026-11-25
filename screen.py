@@ -26,7 +26,9 @@ from storage import lock, read_json, write_json
 
 # Rendered images are kept in a folder named after the screen and grid settings,
 # so changing a setting in config.py automatically means fresh renders.
-_settings_key = repr((SCREEN_W, SCREEN_H, GRID_PX, GRID_STYLES))
+# Raise DRAWING_VERSION when the way maps are drawn changes, so old renders go too.
+DRAWING_VERSION = 3  # 2: the grid's frame is inside the screen; 3: whole squares only
+_settings_key = repr((SCREEN_W, SCREEN_H, GRID_PX, GRID_STYLES, DRAWING_VERSION))
 RENDER_DIR = os.path.join(CACHE_DIR, hashlib.sha1(_settings_key.encode()).hexdigest()[:10])
 BLANK_IMAGE = os.path.join(CACHE_DIR, "blank.jpg")
 WELCOME_IMAGE = os.path.join(CACHE_DIR, "welcome.jpg")

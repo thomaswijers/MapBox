@@ -4,13 +4,11 @@ A map's effects are stored with it in the library as {"col,row": [names]}:
 column and row count from the map's top-left corner, the same squares the grid
 draws. A square has one or two effects, the older one first.
 """
-import math
-
 from PIL import Image
 
 import library
-from config import EFFECTS, GRID_PX, MAX_EFFECTS_PER_SQUARE
-from images import map_rect
+from config import EFFECTS, MAX_EFFECTS_PER_SQUARE
+from images import grid_lines, map_rect
 
 
 def rect_of(entry):
@@ -20,8 +18,9 @@ def rect_of(entry):
 
 
 def grid_size(rect):
-    """(columns, rows) of squares, counting partly visible ones at the edges."""
-    return math.ceil(rect[2] / GRID_PX), math.ceil(rect[3] / GRID_PX)
+    """(columns, rows) of squares on the map."""
+    xs, ys = grid_lines(rect)
+    return len(xs) - 1, len(ys) - 1
 
 
 def clean(raw, rect):

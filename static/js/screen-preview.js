@@ -32,6 +32,19 @@ export function renderScreen(image, width, grid) {
   return canvas;
 }
 
+/**
+ * Where the grid lines go on a map at x0, y0, w, h (screen pixels): {xs, ys},
+ * from its left/top edge to its right/bottom edge. The squares fill the map
+ * exactly, as close to 1 inch as possible. Same as grid_lines in images.py.
+ */
+export function gridLines(x0, y0, w, h) {
+  const cols = Math.max(1, Math.round(w / CONFIG.gridPx));
+  const rows = Math.max(1, Math.round(h / CONFIG.gridPx));
+  const xs = Array.from({ length: cols + 1 }, (_, i) => x0 + Math.round(i * w / cols));
+  const ys = Array.from({ length: rows + 1 }, (_, i) => y0 + Math.round(i * h / rows));
+  return { xs, ys };
+}
+
 // Pillow replaces pixels instead of blending them, so on the box the narrow line
 // fully covers the edge under it. To match, the grid gets its own layer
 // where the edge is cut away before the narrow line goes on.
@@ -44,11 +57,13 @@ export function drawGrid(ctx, style, x0, y0, w, h, k) {
   g.scale(k, k);
 
   const grid = { x0, y0, w, h, k };
-  strokeGrid(g, style.edge, grid);
+  // The frame is drawn inward, as in images.py: the edge 3 px wide, the line 2 px.
+  const edgeFrame = (style.edge.width + style.line.width) / 2;
+  strokeGrid(g, style.edge, grid, edgeFrame);
   g.globalCompositeOperation = 'destination-out';
-  strokeGrid(g, { ...style.line, color: 'black' }, grid);
+  strokeGrid(g, { ...style.line, color: 'black' }, grid, style.line.width);
   g.globalCompositeOperation = 'source-over';
-  strokeGrid(g, style.line, grid);
+  strokeGrid(g, style.line, grid, style.line.width);
 
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -56,20 +71,26 @@ export function drawGrid(ctx, style, x0, y0, w, h, k) {
   ctx.restore();
 }
 
-function strokeGrid(g, style, { x0, y0, w, h, k }) {
+// The lines inside the map, plus a frame `frameWidth` pixels wide drawn inward along its edge.
+function strokeGrid(g, style, { x0, y0, w, h, k }, frameWidth) {
   // Pillow centres a line on the middle of its pixel, and an even-width line
   // half a pixel further right/down; this puts the browser's lines on the same pixels.
   const c = style.width % 2 ? 0.5 : 1;
+  const { xs, ys } = gridLines(x0, y0, w, h);
   g.beginPath();
-  for (let x = x0; x <= x0 + w; x += CONFIG.gridPx) {
+  for (const x of xs.slice(1, -1)) {
     g.moveTo(x + c, y0);
-    g.lineTo(x + c, y0 + h + 1);
+    g.lineTo(x + c, y0 + h);
   }
-  for (let y = y0; y <= y0 + h; y += CONFIG.gridPx) {
+  for (const y of ys.slice(1, -1)) {
     g.moveTo(x0, y + c);
-    g.lineTo(x0 + w + 1, y + c);
+    g.lineTo(x0 + w, y + c);
   }
   g.strokeStyle = style.color;
   g.lineWidth = Math.max(style.width, 1 / k); // at least one preview pixel, so small previews still show it
   g.stroke();
+
+  const f = Math.max(frameWidth, 1 / k);
+  g.lineWidth = f;
+  g.strokeRect(x0 + f / 2, y0 + f / 2, w - f, h - f);
 }
