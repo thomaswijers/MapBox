@@ -19,6 +19,7 @@ body {
   background: #211d19;
   color: #ede4d3;
   font-family: "hylia serif", sans-serif;
+  text-transform: uppercase;
 }
 
 header, main {
@@ -51,6 +52,7 @@ button {
   background: #3b342c;
   color: #ede4d3;
   cursor: pointer;
+  text-transform: uppercase;
 }
 
 button.primary {
@@ -177,6 +179,7 @@ a.button, label.button {
   color: #ede4d3;
   text-decoration: none;
   text-align: center;
+  text-transform: uppercase;
 }
 
 /* ---------- tabs ---------- */
