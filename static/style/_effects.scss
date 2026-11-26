@@ -1,4 +1,4 @@
-// The Effects tab: the effect buttons, the painting canvas and Save.
+// The Effects tab: Effects or Draw, the tools of each, the canvas and the Save bars.
 @use 'variables' as *;
 
 /* ---------- Effects tab ---------- */
@@ -75,4 +75,104 @@
 .fx-unsaved {
   margin-right: auto;
   color: $accent;
+}
+
+/* ---------- Effects or Draw ---------- */
+
+.fx-modes {
+  display: inline-flex;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: $card;
+}
+
+.fx-modes button {
+  min-width: 90px;
+  background: transparent;
+  color: $text;
+}
+
+.fx-modes button[aria-selected="true"] {
+  background: $accent;
+  color: $on-accent;
+}
+
+/* ---------- Draw tools ---------- */
+
+.draw-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.draw-tools .fx-tools {
+  margin-bottom: 0;
+}
+
+.draw-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* a round colour button, big enough for a finger */
+.draw-colors [data-color] {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.draw-colors [aria-checked="true"],
+.draw-custom.on {
+  outline: 3px solid $accent;
+  outline-offset: 2px;
+}
+
+.draw-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  background: $btn;
+  cursor: pointer;
+}
+
+.draw-custom input {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.draw-size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.draw-size input {
+  flex: 1;
+  max-width: 260px;
+}
+
+.draw-size output {
+  min-width: 48px;
+}
+
+/* how big and which colour the brush is */
+.draw-size-dot {
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--dot-color);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
 }

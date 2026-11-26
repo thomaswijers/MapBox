@@ -10,6 +10,7 @@ from flask import (Flask, abort, after_this_request, jsonify, redirect, render_t
 from PIL import Image
 
 import backup
+import drawing
 import effects
 import groups
 import library
@@ -211,7 +212,7 @@ def index():
         storage=storage_info(), map_count=len(all_maps),
         custom_blank=os.path.isfile(CUSTOM_BLANK_FILE),
         config={**CLIENT_CONFIG, "tags": all_tags, "current": current,
-                "maps": [{"id": m["id"], "name": m["name"], "hasEffects": bool(m.get("effects"))}
+                "maps": [{"id": m["id"], "name": m["name"], "hasEffects": bool(m.get("effects") or m.get("drawing"))}
                          for m in all_maps],
                 "groups": group_list, "overlays": screen.state()["overlays"],
                 "notes": notes.all_notes()})
@@ -350,15 +351,23 @@ def remove_overlay(name):
 def get_effects(map_id):
     entry = entry_or_404(map_id)
     rect = effects.rect_of(entry)
-    return jsonify(effects=entry.get("effects", {}), rect=rect, grid=library.grid_of(entry),
-                   size=effects.grid_size(rect))
+    return jsonify(effects=entry.get("effects", {}), drawing=entry.get("drawing", []), rect=rect,
+                   grid=library.grid_of(entry), size=effects.grid_size(rect))
 
 
 @app.post("/effects/<map_id>")
 def save_effects(map_id):
     entry = entry_or_404(map_id)
     cleaned = effects.clean((request.get_json(silent=True) or {}).get("effects"), effects.rect_of(entry))
-    library.set_effects(map_id, cleaned)
+    library.set_extra(map_id, "effects", cleaned)
+    screen.redraw_if_showing(map_id)
+    return jsonify(ok=True)
+
+
+@app.post("/drawing/<map_id>")
+def save_drawing(map_id):
+    entry_or_404(map_id)
+    library.set_extra(map_id, "drawing", drawing.clean((request.get_json(silent=True) or {}).get("strokes")))
     screen.redraw_if_showing(map_id)
     return jsonify(ok=True)
 
@@ -369,6 +378,8 @@ def save_effects(map_id):
 def save_note():
     data = request.get_json(silent=True) or {}
     note = overlays.clean({**data, "type": "note"})
+    if not note["title"]:
+        raise ValueError("Give the note a title")
     note_id = notes.save(data.get("id"), note)
     return jsonify(id=note_id, note=note)
 

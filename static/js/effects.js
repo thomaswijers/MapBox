@@ -2,9 +2,14 @@ import { $, CONFIG, withLoading } from './util.js';
 import { askConfirm, errorText, tell, waitForChoice } from './dialogs.js';
 import { drawGrid, gridLines } from './screen-preview.js';
 import { get, postJson } from './api.js';
+import {
+  discardDrawing, endStroke, extendStroke, hasDrawingChanges, initDrawing, loadDrawing, renderStrokes,
+  saveDrawing, setDrawingActive, startStroke, updateDrawingButtons,
+} from './drawing.js';
 
-// The Effects tab: paint fog, fire, ... on the grid squares of the map on screen.
-// Changes stay on the phone until Save effects; then the box redraws once.
+// The Effects tab: paint fog, fire, ... on the grid squares of the map on screen,
+// or switch to Draw (drawing.js) to draw lines over it. Changes stay on the phone
+// until Save effects / Save drawing; then the box redraws once.
 // Squares are "col,row" from the map's top-left corner, as in effects.py.
 const MAX_PER_SQUARE = 2;
 const ERASE_SQUARE = 'erase';
@@ -22,6 +27,8 @@ let effects = {};     // effects being edited
 let tool = Object.keys(CONFIG.effects)[0];
 let stroke = null;    // during a drag: {squares already done, last pointer position}
 let onScreen = CONFIG.current; // the map the box shows now
+let mode = 'effects';          // 'effects' or 'draw'
+let drawingPointer = null;     // the pointer drawing a line right now
 
 const copy = value => JSON.parse(JSON.stringify(value));
 const rgba = ([r, g, b, a]) => `rgba(${r}, ${g}, ${b}, ${a / 255})`;
@@ -84,6 +91,7 @@ async function load(mapId) {
   background = image;
   saved = data.effects;
   effects = copy(saved);
+  loadDrawing(data.drawing);
   $('fx-loading').hidden = true;
   paint();
 }
@@ -91,7 +99,7 @@ async function load(mapId) {
 // Follow the box: load the new map, unless there are unsaved changes for this one.
 document.addEventListener('screenchange', e => {
   onScreen = e.detail;
-  if (map && hasChanges()) {
+  if (map && (hasChanges() || hasDrawingChanges())) {
     $('fx-elsewhere').hidden = e.detail === map.id;
   } else {
     load(e.detail);
@@ -158,8 +166,62 @@ function paint() {
   drawEffects();
   const style = CONFIG.gridStyles[map.grid];
   if (style) drawGrid(ctx, style, ...map.rect, k);
+  renderStrokes(ctx); // the drawing goes over the grid, as on the box
   updateButtons();
+  updateDrawingButtons();
 }
+
+// Repainting at most once per frame keeps drawing smooth on a tablet.
+let repaintQueued = false;
+function repaintSoon() {
+  if (repaintQueued) return;
+  repaintQueued = true;
+  requestAnimationFrame(() => {
+    repaintQueued = false;
+    paint();
+  });
+}
+
+initDrawing({ repaint: repaintSoon, mapId: () => map?.id, canvas });
+
+// ---------- Effects or Draw ----------
+
+function setMode(value) {
+  mode = value;
+  for (const b of $('fx-modes').children) b.setAttribute('aria-selected', b.dataset.mode === value);
+  const drawing = value === 'draw';
+  $('fx-effects-tools').hidden = drawing;
+  $('fx-hint').hidden = drawing;
+  $('fx-bar').hidden = drawing;
+  $('draw-tools').hidden = !drawing;
+  $('draw-hint').hidden = !drawing;
+  $('draw-bar').hidden = !drawing;
+  setDrawingActive(drawing);
+}
+
+// Leaving Effects or Draw with unsaved changes asks to save them first.
+$('fx-modes').addEventListener('click', async e => {
+  const next = e.target.closest('button')?.dataset.mode;
+  if (!next || next === mode) return;
+  const leavingDraw = mode === 'draw';
+  if (leavingDraw ? hasDrawingChanges() : hasChanges()) {
+    $('fx-switch-title').textContent = leavingDraw ? 'Save your drawing?' : 'Save your effects?';
+    $('fx-switch-text').textContent = leavingDraw
+      ? "The lines you drew aren't on the box yet."
+      : "The effects you painted aren't on the box yet.";
+    const choice = await waitForChoice($('fx-switch-dialog'));
+    if (choice === 'save' && !await (leavingDraw ? saveDrawing() : saveEffects())) return;
+    if (choice === 'discard') {
+      if (leavingDraw) discardDrawing();
+      else {
+        effects = copy(saved);
+        paint();
+      }
+    }
+    if (choice !== 'save' && choice !== 'discard') return; // Cancel or Escape: stay
+  }
+  setMode(next);
+});
 
 new ResizeObserver(paint).observe(canvas);
 
@@ -254,6 +316,13 @@ function applyAlong(from, to) {
 canvas.addEventListener('pointerdown', async e => {
   if (!map || !e.isPrimary) return;
   const point = screenPoint(e);
+  if (mode === 'draw') {
+    if (startStroke(point)) {
+      drawingPointer = e.pointerId;
+      canvas.setPointerCapture(e.pointerId);
+    }
+    return;
+  }
   const key = squareAt(point);
   if (tool === ERASE_AREA) {
     const names = effects[key] || [];
@@ -271,6 +340,12 @@ canvas.addEventListener('pointerdown', async e => {
 });
 
 canvas.addEventListener('pointermove', e => {
+  if (drawingPointer === e.pointerId) {
+    // Every point the pointer passed through, not just the latest, for smooth lines.
+    const events = e.getCoalescedEvents?.() ?? [];
+    for (const ev of events.length ? events : [e]) extendStroke(screenPoint(ev));
+    return;
+  }
   if (!stroke || !e.isPrimary) return;
   const point = screenPoint(e);
   const changed = applyAlong(stroke.last, point);
@@ -278,9 +353,15 @@ canvas.addEventListener('pointermove', e => {
   if (changed) paint();
 });
 
-const endStroke = () => { stroke = null; };
-canvas.addEventListener('pointerup', endStroke);
-canvas.addEventListener('pointercancel', endStroke);
+const stopPointer = e => {
+  if (drawingPointer === e.pointerId) {
+    drawingPointer = null;
+    endStroke();
+  }
+  stroke = null;
+};
+canvas.addEventListener('pointerup', stopPointer);
+canvas.addEventListener('pointercancel', stopPointer);
 
 // ---------- buttons ----------
 
@@ -305,19 +386,23 @@ $('fx-clear').addEventListener('click', async () => {
   paint();
 });
 
-saveButton.addEventListener('click', async () => {
+/** Saves the effects on the box. Resolves true when it worked. */
+async function saveEffects() {
   const sent = copy(effects);
   const res = await withLoading(saveButton, 'Saving...', () => postJson('/effects/' + map.id, { effects: sent }));
   if (!res?.ok) {
     await tell('Could not save the effects', await errorText(res));
     updateButtons();
-    return;
+    return false;
   }
   saved = sent;
   const entry = CONFIG.maps.find(m => m.id === map.id);
   if (entry) entry.hasEffects = Object.keys(sent).length > 0;
   updateButtons();
   if (map.id !== onScreen) load(onScreen); // saved for a map that's no longer showing
-});
+  return true;
+}
+
+saveButton.addEventListener('click', saveEffects);
 
 load(onScreen);

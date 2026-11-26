@@ -85,21 +85,23 @@ def replace_image(map_id, data, extension):
         if old_path != image_path(entry) and os.path.isfile(old_path):
             os.remove(old_path)  # it was a PNG and is now a JPEG
         entry["hash"] = hashlib.sha256(data).hexdigest()
-        entry.pop("effects", None)  # the squares no longer cover the same spots
+        entry.pop("effects", None)  # the squares and lines no longer cover the same spots
+        entry.pop("drawing", None)
         write_json(LIBRARY_FILE, library)
     thumbnail = os.path.join(THUMB_DIR, map_id + ".jpg")
     if os.path.isfile(thumbnail):
         os.remove(thumbnail)
 
 
-def set_effects(map_id, effects):
-    """Saves the map's painted effects ({"col,row": [names]}, see effects.py)."""
+def set_extra(map_id, field, value):
+    """Saves something drawn on top of a map: "effects" (see effects.py) or
+    "drawing" (see drawing.py). An empty value removes it."""
     with lock:
         library = read_json(LIBRARY_FILE, {})
-        if effects:
-            library[map_id]["effects"] = effects
+        if value:
+            library[map_id][field] = value
         else:
-            library[map_id].pop("effects", None)
+            library[map_id].pop(field, None)
         write_json(LIBRARY_FILE, library)
 
 

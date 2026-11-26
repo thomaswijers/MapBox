@@ -101,12 +101,13 @@ def prepare_in_background(map_ids=None):
     threading.Thread(target=work, daemon=True).start()
 
 
-def effects_image(map_id, entry):
-    """The map with its effects under the grid and the legend on top, cached.
-    The file name holds a hash of the effects, so a change makes a new render;
-    older renders of this map's effects are removed then."""
+def extras_image(map_id, entry):
+    """The map with its effects under the grid, its drawing over the grid and the
+    effects legend on top, cached. The file name holds a hash of the effects and
+    drawing, so a change makes a new render; older ones of this map are removed."""
     grid = library.grid_of(entry)
-    key = hashlib.sha1(json.dumps(entry["effects"], sort_keys=True).encode()).hexdigest()[:10]
+    extras = {"effects": entry.get("effects", {}), "drawing": entry.get("drawing", [])}
+    key = hashlib.sha1(json.dumps(extras, sort_keys=True).encode()).hexdigest()[:10]
     path = os.path.join(RENDER_DIR, f"{map_id}-{grid}-fx{key}.jpg")
     if os.path.isfile(path):
         return path
@@ -116,9 +117,10 @@ def effects_image(map_id, entry):
             os.remove(old)
         rect = map_effects.rect_of(entry)
         with Image.open(fitted_path) as fitted:
-            img = images.draw_effects(fitted, rect, entry["effects"])
+            img = images.draw_effects(fitted, rect, extras["effects"])
         img = images.draw_grid(img, rect, grid)
-        images.save_jpeg(images.draw_effect_legend(img, entry["effects"]), path)
+        img = images.draw_strokes(img, extras["drawing"])
+        images.save_jpeg(images.draw_effect_legend(img, extras["effects"]), path)
     return path
 
 
@@ -139,7 +141,8 @@ def _refresh():
 
     if s["kind"] == "map":
         entry = library.get(s["map"])
-        base = effects_image(s["map"], entry) if entry.get("effects") else screen_image(s["map"], entry)
+        has_extras = entry.get("effects") or entry.get("drawing")
+        base = extras_image(s["map"], entry) if has_extras else screen_image(s["map"], entry)
     elif s["kind"] == "welcome":
         _display(WELCOME_IMAGE)
         return

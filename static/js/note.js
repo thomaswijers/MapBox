@@ -26,7 +26,9 @@ let side = 'right';
 
 const sideOf = note => note?.side || (note?.corner?.endsWith('left') ? 'left' : 'right');
 const liveId = () => current[NAME]?.id || null;
-const toOverlay = note => ({ type: 'note', id: note.id, title: note.title, text: note.text, side: note.side });
+const toOverlay = note => ({
+  type: 'note', id: note.id, title: note.title, text: note.text, side: note.side, show_title: note.show_title !== false,
+});
 
 // ---------- on screen ----------
 
@@ -97,6 +99,7 @@ function openEditor(note) {
   editingId = note?.id || null;
   $('note-dialog-title').textContent = note ? 'Edit note' : 'New note';
   titleInput.value = note?.title || '';
+  $('note-show-title').checked = note?.show_title !== false;
   textInput.value = note?.text || '';
   setSide(note ? sideOf(note) : side);
   $('note-live-hint').hidden = !note || note.id !== liveId();
@@ -114,7 +117,7 @@ function setSide(value) {
 // Upright at the bottom of the chosen side, upside down at the top of the
 // other side, as overlays.py draws it.
 function updatePreview() {
-  $('note-preview-title').textContent = titleInput.value.trim();
+  $('note-preview-title').textContent = $('note-show-title').checked ? titleInput.value.trim() : '';
   $('note-preview-text').textContent = textInput.value.trim() || 'Your note';
   preview.className = 'note-preview bottom-' + side;
   flipped.replaceChildren(...[...preview.children].map(child => {
@@ -140,14 +143,16 @@ document.addEventListener('screenchange', e => showMapBehindPreview(e.detail));
 async function save(button) {
   if (!form.reportValidity()) return null;
   const res = await withLoading(button, 'Saving...',
-    () => postJson('/notes', { id: editingId, title: titleInput.value, text: textInput.value, side }));
+    () => postJson('/notes', {
+      id: editingId, title: titleInput.value, text: textInput.value, side, show_title: $('note-show-title').checked,
+    }));
   if (!res?.ok) {
     error.textContent = await errorText(res);
     error.hidden = false;
     return null;
   }
   const { id, note } = await res.json();
-  const savedNote = { id, title: note.title, text: note.text, side: note.side };
+  const savedNote = { id, title: note.title, text: note.text, side: note.side, show_title: note.show_title };
   const index = saved.findIndex(n => n.id === id);
   if (index >= 0) saved[index] = savedNote;
   else saved.push(savedNote);
@@ -171,6 +176,7 @@ sides.addEventListener('click', e => {
   if (button) setSide(button.dataset.side);
 });
 titleInput.addEventListener('input', updatePreview);
+$('note-show-title').addEventListener('change', updatePreview);
 textInput.addEventListener('input', updatePreview);
 
 // ---------- start ----------

@@ -134,6 +134,23 @@ def draw_effects(img, rect, effects):
     return img.convert("RGB")
 
 
+def draw_strokes(img, strokes):
+    """Returns `img` with the DM's drawing on top (see drawing.py). The lines are
+    drawn on their own layer first, so an erase stroke only rubs out lines."""
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    pen = ImageDraw.Draw(layer)
+    for stroke in strokes:
+        size = stroke["size"]
+        color = (0, 0, 0, 0) if stroke["mode"] == "erase" else stroke["color"]
+        points = [tuple(p) for p in stroke["points"]]
+        if len(points) > 1:
+            pen.line(points, fill=color, width=size, joint="curve")
+        r = size / 2
+        for x, y in (points[0], points[-1]):  # round ends, as on the page
+            pen.ellipse((x - r, y - r, x + r, y + r), fill=color)
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
 LEGEND_FONT_SIZE = 24
 LEGEND_PADDING = 8
 LEGEND_SWATCH = 20

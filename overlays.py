@@ -25,7 +25,8 @@ def _clean_note(raw):
     if not text:
         raise ValueError("Type something for the note")
     title = " ".join(str(raw.get("title", "")).split())[:40]
-    note = {"type": "note", "title": title, "text": text, "side": side_of(raw)}
+    note = {"type": "note", "title": title, "text": text, "side": side_of(raw),
+            "show_title": raw.get("show_title", True) is not False}  # False: the title only names it
     if raw.get("id"):
         note["id"] = str(raw["id"])[:40]  # the saved note it came from, so the page can mark it
     return note
@@ -58,7 +59,7 @@ def _note_box(note):
     measure = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
     text_font = font(FONT_SIZE)
     lines = _wrap(measure, note["text"], text_font, MAX_WIDTH - 2 * PADDING)
-    title = note.get("title")
+    title = note.get("title") if note.get("show_title", True) else ""
     if title:
         lines.insert(0, title)
     w = round(max(measure.textlength(line, font=text_font) for line in lines)) + 2 * PADDING

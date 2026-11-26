@@ -99,9 +99,9 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   const hasEffects = CONFIG.maps.find(m => m.id === mapId)?.hasEffects;
   if (pictureChanged() && hasEffects && !await askConfirm({
-    title: "Clear this map's effects?",
-    text: 'Rotating or cropping moves the squares, so the fog, fire and other effects painted on this map are removed.',
-    confirm: 'Save and clear effects',
+    title: "Clear this map's effects and drawing?",
+    text: 'Rotating or cropping moves everything on the map, so its painted effects and drawn lines are removed.',
+    confirm: 'Save and clear',
     danger: true,
   })) return;
   const res = await withLoading(saveButton, 'Saving...', save);

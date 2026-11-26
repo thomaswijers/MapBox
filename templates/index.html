@@ -168,20 +168,61 @@
     <div id="tab-effects" role="tabpanel" hidden>
       <p id="fx-none" class="hint">Show a map on the box first. Effects like fog or fire are painted on the map that's on screen.</p>
       <div id="fx-editor" hidden>
-        <p class="fx-head">Effects on <b id="fx-map-name"></b>
+        <p class="fx-head">On <b id="fx-map-name"></b>
           <span id="fx-elsewhere" class="hint" hidden>(not on screen any more)</span></p>
-        <div id="fx-tools" class="fx-tools" role="radiogroup" aria-label="Paint or erase"></div>
+        <div id="fx-modes" class="fx-modes" role="tablist">
+          <button type="button" role="tab" data-mode="effects" aria-selected="true">Effects</button>
+          <button type="button" role="tab" data-mode="draw" aria-selected="false">Draw</button>
+        </div>
+
+        <div id="fx-effects-tools">
+          <div id="fx-tools" class="fx-tools" role="radiogroup" aria-label="Paint or erase"></div>
+        </div>
+
+        <div id="draw-tools" class="draw-tools" hidden>
+          <div id="draw-modes" class="fx-tools" role="radiogroup" aria-label="Pen or eraser">
+            <button type="button" role="radio" data-mode="draw">Pen</button>
+            <button type="button" role="radio" data-mode="erase">Eraser</button>
+          </div>
+          <div id="draw-colors" class="draw-colors" role="radiogroup" aria-label="Colour">
+            <button type="button" role="radio" data-color="#ffffff" style="--c: #ffffff" aria-label="White"></button>
+            <button type="button" role="radio" data-color="#000000" style="--c: #000000" aria-label="Black"></button>
+            <button type="button" role="radio" data-color="#a8cc9c" style="--c: #a8cc9c" aria-label="Sage"></button>
+            <button type="button" role="radio" data-color="#e8bf98" style="--c: #e8bf98" aria-label="Peach"></button>
+            <button type="button" role="radio" data-color="#b5694f" style="--c: #b5694f" aria-label="Terracotta"></button>
+            <button type="button" role="radio" data-color="#c8a5eb" style="--c: #c8a5eb" aria-label="Lilac"></button>
+            <label id="draw-custom" class="draw-custom" title="Pick any colour">
+              <input type="color" id="draw-color-input" value="#ffffff" aria-label="Pick any colour">
+              Custom
+            </label>
+          </div>
+          <div class="draw-size">
+            <label for="draw-size">Size</label>
+            <input type="range" id="draw-size" min="2" max="60" step="1" value="8">
+            <output id="draw-size-value" for="draw-size">8 px</output>
+            <span id="draw-size-dot" class="draw-size-dot" aria-hidden="true"></span>
+          </div>
+        </div>
         <div class="fx-stage">
           <canvas id="fx-canvas"></canvas>
           <div id="fx-loading" class="fx-loading"><span class="spin"></span></div>
         </div>
-        <p class="hint">Tap or drag over squares. Pinch with two fingers to zoom in. A square can hold two
+        <p id="fx-hint" class="hint">Tap or drag over squares. Pinch with two fingers to zoom in. A square can hold two
           effects; a third replaces the oldest.</p>
-        <div class="fx-bar">
+        <p id="draw-hint" class="hint" hidden>Draw with one finger, a pencil or the mouse. Pinch with two fingers to zoom in.
+          The eraser only rubs out lines, never the map.</p>
+        <div id="fx-bar" class="fx-bar">
           <span id="fx-unsaved" class="fx-unsaved" hidden>Unsaved changes</span>
           <button type="button" id="fx-undo" hidden>Undo changes</button>
           <button type="button" id="fx-clear" class="danger">Clear all</button>
           <button type="button" id="fx-save" class="primary" disabled>Save effects</button>
+        </div>
+        <div id="draw-bar" class="fx-bar" hidden>
+          <span id="draw-unsaved" class="fx-unsaved" hidden>Unsaved changes</span>
+          <button type="button" id="draw-undo" disabled>Undo</button>
+          <button type="button" id="draw-redo" disabled>Redo</button>
+          <button type="button" id="draw-clear" class="danger" disabled>Clear drawing</button>
+          <button type="button" id="draw-save" class="primary" disabled>Save drawing</button>
         </div>
       </div>
     </div>
@@ -345,6 +386,18 @@
     </form>
   </dialog>
 
+  <dialog id="fx-switch-dialog">
+    <form method="dialog">
+      <h3 id="fx-switch-title">Save your changes?</h3>
+      <p id="fx-switch-text"></p>
+      <div class="actions">
+        <button value="cancel">Cancel</button>
+        <button value="discard" class="danger">Don't save</button>
+        <button value="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="message-dialog">
     <form method="dialog">
       <h3 id="message-title"></h3>
@@ -445,7 +498,8 @@
   <dialog id="note-dialog" class="note-dialog">
     <form id="note-form">
       <h3 id="note-dialog-title">New note</h3>
-      <input type="text" id="note-title" maxlength="40" placeholder="Title (optional)" autocomplete="off">
+      <input type="text" id="note-title" maxlength="40" placeholder="Title" autocomplete="off" required>
+      <label class="check-row"><input type="checkbox" id="note-show-title" checked> Display title on screen</label>
       <textarea id="note-text" maxlength="200" rows="4" required
         placeholder="Round 3&#10;Goblin boss: 12 HP"></textarea>
       <div class="note-side-row">
@@ -499,6 +553,8 @@
       A square can hold two effects, split diagonally. <b>Erase square</b> clears single squares, <b>Erase area</b>
       clears one effect from all squares connected to the one you tap. Nothing changes on the box until you tap
       <b>Save effects</b>. Each map keeps its own effects, so they come back when you show it again.</p>
+    <p>Switch to <b>Draw</b> to draw lines over the map with a finger, pencil or mouse: pick Pen or Eraser, a colour
+      and a size, and use Undo, Redo or Clear drawing. Drawing has its own <b>Save drawing</b> button.</p>
 
     <h4>Sessions</h4>
     <p>Put the maps for a game night in a session and drag them into order. <b>Play</b> shows the first
