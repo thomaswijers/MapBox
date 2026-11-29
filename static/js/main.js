@@ -11,6 +11,5 @@ import './session.js';
 import './settings.js';
 import './note.js';
 import './effects.js';
-import './blank-screen.js';
 
 $('sort').addEventListener('change', e => e.target.form.submit());

@@ -427,19 +427,6 @@
     <h3>Settings</h3>
 
     <section>
-      <h4>Blank screen</h4>
-      <div class="blank-preview screen-frame" style="aspect-ratio: {{ config.screen.width }} / {{ config.screen.height }}">
-        <img id="blank-preview" src="{{ url_for('blank_screen_image') }}" alt="What Blank screen shows" loading="lazy">
-      </div>
-      <div class="row">
-        <label for="blank-file" id="blank-choose" class="button">Choose picture</label>
-        <input type="file" id="blank-file" class="visually-hidden" accept="image/*">
-        <button type="button" id="blank-reset" {% if not custom_blank %}hidden{% endif %}>Use the default</button>
-      </div>
-      <p class="hint">Shown when you press Blank screen, to hide the map from the players.</p>
-    </section>
-
-    <section>
       <h4>Backup</h4>
       <div class="row">
         <a class="button" href="{{ url_for('download_backup') }}" download>Download backup</a>
@@ -545,7 +532,7 @@
 
     <h4>Showing maps</h4>
     <p>Tap <b>Show</b> on a map. Tap its picture to preview exactly what the box will show.
-      <b>Blank screen</b> hides the map from the players (it shows a dim die instead). The <b>Notes</b> tab puts a short text at the left or right of
+      <b>Blank screen</b> hides the map from the players and shows the blank-screen picture instead. The <b>Notes</b> tab puts a short text at the left or right of
       the screen, for the round or whose turn it is. Save notes there to show them again with one tap. Notes and the effects legend also appear upside down for the players on the other side.</p>
 
     <h4>Effects</h4>

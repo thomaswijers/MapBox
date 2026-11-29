@@ -874,10 +874,6 @@ dialog .actions {
   margin-right: 6px;
 }
 
-.blank-preview {
-  margin-bottom: 8px;
-}
-
 .help-dialog {
   width: min(560px, 96vw);
 }

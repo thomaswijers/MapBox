@@ -56,7 +56,6 @@ LIBRARY_FILE = os.path.join(MAP_DIR, "library.json")
 GROUPS_FILE = os.path.join(MAP_DIR, "groups.json")
 NOTES_FILE = os.path.join(MAP_DIR, "notes.json")
 STATE_FILE = os.path.join(BASE_DIR, "state.json")
-CUSTOM_BLANK_FILE = os.path.join(MAP_DIR, "blank-screen.jpg")  # picture chosen in Settings
 # Pictures for the box's own screens, replaceable with any image (fitted to the screen).
 # The welcome screen draws the QR codes and Wi-Fi details on top of its picture.
 SCREENS_DIR = os.path.join(BASE_DIR, "static", "screens")

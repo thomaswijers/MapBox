@@ -19,7 +19,7 @@ import overlays
 import screen
 import security
 from storage import NotFound
-from config import (CACHE_DIR, CUSTOM_BLANK_FILE, EFFECTS, GRID_CHOICES, GRID_PX, GRID_STYLES,
+from config import (CACHE_DIR, EFFECTS, GRID_CHOICES, GRID_PX, GRID_STYLES,
                     HOTSPOT_ADDRESS, HOTSPOT_NAME, MAP_DIR, ON_PI, PIN_UNLOCK_SECONDS, SCREEN_H,
                     SCREEN_W, STRIPE_GAP, STRIPE_WIDTH)
 
@@ -90,16 +90,16 @@ def entry_or_404(map_id):
     return entry
 
 
-def uploaded_image(formats=("JPEG", "PNG")):
+def uploaded_image():
     """The uploaded "file" as (data, extension). Raises ValueError if it's too
-    big or not one of `formats`."""
+    big or not a JPEG or PNG."""
     file = request.files.get("file")
     data = file.read(MAX_MAP_BYTES + 1) if file else b""
     if len(data) > MAX_MAP_BYTES:
         raise ValueError("The image is too big")
     fmt = image_format(data)
-    if fmt not in formats:
-        raise ValueError(f"Not a {' or '.join(formats)} image")
+    if fmt not in ("JPEG", "PNG"):
+        raise ValueError("Not a JPEG or PNG image")
     return data, ".png" if fmt == "PNG" else ".jpg"
 
 
@@ -210,7 +210,6 @@ def index():
         "index.html", maps=maps, sort=sort, tag=tag, untagged=untagged, all_tags=all_tags, show_untagged=show_untagged,
         groups=group_list, grid_px=GRID_PX, current=current, hotspot_name=HOTSPOT_NAME, hotspot_address=HOTSPOT_ADDRESS,
         storage=storage_info(), map_count=len(all_maps),
-        custom_blank=os.path.isfile(CUSTOM_BLANK_FILE),
         config={**CLIENT_CONFIG, "tags": all_tags, "current": current,
                 "maps": [{"id": m["id"], "name": m["name"], "hasEffects": bool(m.get("effects") or m.get("drawing"))}
                          for m in all_maps],
@@ -310,25 +309,6 @@ def blank():
 def welcome():
     screen.welcome()
     return "", 204
-
-
-@app.get("/blank-screen")
-def blank_screen_image():
-    """What Blank screen shows, for the preview in Settings."""
-    return send_file(screen.blank_image(), max_age=0)
-
-
-@app.post("/blank-screen")
-def set_blank_screen():
-    data, _ = uploaded_image(formats=("JPEG",))
-    screen.set_blank_picture(data)
-    return jsonify(ok=True)
-
-
-@app.post("/blank-screen/reset")
-def reset_blank_screen():
-    screen.set_blank_picture(None)
-    return jsonify(ok=True)
 
 
 @app.post("/overlays/<name>")

@@ -19,7 +19,7 @@ import effects as map_effects
 import images
 import library
 import overlays as overlay_types
-from config import (BLANK_PICTURE, CACHE_DIR, CUSTOM_BLANK_FILE, GRID_PX, GRID_STYLES, HOSTAPD_CONF,
+from config import (BLANK_PICTURE, CACHE_DIR, GRID_PX, GRID_STYLES, HOSTAPD_CONF,
                     HOTSPOT_NAME, ON_PI, SCREEN_H, SCREEN_W, STATE_FILE,
                     WELCOME_PICTURE)
 from storage import lock, read_json, write_json
@@ -175,35 +175,16 @@ def blank():
 
 
 def blank_image():
-    """The blank screen: the picture chosen in Settings, else static/screens/blank.jpg,
-    fitted to the screen. A picture that can't be opened is skipped; with none left
-    the dim die is drawn. Redrawn when a picture is newer than the last render."""
-    for source in (CUSTOM_BLANK_FILE, BLANK_PICTURE):
-        if not os.path.isfile(source):
-            continue
-        if os.path.isfile(BLANK_IMAGE) and os.path.getmtime(BLANK_IMAGE) >= os.path.getmtime(source):
-            return BLANK_IMAGE
-        try:
-            images.render_for_screen(source, BLANK_IMAGE, "none")
-            return BLANK_IMAGE
-        except images.BAD_PICTURE:
-            continue
-    images.blank_screen(BLANK_IMAGE)
+    """The blank screen: static/screens/blank.jpg fitted to the screen, redrawn when
+    that picture is newer than the last render. If it's missing or can't be opened,
+    the dim die is drawn instead."""
+    if os.path.isfile(BLANK_IMAGE) and os.path.isfile(BLANK_PICTURE)             and os.path.getmtime(BLANK_IMAGE) >= os.path.getmtime(BLANK_PICTURE):
+        return BLANK_IMAGE
+    try:
+        images.render_for_screen(BLANK_PICTURE, BLANK_IMAGE, "none")
+    except images.BAD_PICTURE:
+        images.blank_screen(BLANK_IMAGE)
     return BLANK_IMAGE
-
-
-def set_blank_picture(data):
-    """Saves a picture for the blank screen; None goes back to the default."""
-    if data is None:
-        if os.path.isfile(CUSTOM_BLANK_FILE):
-            os.remove(CUSTOM_BLANK_FILE)
-    else:
-        with open(CUSTOM_BLANK_FILE, "wb") as out:
-            out.write(data)
-    if os.path.isfile(BLANK_IMAGE):
-        os.remove(BLANK_IMAGE)
-    if state()["kind"] == "blank":
-        _refresh()
 
 
 def set_overlay(name, overlay):
