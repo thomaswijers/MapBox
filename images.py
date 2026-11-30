@@ -92,11 +92,6 @@ def draw_grid(img, rect, grid):
     return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
 
 
-def _split(edges, parts):
-    """Points that split every span between `edges` into `parts` equal parts (not the edges)."""
-    return [a + math.floor((b - a) * i / parts + 0.5) for a, b in zip(edges, edges[1:]) for i in range(1, parts)]
-
-
 def _cross(pen, x, y, arm, width, color):
     pen.line((x - arm, y, x + arm, y), fill=color, width=width)
     pen.line((x, y - arm, x, y + arm), fill=color, width=width)
@@ -125,10 +120,8 @@ def draw_sheikah_grid(img, rect, style):
 
     # crosses: a light edge first, then the cross itself
     edge = style["mark_edge"]
-    marks = [(x, y, style["mark"]) for x in _split(xs, 4)[0::3] + _split(xs, 4)[2::3]
-             for y in _split(ys, 4)[0::3] + _split(ys, 4)[2::3]]
     corners = {(xs[0], ys[0]), (xs[0], ys[-1]), (xs[-1], ys[0]), (xs[-1], ys[-1])}
-    marks += [(x, y, style["corner"] if (x, y) in corners else style["cross"]) for x in xs for y in ys]
+    marks = [(x, y, style["corner"] if (x, y) in corners else style["cross"]) for x in xs for y in ys]
     for x, y, part in marks:
         _cross(pen, x, y, part["arm"] + 1, part["width"] + edge["width"], edge["color"])
     for x, y, part in marks:
