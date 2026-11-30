@@ -8,10 +8,15 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style/index.css') }}">
 </head>
 
-<body>
-  <main class="locked">
+<body class="locked-body">
+  <main class="lock-page">
     <form id="lock-form" class="lock-form">
       <h1>Map Box</h1>
+      <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+        stroke-linejoin="round" aria-hidden="true">
+        <rect x="5" y="10" width="14" height="10" rx="1" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2" />
+      </svg>
       <p class="hint">Enter the PIN to see the maps.</p>
       <input type="password" id="lock-pin" class="pin-input" inputmode="numeric" pattern="[0-9]*"
         autocomplete="off" aria-label="PIN" autofocus required>

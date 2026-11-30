@@ -5,7 +5,7 @@ import './edit.js';
 import './search.js';
 import './screen.js';
 import './preview.js';
-import './delete.js';
+import './map-detail.js';
 import './groups.js';
 import './session.js';
 import './settings.js';

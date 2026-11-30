@@ -1,120 +1,239 @@
-// The rows of Maps, Sessions and saved Notes, which all look the same.
+// The tiles of Maps and Sessions, a map's or session's own page, and the
+// badges and tags they share with the saved notes.
 @use 'variables' as *;
 
-/* ---------- lists (maps, sessions, saved notes) ---------- */
+/* ---------- tiles, like the compendium ---------- */
 
-/* One row per item. The row that's live (on screen, playing) gets a sage bar,
-   a lighter background and its badge. */
-.list {
-  margin-top: 12px;
-  border-top: 1px solid $btn;
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 22px 18px;
+  margin-top: 16px;
 }
 
-.list-row {
-  display: flex;
-  flex-wrap: wrap; /* on a phone the buttons move under the text */
-  align-items: center;
-  gap: 8px 12px;
-  padding: 10px 4px 10px 12px;
-  border-bottom: 1px solid $btn;
-  border-left: 3px solid transparent;
-}
-
-.list-row.live {
-  border-left-color: $accent;
-  background: $card;
-}
-
-.row-thumb {
-  flex: none;
-  width: 120px;
-  aspect-ratio: 16 / 9;
-  padding: 0;
-  overflow: hidden;
-  border-radius: 4px;
-  background: black;
-}
-
-.row-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.row-body {
-  flex: 1 1 160px;
+.tile-card {
   min-width: 0;
 }
 
-.row-title {
+/* A square picture in a thin frame with its number in the corner. */
+.tile {
+  position: relative;
   display: block;
-  margin: 0;
-  font-size: 1rem;
-  font-weight: normal;
-  color: $accent;
-  word-break: break-word;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 3px;
+  border: 1px solid $line;
+  border-radius: 0;
+  background: #050d18;
+  box-shadow: inset 0 0 12px rgba($cyan, 0.15);
 }
 
-.row-body .hint {
-  margin: 2px 0 0;
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
+
+.tile-number {
+  position: absolute;
+  left: 8px;
+  bottom: 5px;
+  color: $text;
+  font-size: 0.85rem;
+  text-shadow: 0 0 4px #000, 0 0 2px #000;
+}
+
+/* the sage dot: this map is on screen, this session is playing */
+.tile-live {
+  display: none;
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: $accent;
+  box-shadow: 0 0 0 2px #050d18;
+}
+
+.tile-card.live .tile-live {
+  display: block;
+}
+
+/* Hovered, focused or selected: a bright frame with corner brackets. */
+.tile:hover:not(:disabled), .tile:focus-visible, .tile.selected, .tile-card.highlight .tile {
+  @include brackets(6px, 12px, $frame-light);
+  outline: none;
+  border-color: $frame-light;
+  box-shadow: $glow, inset 0 0 12px rgba($cyan, 0.15);
+}
+
+.tile-name {
+  margin: 6px 0 0;
+  overflow: hidden;
+  font-size: 0.85rem;
+  font-weight: normal;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: $text-dim;
+}
+
+.tile-card:hover .tile-name, .tile-card.highlight .tile-name {
+  color: $frame-light;
+}
+
+/* ---------- a map's or session's own page ---------- */
+
+.detail-body {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.15fr) 40px;
+  gap: 20px;
+  align-items: center;
+}
+
+.detail-title {
+  margin: 0 0 12px;
+  color: $cyan;
+  font-size: 1.15rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.detail-image {
+  cursor: zoom-in;
+}
+
+.detail-info p {
+  margin: 4px 12px 0;
+}
+
+.detail-badge {
+  margin: -4px 0 0;
+  text-align: center;
+}
+
+/* the big blue triangles on both sides */
+.detail-arrow {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $cyan;
+  box-shadow: none;
+}
+
+.detail-arrow svg {
+  display: block;
+  width: 36px;
+  height: 52px;
+  fill: currentColor;
+  filter: drop-shadow(0 0 6px rgba($cyan, 0.7));
+}
+
+.detail-arrow:hover:not(:disabled) {
+  box-shadow: none;
+}
+
+.detail-arrow:disabled {
+  opacity: 0.15;
+}
+
+.detail > .prompts {
+  margin-top: 24px;
+  padding-top: 10px;
+  border-top: 1px solid $line;
+}
+
+.prompts form {
+  display: contents;
+}
+
+/* A session's maps, in order, as small numbered tiles. */
+.mini-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini-tile {
+  position: relative;
+  width: 84px;
+  aspect-ratio: 1;
+  padding: 2px;
+  border: 1px solid $line;
+  background: #050d18;
+}
+
+.mini-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mini-tile.selected {
+  @include brackets(5px, 10px, $frame-light);
+  border-color: $frame-light;
+  box-shadow: $glow;
+}
+
+/* Phones: the picture above the information, arrows beside the title. */
+@media (max-width: 600px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+
+  .detail-body {
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    gap: 10px;
+  }
+
+  .detail-info {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .detail-arrow svg {
+    width: 26px;
+    height: 40px;
+  }
+}
+
+/* ---------- badges and tags ---------- */
 
 .row-badge {
   display: none;
-  margin-bottom: 4px;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 0.75rem;
   background: $accent;
   color: $on-accent;
 }
 
-.list-row.live .row-badge {
+.detail .row-badge, .live > .row-badge {
   display: inline-block;
-}
-
-.row-actions {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-}
-
-.row-actions button {
-  padding: 6px 12px;
 }
 
 /* stronger than button.ghost */
 button.danger-text {
   color: $error-text;
-}
-
-/* Maps: the thumbnail opens the preview; a search result flashes. */
-.map-card .preview {
-  cursor: zoom-in;
-}
-
-.map-card.highlight {
-  box-shadow: inset 0 0 0 2px $accent;
-}
-
-.map-card .tag-list {
-  margin: 4px 0 0;
+  text-shadow: $danger-glow;
 }
 
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 4px 12px;
   margin: 0 0 8px;
 }
 
 .tag-list span {
-  font-size: 0.75rem;
-  background: $btn;
-  color: $accent-2;
-  padding: 2px 8px;
-  border-radius: 999px;
+  color: $text;
 }
 
 .actions {

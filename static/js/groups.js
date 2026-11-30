@@ -136,25 +136,73 @@ async function deleteGroup(group) {
 
 $('new-group').addEventListener('click', () => openEditor(null));
 
-const rows = [...document.querySelectorAll('.session-row')];
-rows.forEach(row => {
-  const group = CONFIG.groups.find(g => g.id === row.dataset.id);
-  row.querySelector('.edit-group').addEventListener('click', () => openEditor(group));
-  row.querySelector('.delete-group').addEventListener('click', () => deleteGroup(group));
-  row.querySelector('.play-group').addEventListener('click', () => {
-    if (playingId() === group.id) stopSession();
-    else startSession(group.id);
-  });
+// ---------- the tiles and a session's own page ----------
+
+const cards = [...document.querySelectorAll('.session-card')];
+let openGroup = null; // the session whose page is open, or null while the tiles show
+let onScreen = CONFIG.current;
+
+function miniTile(mapId, i) {
+  const li = document.createElement('li');
+  li.className = 'mini-tile';
+  li.classList.toggle('selected', mapId === onScreen);
+  li.title = mapNames.get(mapId);
+  const img = document.createElement('img');
+  thumbnail(img, mapId);
+  const number = document.createElement('span');
+  number.className = 'tile-number';
+  number.textContent = i + 1;
+  li.append(img, number);
+  return li;
+}
+
+function renderDetail() {
+  if (!openGroup) return;
+  $('group-detail-title').textContent = openGroup.name;
+  $('group-detail-maps').replaceChildren(...openGroup.maps.map(miniTile));
+  $('group-detail-empty').hidden = openGroup.maps.length > 0;
+  const playing = playingId() === openGroup.id;
+  $('group-detail-playing').hidden = !playing;
+  $('group-play').textContent = playing ? 'Stop' : 'Play';
+  $('group-play').disabled = !openGroup.maps.length;
+}
+
+function openDetail(group) {
+  openGroup = group;
+  renderDetail();
+  $('group-browse').hidden = true;
+  $('group-detail').hidden = false;
+  window.scrollTo({ top: 0 });
+}
+
+function closeDetail() {
+  openGroup = null;
+  $('group-detail').hidden = true;
+  $('group-browse').hidden = false;
+}
+
+cards.forEach(card => {
+  const group = CONFIG.groups.find(g => g.id === card.dataset.id);
+  card.querySelector('.open-group').addEventListener('click', () => openDetail(group));
 });
 
-// The session being played gets a "Playing" mark, and its Play button stops it.
+$('group-back').addEventListener('click', closeDetail);
+$('group-edit').addEventListener('click', () => openEditor(openGroup));
+$('group-delete').addEventListener('click', () => deleteGroup(openGroup));
+$('group-play').addEventListener('click', () => {
+  if (playingId() === openGroup.id) stopSession();
+  else startSession(openGroup.id);
+});
+
+// The session being played gets a sage mark on its tile and "Playing" on its page.
 function markPlaying(id) {
-  for (const row of rows) {
-    const playing = row.dataset.id === id;
-    row.classList.toggle('live', playing);
-    row.querySelector('.play-group').textContent = playing ? 'Stop' : 'Play';
-  }
+  for (const card of cards) card.classList.toggle('live', card.dataset.id === id);
+  renderDetail();
 }
 
 document.addEventListener('sessionchange', e => markPlaying(e.detail));
+document.addEventListener('screenchange', e => {
+  onScreen = e.detail;
+  renderDetail();
+});
 markPlaying(playingId());

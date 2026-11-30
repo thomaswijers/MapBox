@@ -25,14 +25,3 @@ export function openPreview(name, content, mapId = null) {
   }
   dialog.showModal();
 }
-
-
-document.querySelectorAll('.map-card .preview').forEach(button => {
-  button.addEventListener('click', () => {
-    const card = button.closest('.map-card');
-    const img = new Image();
-    img.alt = card.dataset.name;
-    img.src = '/screen/' + card.dataset.id;
-    openPreview(card.dataset.name, img, card.dataset.id);
-  });
-});

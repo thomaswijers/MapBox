@@ -3,39 +3,110 @@
 
 /* ---------- Effects tab ---------- */
 
+/* The map's name on the left, the Effects / Draw switch on the right. */
+.fx-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
 .fx-head {
-  margin: 0 0 12px;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.fx-head b {
+  font-weight: normal;
+  color: $frame-light;
+}
+
+/* The tools are runes like on the slate: dark squares in a row, the chosen one
+   lit cyan in a white frame, its name as a title above the row. */
+.rune-name {
+  margin: 0 0 8px;
+  min-height: 1.2em;
+  color: $cyan;
+  font-size: 1.05rem;
+  text-align: center;
+  text-shadow: $text-glow;
 }
 
 .fx-tools {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 16px;
 }
 
 .fx-tools button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
-.fx-tools button[aria-checked="true"] {
-  box-shadow: 0 0 0 2px $accent;
-  background: $card;
+.fx-tools button:hover:not(:disabled), .fx-tools button:focus-visible {
+  border: 0;
+  box-shadow: none;
 }
 
-.swatch {
-  width: 16px;
-  height: 16px;
+.fx-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #050d18;
+  background-color: $card;
+  color: $cyan;
+}
+
+.fx-tools button:hover .fx-icon {
+  border-color: $line;
+}
+
+.fx-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.fx-tools button[aria-checked="true"] .fx-icon {
+  border-color: $frame-light;
+  background-color: $cyan-dim;
+  color: $frame-light;
+  box-shadow: $glow;
+}
+
+/* an effect: its own colour in the middle of the square */
+.fx-icon.swatch::after {
+  content: "";
+  width: 24px;
+  height: 24px;
   border-radius: 3px;
   background: var(--fill);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
 }
 
-.swatch.striped {
+.fx-icon.swatch.striped::after {
   background: repeating-linear-gradient(45deg, var(--stripes) 0 2px, var(--fill) 2px 6px);
+}
+
+/* the erasers: a dashed square, small for one square, larger for an area */
+.fx-icon.erase::after, .fx-icon.erase-area::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2px dashed currentColor;
+  border-radius: 3px;
+}
+
+.fx-icon.erase-area::after {
+  width: 28px;
+  height: 24px;
 }
 
 .fx-stage {
@@ -46,8 +117,9 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 6px;
+  border: 1px solid $frame-light;
   background: black;
+  box-shadow: $glow;
   touch-action: pinch-zoom; /* one finger paints, two fingers zoom the page */
   cursor: crosshair;
 }
@@ -70,31 +142,36 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  margin-top: 12px;
 }
 
 .fx-unsaved {
   margin-right: auto;
-  color: $accent;
+  color: $accent-2;
 }
 
 /* ---------- Effects or Draw ---------- */
 
 .fx-modes {
   display: inline-flex;
-  margin-bottom: 12px;
-  border-radius: 8px;
-  background: $card;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: 4px;
 }
 
 .fx-modes button {
-  min-width: 90px;
+  min-width: 84px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0;
   background: transparent;
-  color: $text;
+  color: $text-dim;
+  box-shadow: none;
 }
 
 .fx-modes button[aria-selected="true"] {
-  background: $accent;
-  color: $on-accent;
+  background: $cyan-dim;
+  color: $bg;
 }
 
 /* ---------- Draw tools ---------- */
@@ -107,6 +184,10 @@
 }
 
 .draw-tools .fx-tools {
+  margin-bottom: 0;
+}
+
+.draw-tools .rune-name {
   margin-bottom: 0;
 }
 
@@ -129,7 +210,7 @@
 
 .draw-colors [aria-checked="true"],
 .draw-custom.on {
-  outline: 3px solid $accent;
+  outline: 2px solid $frame-light;
   outline-offset: 2px;
 }
 
@@ -138,8 +219,9 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px 4px 4px;
+  border: 1px solid $line;
   border-radius: 999px;
-  background: $btn;
+  color: $cyan;
   cursor: pointer;
 }
 

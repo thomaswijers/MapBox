@@ -194,7 +194,10 @@ saveButton.addEventListener('click', saveDrawing);
 
 function selectMode(value) {
   mode = value;
-  for (const b of $('draw-modes').children) b.setAttribute('aria-checked', b.dataset.mode === value);
+  for (const b of $('draw-modes').children) {
+    b.setAttribute('aria-checked', b.dataset.mode === value);
+    if (b.dataset.mode === value) $('draw-tool-name').textContent = b.title;
+  }
   updateCursor();
 }
 

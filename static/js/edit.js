@@ -51,21 +51,19 @@ async function rotate(degrees) {
   paintPicture();
 }
 
-document.querySelectorAll('.map-card .edit').forEach(button => {
-  button.addEventListener('click', () => {
-    const card = button.closest('.map-card');
-    mapId = card.dataset.id;
-    nameInput.value = card.dataset.name;
-    tagsInput.value = parseTags(card.dataset.tags).join(', ');
-    gridInput.value = card.dataset.grid;
-    syncPicker();
-    picture?.bitmap.close();
-    picture = null;
-    paintPicture();
-    $('edit-error').hidden = true;
-    dialog.showModal();
-  });
-});
+/** Opens the Edit popup for the map of `card` (a .map-card). */
+export function editMap(card) {
+  mapId = card.dataset.id;
+  nameInput.value = card.dataset.name;
+  tagsInput.value = parseTags(card.dataset.tags).join(', ');
+  gridInput.value = card.dataset.grid;
+  syncPicker();
+  picture?.bitmap.close();
+  picture = null;
+  paintPicture();
+  $('edit-error').hidden = true;
+  dialog.showModal();
+}
 
 $('edit-rot-l').addEventListener('click', () => rotate(270));
 $('edit-rot-r').addEventListener('click', () => rotate(90));

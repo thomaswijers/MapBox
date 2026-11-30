@@ -16,12 +16,13 @@
   justify-content: space-between;
   padding: 8px 8px 8px 14px;
   border: 1px dashed $line;
-  border-radius: 8px;
+  border-radius: 4px;
+  background: rgba($card, 0.5);
 }
 
 .drop p {
   margin: 0;
-  opacity: 0.7;
+  color: $text-dim;
 }
 
 .drop .button {
@@ -29,8 +30,9 @@
 }
 
 .drop.over {
-  border-color: $accent;
+  border-color: $cyan;
   background: $card;
+  box-shadow: $glow;
 }
 
 .drop.busy {
@@ -51,7 +53,8 @@
   display: flex;
   gap: 12px;
   background: $card;
-  border-radius: 8px;
+  border: 1px solid $line;
+  border-radius: 4px;
   padding: 10px;
 }
 
@@ -98,7 +101,6 @@
   justify-content: center;
   gap: 8px;
   background: rgba($bg, 0.7);
-  border-radius: 4px;
   font-size: 0.9rem;
   text-align: center;
 }
@@ -155,7 +157,8 @@
 #bar-fill {
   height: 100%;
   width: 0;
-  background: $accent;
+  background: $cyan;
+  box-shadow: $glow;
   transition: width 0.15s;
 }
 
@@ -187,7 +190,8 @@
   padding: 0;
   list-style: none;
   background: $card;
-  border-radius: 6px;
+  border: 1px solid $line;
+  border-radius: 4px;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
   z-index: 10;
   overflow: hidden;
@@ -199,8 +203,8 @@
 }
 
 #suggest li:hover, #suggest li.active, #suggest li:focus {
-  background: $accent;
-  color: $on-accent;
+  background: $cyan;
+  color: $bg;
   outline: none;
 }
 
@@ -223,15 +227,21 @@
 .tags a {
   padding: 4px 12px;
   font-size: 0.9rem;
+  border: 1px solid $line;
   border-radius: 999px;
-  background: $card;
-  color: $text;
+  color: $text-dim;
   text-decoration: none;
 }
 
+.tags a:hover {
+  border-color: $cyan;
+  color: $cyan;
+}
+
 .tags a.on {
-  background: $accent;
-  color: $on-accent;
+  border-color: $cyan;
+  background: $cyan;
+  color: $bg;
 }
 
 .sort {

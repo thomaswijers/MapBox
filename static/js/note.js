@@ -2,6 +2,7 @@ import { $, CONFIG, withLoading } from './util.js';
 import { confirmDelete, errorText, tell } from './dialogs.js';
 import { postJson } from './api.js';
 import { current, removeOverlay, setOverlay } from './overlays.js';
+import { setTabCount } from './tabs.js';
 
 // The Notes tab. The tab itself is for showing: what's on the box now (top) and
 // the saved notes. Writing happens in a popup (New note / Edit), which only
@@ -74,6 +75,7 @@ function renderSaved() {
     return card;
   }));
   $('saved-empty').hidden = saved.length > 0;
+  setTabCount('notes', saved.length);
 }
 
 function render() {

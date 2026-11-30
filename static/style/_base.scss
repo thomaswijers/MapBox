@@ -1,23 +1,91 @@
-// The page itself: colours, text, buttons, form fields, the header and the tabs.
+// The page itself: colours, text, buttons, form fields, compendium headings,
+// prompts, the header and the tab bar.
 @use 'variables' as *;
 
 /* ---------- base ---------- */
 
+
 * {
   box-sizing: border-box;
+}
+
+// a bit bigger than the browser's 16px so the glowing text stays easy to read;
+// every size in rem grows with it
+html {
+  font-size: 112.5%;
 }
 
 [hidden] {
   display: none !important;
 }
 
+/* The slate: navy with a faint pattern of rings, drawn in CSS so the Pi sends no image. */
 body {
   margin: 0;
-  background: $bg;
+  min-height: 100vh;
+  background-color: $bg;
+  background-image:
+    radial-gradient(circle at 30% 30%, transparent 5px, rgba($cyan, 0.05) 6px, transparent 7px),
+    radial-gradient(circle at 70% 70%, transparent 9px, rgba($cyan, 0.04) 10px, transparent 11px),
+    radial-gradient(ellipse at 50% 0%, rgba($cyan-dim, 0.12), transparent 60%);
+  background-size: 38px 38px, 54px 54px, 100% 100%;
+  background-attachment: fixed;
   color: $text;
-  font-family: $primary-font;
-  text-transform: uppercase;
+  font-family: $text-font;
+  font-style: italic;
+  text-shadow: $text-glow; // all text glows like the slate's (buttons in sage keep their own)
+
+  // room for the stone strips, so the header and the last cards aren't under them
+  padding-top: calc(#{$frame-top} * 0.42);
+  padding-bottom: calc(#{$frame-bottom} * 0.85);
+
+  // The slate's stone frame along the top and bottom, glow and all, in four
+  // pictures (made from your frame images, all kept at their own shape):
+  //   left, right  the corners; the right one's first bit fades in over the strip
+  //   strip        the whole middle of the stone strip, so it only repeats on very
+  //                wide screens (its ends blend, so even then there's no seam)
+  //   glow         one column of the average glow, spread across: no pattern
+  // The padding is the space the corners take, so the strip and glow run between them.
+  &::before, &::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 2000; // above everything on the page, even the session bar (taps go through)
+    background-repeat: no-repeat, no-repeat, repeat-x, repeat-x;
+    background-origin: border-box, border-box, content-box, content-box;
+    background-clip: border-box, border-box, content-box, content-box;
+    background-size: auto 100%, auto 100%, auto 100%, 1px 100%;
+    pointer-events: none;
+  }
+
+  // pieces: left 200x323, strip 813x323, right 327x323 (60 of it fades in)
+  &::before {
+    top: 0;
+    height: $frame-top;
+    padding: 0 calc(#{$frame-top} * 267 / 323) 0 calc(#{$frame-top} * 200 / 323);
+    background-image:
+      url('../images/frame-top-left.png'),
+      url('../images/frame-top-right.png'),
+      url('../images/frame-top-strip.png'),
+      url('../images/frame-top-glow.png');
+    background-position: left top, right top, left top, left top;
+  }
+
+  // pieces: left 290x179, strip 690x179, right 360x179 (60 of it fades in)
+  &::after {
+    bottom: 0;
+    height: $frame-bottom;
+    padding: 0 calc(#{$frame-bottom} * 300 / 179) 0 calc(#{$frame-bottom} * 290 / 179);
+    background-image:
+      url('../images/frame-bottom-left.png'),
+      url('../images/frame-bottom-right.png'),
+      url('../images/frame-bottom-strip.png'),
+      url('../images/frame-bottom-glow.png');
+    background-position: left bottom, right bottom, left bottom, left bottom;
+  }
 }
+
 
 header, main {
   max-width: 900px;
@@ -31,63 +99,135 @@ header {
   gap: 12px;
   justify-content: space-between;
   align-items: center;
+  border-bottom: 1px solid $line;
 }
 
 h1 {
-  color: $accent;
   margin: 0;
+  color: $frame-light;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  text-shadow: $text-glow;
 }
 
-button, input, select, textarea {
-  font: inherit;
+h2, h3, h4 {
+  font-weight: normal;
 }
 
-button {
-  padding: 10px;
-  border: 0;
-  border-radius: 6px;
-  background: $btn;
-  color: $text;
-  cursor: pointer;
+// Titles and headings keep the Hylia font in capitals; the rest is Roboto.
+h1, h2, h3, h4, .tab-name, .rune-name {
+  font-family: $primary-font;
+  font-style: normal;
   text-transform: uppercase;
 }
 
-button.primary {
-  background: $accent;
-  color: $on-accent;
+// names under the map and session tiles read like the slate's entries
+h3.tile-name {
+  font-family: $text-font;
+  font-style: italic;
+  text-transform: none;
 }
 
+// the browser turns the glow off on buttons and fields; take the page's glow
+button, input, select, textarea {
+  font: inherit;
+  text-shadow: inherit;
+}
+
+input, select, textarea {
+  font-style: normal;
+}
+
+/* ---------- buttons ---------- */
+
+button {
+  padding: 10px 14px;
+  border: 1px solid $line;
+  border-radius: 4px;
+  background: rgba($card, 0.8);
+  color: $cyan;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+button:hover:not(:disabled) {
+  border-color: $cyan;
+  box-shadow: $glow;
+}
+
+/* The main action glows sage like the slate's own lights: a sage frame and text
+   on a faint sage tint, instead of a solid block of colour. */
+button.primary {
+  border-color: rgba($accent, 0.8);
+  background: rgba($accent, 0.12);
+  color: $accent;
+  text-shadow: $sage-glow;
+  box-shadow: inset 0 0 12px rgba($accent, 0.15);
+}
+
+button.primary:hover:not(:disabled) {
+  border-color: $accent;
+  background: rgba($accent, 0.2);
+  box-shadow: 0 0 10px rgba($accent, 0.5), inset 0 0 12px rgba($accent, 0.2);
+}
+
+/* Deleting glows terracotta the same way. */
 button.danger {
-  background: $danger;
+  border-color: rgba($error-text, 0.7);
+  background: rgba($danger, 0.15);
+  color: $error-text;
+  text-shadow: $danger-glow;
+  box-shadow: inset 0 0 12px rgba($danger, 0.2);
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: $error-text;
+  box-shadow: 0 0 10px rgba($danger, 0.6), inset 0 0 12px rgba($danger, 0.25);
 }
 
 button.ghost {
   background: transparent;
-  border: 1px solid $line;
-  color: $text;
 }
 
 /* e.g. a note is on screen */
 button.ghost.active {
-  background: $accent;
-  color: $on-accent;
+  border-color: $accent;
+  background: rgba($accent, 0.15);
+  color: $accent;
+  text-shadow: $sage-glow;
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
+/* Fields are a line to write on, like the slate's text. */
 input[type="text"], input[type="search"], input[type="password"], select, textarea {
   padding: 10px;
   border: 0;
-  border-radius: 6px;
-  background: $card;
+  border-bottom: 1px solid $cyan-dim;
+  border-radius: 0;
+  background: rgba($card, 0.8);
   color: $text;
 }
 
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-bottom-color: $cyan;
+  box-shadow: 0 2px 0 -1px $cyan;
+}
+
+input[type="range"], input[type="checkbox"] {
+  accent-color: $cyan;
+}
+
+::placeholder {
+  color: $text-dim;
+}
+
 .hint {
-  opacity: 0.7;
+  color: $text-dim;
   font-size: 0.85rem;
 }
 
@@ -101,6 +241,94 @@ input[type="text"], input[type="search"], input[type="password"], select, textar
   gap: 8px;
 }
 
+/* ---------- compendium headings: o—— Title ——o ---------- */
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 8px;
+  color: $cyan;
+  font-size: 0.9rem;
+  font-weight: normal;
+}
+
+.rule::before, .rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background:
+    radial-gradient(circle, transparent 2px, $cyan-dim 2.5px, $cyan-dim 3.5px, transparent 4px) left center / 8px 8px no-repeat,
+    radial-gradient(circle, transparent 2px, $cyan-dim 2.5px, $cyan-dim 3.5px, transparent 4px) right center / 8px 8px no-repeat,
+    linear-gradient($cyan-dim, $cyan-dim) center / calc(100% - 12px) 1px no-repeat;
+  min-height: 8px;
+}
+
+/* ---------- prompts: Back (B)  Show (A) ---------- */
+
+/* Buttons in a prompt row read like the slate's button hints: the word and a
+   round key. Which key follows from the button (or its data-key). */
+.prompts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 18px;
+}
+
+.prompts button, .prompts .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  color: $cyan;
+  box-shadow: none;
+}
+
+.prompts button:hover:not(:disabled) {
+  box-shadow: none;
+  filter: brightness(1.25); // brighter, keeping its own glow colour
+}
+
+.prompts button::after {
+  content: attr(data-key);
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: $cyan-dim;
+  color: $bg;
+  font-family: sans-serif;
+  font-size: 0.75rem;
+  text-transform: none;
+}
+
+.prompts button:not([data-key])::after {
+  content: none;
+}
+
+.prompts button.primary {
+  color: $accent;
+  text-shadow: $sage-glow;
+}
+
+.prompts button.primary::after {
+  background: $accent;
+  color: $on-accent;
+}
+
+.prompts button.danger, .prompts button.danger-text {
+  color: $error-text;
+  text-shadow: $danger-glow;
+}
+
+.prompts button.danger::after, .prompts button.danger-text::after {
+  background: $danger;
+  color: $text;
+}
+
 /* ---------- spinners ---------- */
 
 @keyframes spin {
@@ -112,8 +340,8 @@ input[type="text"], input[type="search"], input[type="password"], select, textar
 .spin {
   width: 28px;
   height: 28px;
-  border: 3px solid rgba($text, 0.25);
-  border-top-color: $accent;
+  border: 3px solid rgba($text, 0.2);
+  border-top-color: $cyan;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -147,6 +375,10 @@ button.loading:disabled {
   gap: 8px;
 }
 
+.header-actions button {
+  padding: 6px 12px;
+}
+
 .section-head {
   display: flex;
   justify-content: space-between;
@@ -157,7 +389,7 @@ button.loading:disabled {
 .section-head h2 {
   margin: 0;
   font-size: 1.2rem;
-  color: $accent;
+  color: $frame-light;
 }
 
 /* hidden from view but still tappable through its label (unlike display: none) */
@@ -173,37 +405,101 @@ a.button, label.button {
   white-space: nowrap;
   display: inline-block;
   cursor: pointer;
-  padding: 10px;
-  border-radius: 6px;
-  background: $btn;
-  color: $text;
+  padding: 10px 14px;
+  border: 1px solid $line;
+  border-radius: 4px;
+  background: rgba($card, 0.8);
+  color: $cyan;
   text-decoration: none;
   text-align: center;
-  text-transform: uppercase;
 }
 
-/* ---------- tabs ---------- */
+a.button:hover, label.button:hover {
+  border-color: $cyan;
+  box-shadow: $glow;
+}
+
+/* ---------- tab bar, like the compendium's categories ---------- */
+
+/* The open tab's name above, an icon per tab with dots for how many things it
+   holds, and a slider line under the open one (--tab is set in tabs.js). */
+.tab-name {
+  margin: 4px 0 6px;
+  text-align: center;
+  color: $cyan;
+  font-size: 1rem;
+}
 
 .tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid $btn;
+  --tab: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 420px;
+  margin: 0 auto 22px;
+  border-bottom: 1px solid $line;
+}
+
+.tabs::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 25%;
+  height: 3px;
+  border-radius: 2px;
+  background: $cyan;
+  box-shadow: $glow;
+  transform: translateX(calc(var(--tab) * 100%));
+  transition: transform 0.2s;
 }
 
 .tabs button {
-  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0 10px;
+  border: 0;
   background: none;
-  color: $text;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-  opacity: 0.7;
+  color: #3d79a3;
+  box-shadow: none;
+}
+
+.tabs button:hover:not(:disabled) {
+  box-shadow: none;
+  color: $text-dim;
 }
 
 .tabs button[aria-selected="true"] {
-  border-bottom-color: $accent;
-  color: $accent;
-  opacity: 1;
+  color: $cyan;
+  filter: drop-shadow(0 0 6px rgba($cyan, 0.6));
+}
+
+.tabs svg {
+  width: 36px;
+  height: 36px;
+}
+
+.tab-dots {
+  min-height: 10px;
+  font-family: sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  line-height: 10px;
+}
+
+/* a sage dot: something of this tab is on the box (a note) */
+.tabs button.live::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: calc(50% - 26px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $accent;
 }
 
 /* ---------- tag buttons ---------- */
@@ -221,6 +517,7 @@ a.button, label.button {
 }
 
 .picker button.on {
-  background: $accent;
-  color: $on-accent;
+  border-color: $cyan;
+  background: $cyan;
+  color: $bg;
 }

@@ -5,21 +5,82 @@
   font-weight: normal;
   font-style: normal;
 }
+@font-face {
+  font-family: "Roboto";
+  src: url("../font/roboto-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roboto";
+  src: url("../font/roboto-latin-500-italic.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roboto";
+  src: url("../font/roboto-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* Four corner brackets around an element, like a selected compendium entry.
+   The element needs position: relative; $out is how far they stick out. */
 /* ---------- base ---------- */
 * {
   box-sizing: border-box;
+}
+
+html {
+  font-size: 112.5%;
 }
 
 [hidden] {
   display: none !important;
 }
 
+/* The slate: navy with a faint pattern of rings, drawn in CSS so the Pi sends no image. */
 body {
   margin: 0;
-  background: #211d19;
-  color: #ede4d3;
-  font-family: "hylia serif", sans-serif;
-  text-transform: uppercase;
+  min-height: 100vh;
+  background-color: #0a1628;
+  background-image: radial-gradient(circle at 30% 30%, transparent 5px, rgba(95, 210, 255, 0.05) 6px, transparent 7px), radial-gradient(circle at 70% 70%, transparent 9px, rgba(95, 210, 255, 0.04) 10px, transparent 11px), radial-gradient(ellipse at 50% 0%, rgba(63, 182, 232, 0.12), transparent 60%);
+  background-size: 38px 38px, 54px 54px, 100% 100%;
+  background-attachment: fixed;
+  color: #cdeeff;
+  font-family: "Roboto", sans-serif;
+  font-style: italic;
+  text-shadow: 0 1px 11px #0a8dd7, 0 0 10px #4fc0ff;
+  padding-top: calc(clamp(120px, 21vw, 225px) * 0.42);
+  padding-bottom: calc(clamp(70px, 12vw, 130px) * 0.85);
+}
+body::before, body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 2000;
+  background-repeat: no-repeat, no-repeat, repeat-x, repeat-x;
+  background-origin: border-box, border-box, content-box, content-box;
+  background-clip: border-box, border-box, content-box, content-box;
+  background-size: auto 100%, auto 100%, auto 100%, 1px 100%;
+  pointer-events: none;
+}
+body::before {
+  top: 0;
+  height: clamp(120px, 21vw, 225px);
+  padding: 0 calc(clamp(120px, 21vw, 225px) * 267 / 323) 0 calc(clamp(120px, 21vw, 225px) * 200 / 323);
+  background-image: url("../images/frame-top-left.png"), url("../images/frame-top-right.png"), url("../images/frame-top-strip.png"), url("../images/frame-top-glow.png");
+  background-position: left top, right top, left top, left top;
+}
+body::after {
+  bottom: 0;
+  height: clamp(70px, 12vw, 130px);
+  padding: 0 calc(clamp(70px, 12vw, 130px) * 300 / 179) 0 calc(clamp(70px, 12vw, 130px) * 290 / 179);
+  background-image: url("../images/frame-bottom-left.png"), url("../images/frame-bottom-right.png"), url("../images/frame-bottom-strip.png"), url("../images/frame-bottom-glow.png");
+  background-position: left bottom, right bottom, left bottom, left bottom;
 }
 
 header, main {
@@ -34,63 +95,135 @@ header {
   gap: 12px;
   justify-content: space-between;
   align-items: center;
+  border-bottom: 1px solid #2a5a85;
 }
 
 h1 {
-  color: #a8cc9c;
   margin: 0;
+  color: #d9f6ff;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 11px #0a8dd7, 0 0 10px #4fc0ff;
+}
+
+h2, h3, h4 {
+  font-weight: normal;
+}
+
+h1, h2, h3, h4, .tab-name, .rune-name {
+  font-family: "hylia serif", serif;
+  font-style: normal;
+  text-transform: uppercase;
+}
+
+h3.tile-name {
+  font-family: "Roboto", sans-serif;
+  font-style: italic;
+  text-transform: none;
 }
 
 button, input, select, textarea {
   font: inherit;
+  text-shadow: inherit;
 }
 
+input, select, textarea {
+  font-style: normal;
+}
+
+/* ---------- buttons ---------- */
 button {
-  padding: 10px;
-  border: 0;
-  border-radius: 6px;
-  background: #3b342c;
-  color: #ede4d3;
+  padding: 10px 14px;
+  border: 1px solid #2a5a85;
+  border-radius: 4px;
+  background: rgba(15, 33, 56, 0.8);
+  color: #5fd2ff;
   cursor: pointer;
-  text-transform: uppercase;
+  transition: box-shadow 0.15s, border-color 0.15s;
 }
 
+button:hover:not(:disabled) {
+  border-color: #5fd2ff;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.5);
+}
+
+/* The main action glows sage like the slate's own lights: a sage frame and text
+   on a faint sage tint, instead of a solid block of colour. */
 button.primary {
-  background: #a8cc9c;
-  color: #211d19;
+  border-color: rgba(168, 204, 156, 0.8);
+  background: rgba(168, 204, 156, 0.12);
+  color: #a8cc9c;
+  text-shadow: 0 1px 11px #4f7a43, 0 0 10px rgba(168, 204, 156, 0.8);
+  box-shadow: inset 0 0 12px rgba(168, 204, 156, 0.15);
 }
 
+button.primary:hover:not(:disabled) {
+  border-color: #a8cc9c;
+  background: rgba(168, 204, 156, 0.2);
+  box-shadow: 0 0 10px rgba(168, 204, 156, 0.5), inset 0 0 12px rgba(168, 204, 156, 0.2);
+}
+
+/* Deleting glows terracotta the same way. */
 button.danger {
-  background: #b5694f;
+  border-color: rgba(235, 161, 137, 0.7);
+  background: rgba(181, 105, 79, 0.15);
+  color: #eba189;
+  text-shadow: 0 1px 11px #8c3a22, 0 0 10px rgba(235, 161, 137, 0.7);
+  box-shadow: inset 0 0 12px rgba(181, 105, 79, 0.2);
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: #eba189;
+  box-shadow: 0 0 10px rgba(181, 105, 79, 0.6), inset 0 0 12px rgba(181, 105, 79, 0.25);
 }
 
 button.ghost {
   background: transparent;
-  border: 1px solid #625a4e;
-  color: #ede4d3;
 }
 
 /* e.g. a note is on screen */
 button.ghost.active {
-  background: #a8cc9c;
-  color: #211d19;
+  border-color: #a8cc9c;
+  background: rgba(168, 204, 156, 0.15);
+  color: #a8cc9c;
+  text-shadow: 0 1px 11px #4f7a43, 0 0 10px rgba(168, 204, 156, 0.8);
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
+/* Fields are a line to write on, like the slate's text. */
 input[type=text], input[type=search], input[type=password], select, textarea {
   padding: 10px;
   border: 0;
-  border-radius: 6px;
-  background: #2c2620;
-  color: #ede4d3;
+  border-bottom: 1px solid #3fb6e8;
+  border-radius: 0;
+  background: rgba(15, 33, 56, 0.8);
+  color: #cdeeff;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-bottom-color: #5fd2ff;
+  box-shadow: 0 2px 0 -1px #5fd2ff;
+}
+
+input[type=range], input[type=checkbox] {
+  accent-color: #5fd2ff;
+}
+
+::-moz-placeholder {
+  color: #6fa8c8;
+}
+
+::placeholder {
+  color: #6fa8c8;
 }
 
 .hint {
-  opacity: 0.7;
+  color: #6fa8c8;
   font-size: 0.85rem;
 }
 
@@ -104,6 +237,89 @@ input[type=text], input[type=search], input[type=password], select, textarea {
   gap: 8px;
 }
 
+/* ---------- compendium headings: o—— Title ——o ---------- */
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 8px;
+  color: #5fd2ff;
+  font-size: 0.9rem;
+  font-weight: normal;
+}
+
+.rule::before, .rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: radial-gradient(circle, transparent 2px, #3fb6e8 2.5px, #3fb6e8 3.5px, transparent 4px) left center/8px 8px no-repeat, radial-gradient(circle, transparent 2px, #3fb6e8 2.5px, #3fb6e8 3.5px, transparent 4px) right center/8px 8px no-repeat, linear-gradient(#3fb6e8, #3fb6e8) center/calc(100% - 12px) 1px no-repeat;
+  min-height: 8px;
+}
+
+/* ---------- prompts: Back (B)  Show (A) ---------- */
+/* Buttons in a prompt row read like the slate's button hints: the word and a
+   round key. Which key follows from the button (or its data-key). */
+.prompts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 18px;
+}
+
+.prompts button, .prompts .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  color: #5fd2ff;
+  box-shadow: none;
+}
+
+.prompts button:hover:not(:disabled) {
+  box-shadow: none;
+  filter: brightness(1.25);
+}
+
+.prompts button::after {
+  content: attr(data-key);
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #3fb6e8;
+  color: #0a1628;
+  font-family: sans-serif;
+  font-size: 0.75rem;
+  text-transform: none;
+}
+
+.prompts button:not([data-key])::after {
+  content: none;
+}
+
+.prompts button.primary {
+  color: #a8cc9c;
+  text-shadow: 0 1px 11px #4f7a43, 0 0 10px rgba(168, 204, 156, 0.8);
+}
+
+.prompts button.primary::after {
+  background: #a8cc9c;
+  color: #0f2a12;
+}
+
+.prompts button.danger, .prompts button.danger-text {
+  color: #eba189;
+  text-shadow: 0 1px 11px #8c3a22, 0 0 10px rgba(235, 161, 137, 0.7);
+}
+
+.prompts button.danger::after, .prompts button.danger-text::after {
+  background: #b5694f;
+  color: #cdeeff;
+}
+
 /* ---------- spinners ---------- */
 @keyframes spin {
   to {
@@ -113,8 +329,8 @@ input[type=text], input[type=search], input[type=password], select, textarea {
 .spin {
   width: 28px;
   height: 28px;
-  border: 3px solid rgba(237, 228, 211, 0.25);
-  border-top-color: #a8cc9c;
+  border: 3px solid rgba(205, 238, 255, 0.2);
+  border-top-color: #5fd2ff;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -147,6 +363,10 @@ button.loading:disabled {
   gap: 8px;
 }
 
+.header-actions button {
+  padding: 6px 12px;
+}
+
 .section-head {
   display: flex;
   justify-content: space-between;
@@ -157,7 +377,7 @@ button.loading:disabled {
 .section-head h2 {
   margin: 0;
   font-size: 1.2rem;
-  color: #a8cc9c;
+  color: #d9f6ff;
 }
 
 /* hidden from view but still tappable through its label (unlike display: none) */
@@ -173,36 +393,100 @@ a.button, label.button {
   white-space: nowrap;
   display: inline-block;
   cursor: pointer;
-  padding: 10px;
-  border-radius: 6px;
-  background: #3b342c;
-  color: #ede4d3;
+  padding: 10px 14px;
+  border: 1px solid #2a5a85;
+  border-radius: 4px;
+  background: rgba(15, 33, 56, 0.8);
+  color: #5fd2ff;
   text-decoration: none;
   text-align: center;
-  text-transform: uppercase;
 }
 
-/* ---------- tabs ---------- */
+a.button:hover, label.button:hover {
+  border-color: #5fd2ff;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.5);
+}
+
+/* ---------- tab bar, like the compendium's categories ---------- */
+/* The open tab's name above, an icon per tab with dots for how many things it
+   holds, and a slider line under the open one (--tab is set in tabs.js). */
+.tab-name {
+  margin: 4px 0 6px;
+  text-align: center;
+  color: #5fd2ff;
+  font-size: 1rem;
+}
+
 .tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #3b342c;
+  --tab: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 420px;
+  margin: 0 auto 22px;
+  border-bottom: 1px solid #2a5a85;
+}
+
+.tabs::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 25%;
+  height: 3px;
+  border-radius: 2px;
+  background: #5fd2ff;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.5);
+  transform: translateX(calc(var(--tab) * 100%));
+  transition: transform 0.2s;
 }
 
 .tabs button {
-  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0 10px;
+  border: 0;
   background: none;
-  color: #ede4d3;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-  opacity: 0.7;
+  color: #3d79a3;
+  box-shadow: none;
+}
+
+.tabs button:hover:not(:disabled) {
+  box-shadow: none;
+  color: #6fa8c8;
 }
 
 .tabs button[aria-selected=true] {
-  border-bottom-color: #a8cc9c;
-  color: #a8cc9c;
-  opacity: 1;
+  color: #5fd2ff;
+  filter: drop-shadow(0 0 6px rgba(95, 210, 255, 0.6));
+}
+
+.tabs svg {
+  width: 36px;
+  height: 36px;
+}
+
+.tab-dots {
+  min-height: 10px;
+  font-family: sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  line-height: 10px;
+}
+
+/* a sage dot: something of this tab is on the box (a note) */
+.tabs button.live::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: calc(50% - 26px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a8cc9c;
 }
 
 /* ---------- tag buttons ---------- */
@@ -219,8 +503,9 @@ a.button, label.button {
 }
 
 .picker button.on {
-  background: #a8cc9c;
-  color: #211d19;
+  border-color: #5fd2ff;
+  background: #5fd2ff;
+  color: #0a1628;
 }
 
 /* ---------- upload ---------- */
@@ -236,13 +521,14 @@ a.button, label.button {
   align-items: center;
   justify-content: space-between;
   padding: 8px 8px 8px 14px;
-  border: 1px dashed #625a4e;
-  border-radius: 8px;
+  border: 1px dashed #2a5a85;
+  border-radius: 4px;
+  background: rgba(15, 33, 56, 0.5);
 }
 
 .drop p {
   margin: 0;
-  opacity: 0.7;
+  color: #6fa8c8;
 }
 
 .drop .button {
@@ -250,8 +536,9 @@ a.button, label.button {
 }
 
 .drop.over {
-  border-color: #a8cc9c;
-  background: #2c2620;
+  border-color: #5fd2ff;
+  background: #0f2138;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.5);
 }
 
 .drop.busy {
@@ -271,8 +558,9 @@ a.button, label.button {
 .pending-item {
   display: flex;
   gap: 12px;
-  background: #2c2620;
-  border-radius: 8px;
+  background: #0f2138;
+  border: 1px solid #2a5a85;
+  border-radius: 4px;
   padding: 10px;
 }
 
@@ -318,8 +606,7 @@ a.button, label.button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: rgba(33, 29, 25, 0.7);
-  border-radius: 4px;
+  background: rgba(10, 22, 40, 0.7);
   font-size: 0.9rem;
   text-align: center;
 }
@@ -333,7 +620,7 @@ a.button, label.button {
 }
 
 [data-state=waiting] .state {
-  background: rgba(33, 29, 25, 0.45);
+  background: rgba(10, 22, 40, 0.45);
   opacity: 0.8;
 }
 
@@ -355,7 +642,7 @@ a.button, label.button {
 }
 
 .fields input[type=text] {
-  background: #3b342c;
+  background: #152c4a;
   width: 100%;
 }
 
@@ -367,7 +654,7 @@ a.button, label.button {
 
 .bar {
   height: 10px;
-  background: #2c2620;
+  background: #0f2138;
   border-radius: 5px;
   overflow: hidden;
   margin: 10px 0;
@@ -376,7 +663,8 @@ a.button, label.button {
 #bar-fill {
   height: 100%;
   width: 0;
-  background: #a8cc9c;
+  background: #5fd2ff;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.5);
   transition: width 0.15s;
 }
 
@@ -406,8 +694,9 @@ a.button, label.button {
   margin: 4px 0 0;
   padding: 0;
   list-style: none;
-  background: #2c2620;
-  border-radius: 6px;
+  background: #0f2138;
+  border: 1px solid #2a5a85;
+  border-radius: 4px;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
   z-index: 10;
   overflow: hidden;
@@ -419,8 +708,8 @@ a.button, label.button {
 }
 
 #suggest li:hover, #suggest li.active, #suggest li:focus {
-  background: #a8cc9c;
-  color: #211d19;
+  background: #5fd2ff;
+  color: #0a1628;
   outline: none;
 }
 
@@ -442,15 +731,21 @@ a.button, label.button {
 .tags a {
   padding: 4px 12px;
   font-size: 0.9rem;
+  border: 1px solid #2a5a85;
   border-radius: 999px;
-  background: #2c2620;
-  color: #ede4d3;
+  color: #6fa8c8;
   text-decoration: none;
 }
 
+.tags a:hover {
+  border-color: #5fd2ff;
+  color: #5fd2ff;
+}
+
 .tags a.on {
-  background: #a8cc9c;
-  color: #211d19;
+  border-color: #5fd2ff;
+  background: #5fd2ff;
+  color: #0a1628;
 }
 
 .sort {
@@ -464,119 +759,245 @@ a.button, label.button {
     flex-basis: 100px;
   }
 }
-/* ---------- lists (maps, sessions, saved notes) ---------- */
-/* One row per item. The row that's live (on screen, playing) gets a sage bar,
-   a lighter background and its badge. */
-.list {
-  margin-top: 12px;
-  border-top: 1px solid #3b342c;
+/* ---------- tiles, like the compendium ---------- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 22px 18px;
+  margin-top: 16px;
 }
 
-.list-row {
-  display: flex;
-  flex-wrap: wrap; /* on a phone the buttons move under the text */
-  align-items: center;
-  gap: 8px 12px;
-  padding: 10px 4px 10px 12px;
-  border-bottom: 1px solid #3b342c;
-  border-left: 3px solid transparent;
-}
-
-.list-row.live {
-  border-left-color: #a8cc9c;
-  background: #2c2620;
-}
-
-.row-thumb {
-  flex: none;
-  width: 120px;
-  aspect-ratio: 16/9;
-  padding: 0;
-  overflow: hidden;
-  border-radius: 4px;
-  background: black;
-}
-
-.row-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.row-body {
-  flex: 1 1 160px;
+.tile-card {
   min-width: 0;
 }
 
-.row-title {
+/* A square picture in a thin frame with its number in the corner. */
+.tile {
+  position: relative;
   display: block;
-  margin: 0;
-  font-size: 1rem;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 3px;
+  border: 1px solid #2a5a85;
+  border-radius: 0;
+  background: #050d18;
+  box-shadow: inset 0 0 12px rgba(95, 210, 255, 0.15);
+}
+
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+
+.tile-number {
+  position: absolute;
+  left: 8px;
+  bottom: 5px;
+  color: #cdeeff;
+  font-size: 0.85rem;
+  text-shadow: 0 0 4px #000, 0 0 2px #000;
+}
+
+/* the sage dot: this map is on screen, this session is playing */
+.tile-live {
+  display: none;
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #a8cc9c;
+  box-shadow: 0 0 0 2px #050d18;
+}
+
+.tile-card.live .tile-live {
+  display: block;
+}
+
+/* Hovered, focused or selected: a bright frame with corner brackets. */
+.tile:hover:not(:disabled)::before, .tile:focus-visible::before, .tile.selected::before, .tile-card.highlight .tile::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  background: linear-gradient(#d9f6ff, #d9f6ff) top left/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top left/2px 12px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/2px 12px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/2px 12px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/2px 12px no-repeat;
+}
+.tile:hover:not(:disabled), .tile:focus-visible, .tile.selected, .tile-card.highlight .tile {
+  outline: none;
+  border-color: #d9f6ff;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.5), inset 0 0 12px rgba(95, 210, 255, 0.15);
+}
+
+.tile-name {
+  margin: 6px 0 0;
+  overflow: hidden;
+  font-size: 0.85rem;
   font-weight: normal;
-  color: #a8cc9c;
-  word-break: break-word;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #6fa8c8;
 }
 
-.row-body .hint {
-  margin: 2px 0 0;
+.tile-card:hover .tile-name, .tile-card.highlight .tile-name {
+  color: #d9f6ff;
 }
 
+/* ---------- a map's or session's own page ---------- */
+.detail-body {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.15fr) 40px;
+  gap: 20px;
+  align-items: center;
+}
+
+.detail-title {
+  margin: 0 0 12px;
+  color: #5fd2ff;
+  font-size: 1.15rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.detail-image {
+  cursor: zoom-in;
+}
+
+.detail-info p {
+  margin: 4px 12px 0;
+}
+
+.detail-badge {
+  margin: -4px 0 0;
+  text-align: center;
+}
+
+/* the big blue triangles on both sides */
+.detail-arrow {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #5fd2ff;
+  box-shadow: none;
+}
+
+.detail-arrow svg {
+  display: block;
+  width: 36px;
+  height: 52px;
+  fill: currentColor;
+  filter: drop-shadow(0 0 6px rgba(95, 210, 255, 0.7));
+}
+
+.detail-arrow:hover:not(:disabled) {
+  box-shadow: none;
+}
+
+.detail-arrow:disabled {
+  opacity: 0.15;
+}
+
+.detail > .prompts {
+  margin-top: 24px;
+  padding-top: 10px;
+  border-top: 1px solid #2a5a85;
+}
+
+.prompts form {
+  display: contents;
+}
+
+/* A session's maps, in order, as small numbered tiles. */
+.mini-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini-tile {
+  position: relative;
+  width: 84px;
+  aspect-ratio: 1;
+  padding: 2px;
+  border: 1px solid #2a5a85;
+  background: #050d18;
+}
+
+.mini-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+
+.mini-tile.selected::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  background: linear-gradient(#d9f6ff, #d9f6ff) top left/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top left/2px 10px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/2px 10px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/2px 10px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/2px 10px no-repeat;
+}
+.mini-tile.selected {
+  border-color: #d9f6ff;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.5);
+}
+
+/* Phones: the picture above the information, arrows beside the title. */
+@media (max-width: 600px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+  .detail-body {
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    gap: 10px;
+  }
+  .detail-info {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .detail-arrow svg {
+    width: 26px;
+    height: 40px;
+  }
+}
+/* ---------- badges and tags ---------- */
 .row-badge {
   display: none;
-  margin-bottom: 4px;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 0.75rem;
   background: #a8cc9c;
-  color: #211d19;
+  color: #0f2a12;
 }
 
-.list-row.live .row-badge {
+.detail .row-badge, .live > .row-badge {
   display: inline-block;
-}
-
-.row-actions {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-}
-
-.row-actions button {
-  padding: 6px 12px;
 }
 
 /* stronger than button.ghost */
 button.danger-text {
   color: #eba189;
-}
-
-/* Maps: the thumbnail opens the preview; a search result flashes. */
-.map-card .preview {
-  cursor: zoom-in;
-}
-
-.map-card.highlight {
-  box-shadow: inset 0 0 0 2px #a8cc9c;
-}
-
-.map-card .tag-list {
-  margin: 4px 0 0;
+  text-shadow: 0 1px 11px #8c3a22, 0 0 10px rgba(235, 161, 137, 0.7);
 }
 
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 4px 12px;
   margin: 0 0 8px;
 }
 
 .tag-list span {
-  font-size: 0.75rem;
-  background: #3b342c;
-  color: #e8bf98;
-  padding: 2px 8px;
-  border-radius: 999px;
+  color: #cdeeff;
 }
 
 .actions {
@@ -593,32 +1014,47 @@ button.danger-text {
 }
 
 /* ---------- dialogs ---------- */
+/* A framed panel of the slate with corner brackets just inside its edge. */
+dialog::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  background: linear-gradient(#5fd2ff, #5fd2ff) top left/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) top left/2px 14px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) top right/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) top right/2px 14px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom left/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom left/2px 14px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom right/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom right/2px 14px no-repeat;
+}
 dialog {
-  background: #2c2620;
-  color: #ede4d3;
-  border: 0;
-  border-radius: 10px;
-  padding: 20px;
+  background: #0a1628;
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(63, 182, 232, 0.14), transparent 70%);
+  color: #cdeeff;
+  border: 1px solid #3fb6e8;
+  border-radius: 0;
+  padding: 22px;
   width: min(420px, 92vw);
+  box-shadow: 0 0 24px rgba(95, 210, 255, 0.25);
 }
 
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(2, 8, 18, 0.75);
 }
 
 dialog h3 {
   margin-top: 0;
+  color: #5fd2ff;
+  text-align: center;
 }
 
 dialog label {
   display: block;
-  margin: 10px 0;
+}
+
+dialog label {
+  color: #6fa8c8;
 }
 
 dialog input[type=text], dialog input[type=password], dialog select, dialog textarea {
   width: 100%;
   margin-top: 4px;
-  background: #3b342c;
+  color: #cdeeff;
 }
 
 dialog textarea {
@@ -638,7 +1074,7 @@ dialog .actions {
 .screen-frame {
   position: relative;
   background: black;
-  border-radius: 4px;
+  border: 1px solid #2a5a85;
   overflow: hidden;
 }
 
@@ -646,7 +1082,8 @@ dialog .actions {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  -o-object-fit: contain;
+     object-fit: contain;
 }
 
 .screen-frame.loading img {
@@ -660,8 +1097,8 @@ dialog .actions {
   left: calc(50% - 14px);
   width: 28px;
   height: 28px;
-  border: 3px solid rgba(237, 228, 211, 0.25);
-  border-top-color: #a8cc9c;
+  border: 3px solid rgba(205, 238, 255, 0.25);
+  border-top-color: #5fd2ff;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -685,7 +1122,7 @@ dialog .actions {
   margin-top: 6px;
   text-align: center;
   font-size: 0.85rem;
-  opacity: 0.7;
+  color: #6fa8c8;
 }
 
 /* ---------- crop ---------- */
@@ -698,7 +1135,9 @@ dialog .actions {
   margin: 12px auto;
   overflow: hidden;
   line-height: 0;
-  user-select: none;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
   touch-action: none;
 }
 
@@ -712,7 +1151,7 @@ dialog .actions {
 
 .crop-box {
   position: absolute;
-  border: 2px solid #a8cc9c;
+  border: 2px solid #5fd2ff;
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); /* darkens everything outside the box */
   cursor: move;
   touch-action: none;
@@ -722,7 +1161,7 @@ dialog .actions {
   position: absolute;
   width: 20px;
   height: 20px;
-  background: #a8cc9c;
+  background: #5fd2ff;
   border-radius: 50%;
   touch-action: none;
 }
@@ -782,11 +1221,12 @@ dialog .actions {
 
 .settings-dialog section {
   padding: 12px 0;
-  border-top: 1px solid #3b342c;
+  border-top: 1px solid #2a5a85;
 }
 
 .settings-dialog h4 {
   margin: 0 0 8px;
+  color: #5fd2ff;
 }
 
 .settings-dialog .hint {
@@ -795,16 +1235,17 @@ dialog .actions {
 
 .pin-input {
   width: 100%;
-  font-size: 1.4rem;
-  letter-spacing: 0.3em;
+  font-size: 1.6rem;
+  letter-spacing: 0.5em;
   text-align: center;
+  background: transparent !important;
+  border-bottom-width: 2px !important;
 }
 
 #pin-change-form .pin-input {
   flex: 1 1 100px;
   width: auto;
   font-size: 1rem;
-  background: #3b342c;
 }
 
 /* ---------- grid choice, picture editing, help ---------- */
@@ -815,7 +1256,8 @@ dialog .actions {
 }
 
 .fields .grid-choice select {
-  background: #3b342c;
+  background: #152c4a;
+  color: #cdeeff;
 }
 
 .edit-picture {
@@ -829,8 +1271,9 @@ dialog .actions {
 .usage-bar {
   display: flex;
   height: 14px;
-  background: #3b342c;
-  border-radius: 7px;
+  background: #152c4a;
+  border: 1px solid #2a5a85;
+  border-radius: 2px;
   overflow: hidden;
   margin: 4px 0 8px;
 }
@@ -841,7 +1284,7 @@ dialog .actions {
 
 /* stays visible while the maps are still small */
 .usage-maps {
-  background: #a8cc9c;
+  background: #5fd2ff;
   min-width: 3px;
 }
 
@@ -850,7 +1293,7 @@ dialog .actions {
 }
 
 .usage-free {
-  background: #3b342c;
+  background: #152c4a;
 }
 
 .usage-bar.low .usage-maps {
@@ -880,7 +1323,7 @@ dialog .actions {
 
 .help-dialog h4 {
   margin: 16px 0 4px;
-  color: #a8cc9c;
+  color: #5fd2ff;
 }
 
 .help-dialog p {
@@ -895,6 +1338,7 @@ dialog .actions {
 
 .group-dialog h4 {
   margin: 16px 0 8px;
+  color: #5fd2ff;
 }
 
 .group-order {
@@ -909,8 +1353,9 @@ dialog .actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #3b342c;
-  border-radius: 6px;
+  background: #0f2138;
+  border: 1px solid #2a5a85;
+  border-radius: 2px;
   padding: 6px;
   transition: transform 0.15s;
 }
@@ -925,7 +1370,8 @@ dialog .actions {
 .group-item img {
   width: 64px;
   height: 36px;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
   border-radius: 3px;
   flex: none;
 }
@@ -940,7 +1386,6 @@ dialog .actions {
 
 .group-item button {
   padding: 6px 10px;
-  background: #2c2620;
 }
 
 .drag-handle {
@@ -952,7 +1397,9 @@ dialog .actions {
   margin: -6px -6px -6px 0;
   cursor: grab;
   touch-action: none;
-  user-select: none;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
   letter-spacing: -3px;
   opacity: 0.7;
 }
@@ -981,7 +1428,8 @@ dialog .actions {
 .group-add-item img {
   width: 100%;
   aspect-ratio: 16/9;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
   border-radius: 3px;
   display: block;
 }
@@ -997,7 +1445,7 @@ dialog .actions {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: calc(clamp(70px, 12vw, 130px) * 0.32);
   z-index: 20;
   display: flex;
   flex-wrap: wrap;
@@ -1005,13 +1453,14 @@ dialog .actions {
   justify-content: space-between;
   gap: 8px 16px;
   padding: 10px max(16px, (100% - 868px) / 2);
-  background: #2c2620;
-  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.5);
+  background: #0a1628;
+  border-top: 1px solid #3fb6e8;
+  box-shadow: 0 -6px 18px rgba(95, 210, 255, 0.18);
 }
 
 /* keeps the last cards above the bar */
 body.in-session {
-  padding-bottom: 130px;
+  padding-bottom: calc(130px + calc(clamp(70px, 12vw, 130px) * 0.32));
 }
 
 .session-info {
@@ -1020,9 +1469,14 @@ body.in-session {
   min-width: 0;
 }
 
+.session-info strong {
+  font-weight: normal;
+  color: #5fd2ff;
+}
+
 .session-info span {
   font-size: 0.85rem;
-  opacity: 0.75;
+  color: #6fa8c8;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1042,7 +1496,7 @@ body.in-session {
   margin: 0;
   width: 80px;
   aspect-ratio: 16/9;
-  border-radius: 4px;
+  border: 1px solid #2a5a85;
   overflow: hidden;
   background: black;
 }
@@ -1050,7 +1504,8 @@ body.in-session {
 .session-upnext img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
   display: block;
 }
 
@@ -1061,7 +1516,7 @@ body.in-session {
   padding: 0 5px;
   border-top-right-radius: 4px;
   font-size: 0.7rem;
-  background: rgba(33, 29, 25, 0.85);
+  background: rgba(10, 22, 40, 0.85);
 }
 
 .session-buttons button {
@@ -1083,27 +1538,17 @@ body.in-session {
   }
 }
 /* ---------- Notes tab ---------- */
-.tabs button.live::after {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-left: 6px;
-  border-radius: 50%;
-  background: #a8cc9c;
-  vertical-align: middle;
-}
-
 /* What's on the box right now, always at the top of the tab. */
 .note-live {
   margin-bottom: 24px;
   padding: 12px 14px;
-  border-radius: 8px;
-  background: #2c2620;
+  border: 1px solid #2a5a85;
+  background: rgba(15, 33, 56, 0.7);
 }
 
 .note-live.showing {
-  box-shadow: 0 0 0 2px #a8cc9c;
+  border-color: #a8cc9c;
+  box-shadow: 0 0 10px rgba(168, 204, 156, 0.35);
 }
 
 .note-live p {
@@ -1113,11 +1558,11 @@ body.in-session {
 .note-live-label {
   margin-bottom: 6px !important;
   font-size: 0.85rem;
-  opacity: 0.7;
+  color: #6fa8c8;
 }
 
 #note-live-none .live-dot {
-  background: #625a4e;
+  background: #2a5a85;
 }
 
 /* While a note shows: the same two lines as the empty state, with Hide beside them. */
@@ -1136,7 +1581,7 @@ body.in-session {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: #a8cc9c;
+  color: #d9f6ff;
 }
 
 .note-live-row button {
@@ -1152,16 +1597,41 @@ body.in-session {
   background: #a8cc9c;
 }
 
-/* Saved notes show at most two lines; the full text is in the popup. */
+/* A saved note reads like a compendium entry: its title as a heading, the text
+   under it (at most three lines; the full text is in the popup) and prompts. */
+.saved-notes {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.saved-note {
+  position: relative;
+  padding: 4px 14px 6px;
+  border: 1px solid #2a5a85;
+  background: rgba(15, 33, 56, 0.6);
+}
+
+.saved-note.live {
+  border-color: #a8cc9c;
+}
+
+.saved-note .rule {
+  margin-top: 8px;
+}
+
+.saved-note .row-badge {
+  margin-left: 12px;
+}
+
 .saved-note .sn-text {
   display: -webkit-box;
-  margin: 2px 0 0;
+  margin: 6px 12px 0;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   white-space: pre-wrap;
-  font-size: 0.9rem;
-  opacity: 0.85;
+  font-size: 0.95rem;
 }
 
 /* The note editor popup */
@@ -1209,8 +1679,9 @@ body.in-session {
 }
 
 .side-picker button.on {
-  background: #a8cc9c;
-  color: #211d19;
+  border-color: #5fd2ff;
+  background: #5fd2ff;
+  color: #0a1628;
 }
 
 /* A small copy of the box's screen. --s is the scale (set in note.js); the
@@ -1223,10 +1694,11 @@ body.in-session {
   aspect-ratio: 16/9;
   overflow: hidden;
   border-radius: 4px;
-  background: #2a2520 center/cover no-repeat;
-  box-shadow: 0 0 0 1px #625a4e;
+  background: #0d1c30 center/cover no-repeat;
+  box-shadow: 0 0 0 1px #2a5a85;
 }
 
+/* The note on the little screen uses the box's own walnut colours, as overlays.py draws it. */
 .note-preview {
   position: absolute;
   max-width: calc(420px * var(--s));
@@ -1235,6 +1707,7 @@ body.in-session {
   border-radius: 2px;
   background: rgba(33, 29, 25, 0.88);
   color: #ede4d3;
+  text-transform: none;
   font: calc(24px * var(--s))/calc(30px * var(--s)) sans-serif;
   overflow-wrap: anywhere;
 }
@@ -1290,43 +1763,114 @@ body.in-session {
 .check-row input {
   width: 18px;
   height: 18px;
-  accent-color: #a8cc9c;
+  accent-color: #5fd2ff;
 }
 
 /* ---------- Effects tab ---------- */
+/* The map's name on the left, the Effects / Draw switch on the right. */
+.fx-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
 .fx-head {
-  margin: 0 0 12px;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.fx-head b {
+  font-weight: normal;
+  color: #d9f6ff;
+}
+
+/* The tools are runes like on the slate: dark squares in a row, the chosen one
+   lit cyan in a white frame, its name as a title above the row. */
+.rune-name {
+  margin: 0 0 8px;
+  min-height: 1.2em;
+  color: #5fd2ff;
+  font-size: 1.05rem;
+  text-align: center;
+  text-shadow: 0 1px 11px #0a8dd7, 0 0 10px #4fc0ff;
 }
 
 .fx-tools {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 16px;
 }
 
 .fx-tools button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
-.fx-tools button[aria-checked=true] {
-  box-shadow: 0 0 0 2px #a8cc9c;
-  background: #2c2620;
+.fx-tools button:hover:not(:disabled), .fx-tools button:focus-visible {
+  border: 0;
+  box-shadow: none;
 }
 
-.swatch {
-  width: 16px;
-  height: 16px;
+.fx-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #050d18;
+  background-color: #0f2138;
+  color: #5fd2ff;
+}
+
+.fx-tools button:hover .fx-icon {
+  border-color: #2a5a85;
+}
+
+.fx-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.fx-tools button[aria-checked=true] .fx-icon {
+  border-color: #d9f6ff;
+  background-color: #3fb6e8;
+  color: #d9f6ff;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.5);
+}
+
+/* an effect: its own colour in the middle of the square */
+.fx-icon.swatch::after {
+  content: "";
+  width: 24px;
+  height: 24px;
   border-radius: 3px;
   background: var(--fill);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
 }
 
-.swatch.striped {
+.fx-icon.swatch.striped::after {
   background: repeating-linear-gradient(45deg, var(--stripes) 0 2px, var(--fill) 2px 6px);
+}
+
+/* the erasers: a dashed square, small for one square, larger for an area */
+.fx-icon.erase::after, .fx-icon.erase-area::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2px dashed currentColor;
+  border-radius: 3px;
+}
+
+.fx-icon.erase-area::after {
+  width: 28px;
+  height: 24px;
 }
 
 .fx-stage {
@@ -1337,8 +1881,9 @@ body.in-session {
   display: block;
   width: 100%;
   aspect-ratio: 16/9;
-  border-radius: 6px;
+  border: 1px solid #d9f6ff;
   background: black;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.5);
   touch-action: pinch-zoom; /* one finger paints, two fingers zoom the page */
   cursor: crosshair;
 }
@@ -1361,30 +1906,35 @@ body.in-session {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  margin-top: 12px;
 }
 
 .fx-unsaved {
   margin-right: auto;
-  color: #a8cc9c;
+  color: #e8bf98;
 }
 
 /* ---------- Effects or Draw ---------- */
 .fx-modes {
   display: inline-flex;
-  margin-bottom: 12px;
-  border-radius: 8px;
-  background: #2c2620;
+  overflow: hidden;
+  border: 1px solid #2a5a85;
+  border-radius: 4px;
 }
 
 .fx-modes button {
-  min-width: 90px;
+  min-width: 84px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0;
   background: transparent;
-  color: #ede4d3;
+  color: #6fa8c8;
+  box-shadow: none;
 }
 
 .fx-modes button[aria-selected=true] {
-  background: #a8cc9c;
-  color: #211d19;
+  background: #3fb6e8;
+  color: #0a1628;
 }
 
 /* ---------- Draw tools ---------- */
@@ -1396,6 +1946,10 @@ body.in-session {
 }
 
 .draw-tools .fx-tools {
+  margin-bottom: 0;
+}
+
+.draw-tools .rune-name {
   margin-bottom: 0;
 }
 
@@ -1418,7 +1972,7 @@ body.in-session {
 
 .draw-colors [aria-checked=true],
 .draw-custom.on {
-  outline: 3px solid #a8cc9c;
+  outline: 2px solid #d9f6ff;
   outline-offset: 2px;
 }
 
@@ -1427,8 +1981,9 @@ body.in-session {
   align-items: center;
   gap: 6px;
   padding: 4px 10px 4px 4px;
+  border: 1px solid #2a5a85;
   border-radius: 999px;
-  background: #3b342c;
+  color: #5fd2ff;
   cursor: pointer;
 }
 
@@ -1467,15 +2022,31 @@ body.in-session {
 }
 
 /* ---------- lock screen ---------- */
-.locked {
+.lock-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
   max-width: 100%;
-  margin: 0 auto 0;
+  margin: 0;
 }
 
+.lock-form::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  background: linear-gradient(#d9f6ff, #d9f6ff) top left/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top left/2px 14px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/2px 14px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/2px 14px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/2px 14px no-repeat;
+}
 .lock-form {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  width: min(360px, 100%);
+  padding: 28px 24px;
+  border: 1px solid #3fb6e8;
+  background: rgba(10, 22, 40, 0.85);
+  box-shadow: 0 0 24px rgba(95, 210, 255, 0.25);
   text-align: center;
 }
 
@@ -1483,6 +2054,18 @@ body.in-session {
   margin: 0;
 }
 
+.lock-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+  color: #5fd2ff;
+  filter: drop-shadow(0 0 6px rgba(95, 210, 255, 0.7));
+}
+
 .lock-form .hint, .lock-form .error {
   margin: 0;
+}
+
+body.locked-body {
+  padding: 0;
 }

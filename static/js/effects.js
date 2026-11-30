@@ -40,20 +40,26 @@ function addTool(value, label, swatch) {
   button.type = 'button';
   button.dataset.tool = value;
   button.setAttribute('role', 'radio');
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  // A square rune: the effect's own colour, or a dashed square for the erasers.
+  // The chosen one's name shows as the title above the row, like the slate's runes.
+  const chip = document.createElement('span');
+  chip.className = 'fx-icon ' + (swatch ? 'swatch' : value) + (swatch?.stripes ? ' striped' : '');
   if (swatch) {
-    const chip = document.createElement('span');
-    chip.className = 'swatch' + (swatch.stripes ? ' striped' : '');
     chip.style.setProperty('--fill', rgba(swatch.fill));
     if (swatch.stripes) chip.style.setProperty('--stripes', rgba(swatch.stripes));
-    button.append(chip);
   }
-  button.append(label);
+  button.append(chip);
   tools.append(button);
 }
 
 function selectTool(value) {
   tool = value;
-  for (const b of tools.children) b.setAttribute('aria-checked', b.dataset.tool === value);
+  for (const b of tools.children) {
+    b.setAttribute('aria-checked', b.dataset.tool === value);
+    if (b.dataset.tool === value) $('fx-tool-name').textContent = b.title;
+  }
 }
 
 for (const [name, e] of Object.entries(CONFIG.effects)) addTool(name, e.label, e);

@@ -1,24 +1,89 @@
-// Colours of Map Box: dark walnut with pastel sage. Green is for the main
-// actions only, peach for small highlights like tags, terracotta for anything
-// that deletes. The box's own screens use the same colours (images.py).
+// Colours of Map Box: a Sheikah Slate look. Deep navy with Sheikah cyan for
+// text, frames and the selected thing; sage green only for what's live (on
+// screen, playing) and the main action; terracotta for anything that deletes.
+// The box's own screens keep their walnut and sage colours (images.py).
 @font-face {
-    font-family: 'hylia serif';
-    src: url('../font/hyliaserifbeta-regular-webfont.woff2') format('woff2'),
-        url('../font/hyliaserifbeta-regular-webfont.woff') format('woff');
-    font-weight: normal;
-    font-style: normal;
-
+  font-family: 'hylia serif';
+  src: url('../font/hyliaserifbeta-regular-webfont.woff2') format('woff2'),
+    url('../font/hyliaserifbeta-regular-webfont.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
 }
 
-$bg: #211d19;
-$card: #2c2620;
-$btn: #3b342c;
-$line: #625a4e;        // outlines of quiet buttons
-$text: #ede4d3;
-$accent: #a8cc9c;
-$on-accent: #211d19;   // text on a sage button
-$accent-2: #e8bf98;    // peach
+$bg: #0a1628;          // the slate
+$card: #0f2138;        // panels, fields
+$btn: #152c4a;         // quiet fills
+$line: #2a5a85;        // dim frames and dividers
+$text: #cdeeff;
+$text-dim: #6fa8c8;
+$cyan: #5fd2ff;        // Sheikah blue: headings, frames, the selected thing
+$cyan-dim: #3fb6e8;
+$frame-light: #d9f6ff; // the bright frame of a selected tile
+$accent: #a8cc9c;      // sage: live and the main action
+$on-accent: #0f2a12;   // text on sage
+$accent-2: #e8bf98;    // peach: unsaved changes
 $danger: #b5694f;
-$error-text: #eba189;  // light terracotta, readable on the dark background
-$preview-bg: #2a2520;  // the little screen in the note editor
-$primary-font: 'hylia serif', sans-serif;
+$error-text: #eba189;  // light terracotta, readable on the navy
+$preview-bg: #0d1c30;  // the little screen in the note editor
+// Roboto italic for text, like the slate itself (free, Apache licence, latin only)
+@font-face {
+  font-family: 'Roboto';
+  src: url('../font/roboto-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('../font/roboto-latin-500-italic.woff2') format('woff2');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+// what you type stays upright
+@font-face {
+  font-family: 'Roboto';
+  src: url('../font/roboto-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+$primary-font: 'hylia serif', serif;  // titles and headings
+$text-font: 'Roboto', sans-serif;     // everything else
+
+// the slate's text glow (from the Figma kit)
+$text-glow: 0 1px 11px #0a8dd7, 0 0 10px #4fc0ff;
+// the same glow in sage (main and live buttons) and terracotta (delete buttons)
+$sage-glow: 0 1px 11px #4f7a43, 0 0 10px rgba($accent, 0.8);
+$danger-glow: 0 1px 11px #8c3a22, 0 0 10px rgba($error-text, 0.7);
+
+$glow: 0 0 10px rgba($cyan, 0.5);
+
+// how tall the stone frame images are drawn: smaller on phones, bigger on the tablet
+$frame-top: clamp(120px, 21vw, 225px);
+$frame-bottom: clamp(70px, 12vw, 130px);
+// the stone part of the bottom frame (the rest above it is glow)
+$frame-bottom-stone: calc(#{$frame-bottom} * 0.32);
+
+/* Four corner brackets around an element, like a selected compendium entry.
+   The element needs position: relative; $out is how far they stick out. */
+@mixin brackets($out: 6px, $size: 12px, $color: $cyan) {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -$out;
+    pointer-events: none;
+    background:
+      linear-gradient($color, $color) top left / #{$size} 2px no-repeat,
+      linear-gradient($color, $color) top left / 2px #{$size} no-repeat,
+      linear-gradient($color, $color) top right / #{$size} 2px no-repeat,
+      linear-gradient($color, $color) top right / 2px #{$size} no-repeat,
+      linear-gradient($color, $color) bottom left / #{$size} 2px no-repeat,
+      linear-gradient($color, $color) bottom left / 2px #{$size} no-repeat,
+      linear-gradient($color, $color) bottom right / #{$size} 2px no-repeat,
+      linear-gradient($color, $color) bottom right / 2px #{$size} no-repeat;
+  }
+}
