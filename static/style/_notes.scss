@@ -163,20 +163,20 @@
   box-shadow: 0 0 0 1px $line;
 }
 
-/* The note on the little screen uses the box's own walnut colours, as overlays.py draws it. */
-$box-bg: #211d19;
-$box-text: #ede4d3;
-
+/* The note on the little screen looks as overlays.py draws it: a navy slate
+   panel, a thin cyan frame, the title in Hylia capitals and the text in Roboto
+   italic, both glowing. */
 .note-preview {
   position: absolute;
   max-width: calc(420px * var(--s));
-  padding: calc(8px * var(--s));
-  border: 1px solid $accent;
-  border-radius: 2px;
-  background: rgba($box-bg, 0.88);
-  color: $box-text;
+  padding: calc(10px * var(--s));
+  border: 1px solid rgba($cyan-dim, 0.8);
+  border-radius: 0;
+  background: rgba($bg, 0.88);
+  color: $text;
   text-transform: none;
-  font: calc(24px * var(--s)) / calc(30px * var(--s)) sans-serif;
+  font: italic calc(24px * var(--s)) / calc(30px * var(--s)) $text-font;
+  text-shadow: 0 0 calc(10px * var(--s)) #4fc0ff;
   overflow-wrap: anywhere;
 }
 
@@ -191,8 +191,13 @@ $box-text: #ede4d3;
 
 .note-preview strong {
   display: block;
-  color: $accent;
+  margin-bottom: calc(6px * var(--s));
+  border-bottom: 1px solid rgba($cyan-dim, 0.55);
+  color: $cyan;
+  font-family: $primary-font;
+  font-style: normal;
   font-weight: normal;
+  text-transform: uppercase;
 }
 
 .note-preview strong:empty {

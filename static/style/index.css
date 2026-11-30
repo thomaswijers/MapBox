@@ -214,10 +214,6 @@ input[type=range], input[type=checkbox] {
   accent-color: #5fd2ff;
 }
 
-::-moz-placeholder {
-  color: #6fa8c8;
-}
-
 ::placeholder {
   color: #6fa8c8;
 }
@@ -788,8 +784,7 @@ a.button:hover, label.button:hover {
   display: block;
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 
 .tile-number {
@@ -934,8 +929,7 @@ a.button:hover, label.button:hover {
   display: block;
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 
 .mini-tile.selected::before {
@@ -1082,8 +1076,7 @@ dialog .actions {
   display: block;
   width: 100%;
   height: 100%;
-  -o-object-fit: contain;
-     object-fit: contain;
+  object-fit: contain;
 }
 
 .screen-frame.loading img {
@@ -1135,9 +1128,7 @@ dialog .actions {
   margin: 12px auto;
   overflow: hidden;
   line-height: 0;
-  -webkit-user-select: none;
-     -moz-user-select: none;
-          user-select: none;
+  user-select: none;
   touch-action: none;
 }
 
@@ -1370,8 +1361,7 @@ dialog .actions {
 .group-item img {
   width: 64px;
   height: 36px;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   border-radius: 3px;
   flex: none;
 }
@@ -1397,9 +1387,7 @@ dialog .actions {
   margin: -6px -6px -6px 0;
   cursor: grab;
   touch-action: none;
-  -webkit-user-select: none;
-     -moz-user-select: none;
-          user-select: none;
+  user-select: none;
   letter-spacing: -3px;
   opacity: 0.7;
 }
@@ -1428,8 +1416,7 @@ dialog .actions {
 .group-add-item img {
   width: 100%;
   aspect-ratio: 16/9;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   border-radius: 3px;
   display: block;
 }
@@ -1504,8 +1491,7 @@ body.in-session {
 .session-upnext img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   display: block;
 }
 
@@ -1698,17 +1684,20 @@ body.in-session {
   box-shadow: 0 0 0 1px #2a5a85;
 }
 
-/* The note on the little screen uses the box's own walnut colours, as overlays.py draws it. */
+/* The note on the little screen looks as overlays.py draws it: a navy slate
+   panel, a thin cyan frame, the title in Hylia capitals and the text in Roboto
+   italic, both glowing. */
 .note-preview {
   position: absolute;
   max-width: calc(420px * var(--s));
-  padding: calc(8px * var(--s));
-  border: 1px solid #a8cc9c;
-  border-radius: 2px;
-  background: rgba(33, 29, 25, 0.88);
-  color: #ede4d3;
+  padding: calc(10px * var(--s));
+  border: 1px solid rgba(63, 182, 232, 0.8);
+  border-radius: 0;
+  background: rgba(10, 22, 40, 0.88);
+  color: #cdeeff;
   text-transform: none;
-  font: calc(24px * var(--s))/calc(30px * var(--s)) sans-serif;
+  font: italic calc(24px * var(--s))/calc(30px * var(--s)) "Roboto", sans-serif;
+  text-shadow: 0 0 calc(10px * var(--s)) #4fc0ff;
   overflow-wrap: anywhere;
 }
 
@@ -1723,8 +1712,13 @@ body.in-session {
 
 .note-preview strong {
   display: block;
-  color: #a8cc9c;
+  margin-bottom: calc(6px * var(--s));
+  border-bottom: 1px solid rgba(63, 182, 232, 0.55);
+  color: #5fd2ff;
+  font-family: "hylia serif", serif;
+  font-style: normal;
   font-weight: normal;
+  text-transform: uppercase;
 }
 
 .note-preview strong:empty {
