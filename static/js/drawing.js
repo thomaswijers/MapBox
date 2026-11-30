@@ -13,7 +13,7 @@ let undoStack = [];  // earlier versions of `strokes`, for Undo
 let redoStack = [];
 let current = null;  // the stroke being drawn right now
 let mode = 'draw';
-let color = '#ffffff';
+let color = '#3cd3fc'; // Sheikah blue
 let size = 8;
 let repaint = () => {};
 let mapId = () => null;

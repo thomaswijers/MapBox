@@ -46,15 +46,19 @@ SORTS = {
 def css_line(style):
     """A grid line style from config.py in the form the browser preview uses."""
     r, g, b, a = style["color"]
-    return {"width": style["width"], "color": f"rgba({r}, {g}, {b}, {a / 255:.3f})"}
+    return {**style, "color": f"rgba({r}, {g}, {b}, {a / 255:.3f})"}
+
+
+def css_grid(style):
+    """A grid style from config.py with every colour in CSS form (other keys as they are)."""
+    return {key: css_line(part) if isinstance(part, dict) else part for key, part in style.items()}
 
 
 # Everything the page's JavaScript needs to know about the box.
 CLIENT_CONFIG = {
     "screen": {"width": SCREEN_W, "height": SCREEN_H},
     "gridPx": GRID_PX,
-    "gridStyles": {name: {"edge": css_line(s["edge"]), "line": css_line(s["line"])}
-                   for name, s in GRID_STYLES.items()},
+    "gridStyles": {name: css_grid(s) for name, s in GRID_STYLES.items()},
     "effects": {name: {"label": e["label"], "fill": e["fill"], "stripes": e.get("stripes")}
                 for name, e in EFFECTS.items()},
     "stripe": {"gap": STRIPE_GAP, "width": STRIPE_WIDTH},

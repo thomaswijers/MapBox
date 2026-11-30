@@ -50,6 +50,10 @@ export function gridLines(x0, y0, w, h) {
 // where the edge is cut away before the narrow line goes on.
 // `ctx` draws in screen pixels; `k` is preview pixels per screen pixel.
 export function drawGrid(ctx, style, x0, y0, w, h, k) {
+  if (style.kind === 'sheikah') {
+    drawSheikahGrid(ctx, style, x0, y0, w, h, k);
+    return;
+  }
   const layer = document.createElement('canvas');
   layer.width = ctx.canvas.width;
   layer.height = ctx.canvas.height;
@@ -93,4 +97,80 @@ function strokeGrid(g, style, { x0, y0, w, h, k }, frameWidth) {
   const f = Math.max(frameWidth, 1 / k);
   g.lineWidth = f;
   g.strokeRect(x0 + f / 2, y0 + f / 2, w - f, h - f);
+}
+
+// ---------- the Sheikah Slate grid (mirrors draw_sheikah_grid in images.py) ----------
+
+// Points that split every span between `edges` into `parts` equal parts (not the edges).
+function split(edges, parts) {
+  const out = [];
+  for (let i = 0; i + 1 < edges.length; i++) {
+    for (let p = 1; p < parts; p++) out.push(edges[i] + Math.round((edges[i + 1] - edges[i]) * p / parts));
+  }
+  return out;
+}
+
+// Pillow puts an even-width line half a pixel further right/down (see strokeGrid).
+const px = width => (width % 2 ? 0.5 : 1);
+
+function drawSheikahGrid(ctx, style, x0, y0, w, h, k) {
+  const lw = style.line.width;
+  const grid = gridLines(x0, y0, w, h);
+  const xs = [x0 + Math.floor(lw / 2), ...grid.xs.slice(1, -1), x0 + w - 1 - Math.floor(lw / 2)];
+  const ys = [y0 + Math.floor(lw / 2), ...grid.ys.slice(1, -1), y0 + h - 1 - Math.floor(lw / 2)];
+  const minWidth = 1 / k; // at least one preview pixel
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x0, y0, w, h);
+  ctx.clip(); // nothing outside the map
+
+  const lines = (xList, yList, part, extra = {}) => {
+    ctx.beginPath();
+    const c = px(part.width);
+    for (const x of xList) {
+      ctx.moveTo(x + c, y0);
+      ctx.lineTo(x + c, y0 + h);
+    }
+    for (const y of yList) {
+      ctx.moveTo(x0, y + c);
+      ctx.lineTo(x0 + w, y + c);
+    }
+    ctx.strokeStyle = part.color;
+    ctx.lineWidth = Math.max(part.width, minWidth);
+    Object.assign(ctx, extra);
+    ctx.stroke();
+  };
+
+  lines(split(xs, 4), split(ys, 4), style.fine);
+  // the glow: a soft shadow under wide lines (shadowBlur counts canvas pixels)
+  lines(xs, ys, style.glow, { shadowColor: style.glow.color, shadowBlur: style.glow.blur * 2 * k });
+  ctx.shadowBlur = 0;
+  ctx.shadowColor = 'transparent';
+  lines(xs, ys, style.line);
+
+  const quarters = list => list.filter((_, i) => i % 3 !== 1); // 1/4 and 3/4 of each square
+  const marks = [];
+  for (const x of quarters(split(xs, 4))) for (const y of quarters(split(ys, 4))) marks.push([x, y, style.mark]);
+  for (const x of xs) {
+    for (const y of ys) {
+      const corner = (x === xs[0] || x === xs.at(-1)) && (y === ys[0] || y === ys.at(-1));
+      marks.push([x, y, corner ? style.corner : style.cross]);
+    }
+  }
+  const cross = (x, y, arm, width, color) => {
+    const c = px(width);
+    ctx.beginPath();
+    ctx.moveTo(x - arm, y + c);
+    ctx.lineTo(x + arm + 1, y + c);
+    ctx.moveTo(x + c, y - arm);
+    ctx.lineTo(x + c, y + arm + 1);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(width, minWidth);
+    ctx.stroke();
+  };
+  const edge = style.mark_edge;
+  for (const [x, y, part] of marks) cross(x, y, part.arm + 1, part.width + edge.width, edge.color);
+  for (const [x, y, part] of marks) cross(x, y, part.arm, part.width, part.color);
+  ctx.restore();
 }

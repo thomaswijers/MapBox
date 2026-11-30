@@ -17,6 +17,18 @@ GRID_STYLES = {
               "line": {"width": 2, "color": (255, 255, 255, 190)}},
     "dark": {"edge": {"width": 4, "color": (255, 255, 255, 110)},
              "line": {"width": 2, "color": (0, 0, 0, 200)}},
+    # Like the Sheikah Slate's map: glowing blue lines, faint lines splitting each
+    # square in four, small crosses inside each square and big ones where the lines
+    # meet (bright at the map's corners). Every cross has a light edge so it shows on
+    # dark maps too. "arm" is half a cross's length. Drawn by draw_sheikah_grid.
+    "sheikah": {"kind": "sheikah",
+                "fine": {"width": 1, "color": (190, 235, 255, 75)},
+                "glow": {"width": 6, "blur": 3, "color": (60, 190, 245, 110)},
+                "line": {"width": 2, "color": (80, 150, 220, 225)},
+                "mark_edge": {"width": 3, "color": (225, 245, 255, 140)},
+                "mark": {"width": 2, "arm": 7, "color": (45, 110, 175, 240)},
+                "cross": {"width": 3, "arm": 11, "color": (15, 45, 90, 245)},
+                "corner": {"width": 3, "arm": 11, "color": (60, 211, 252, 255)}},
 }
 # A map's grid choice: one of the styles above, or "none" for maps with their own grid.
 GRID_CHOICES = (*GRID_STYLES, "none")

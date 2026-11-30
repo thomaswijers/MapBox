@@ -2,7 +2,7 @@
 import math
 import os
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from config import (EFFECTS, GRID_PX, GRID_STYLES, SCREEN_H, SCREEN_W, STRIPE_GAP, STRIPE_WIDTH,
                     THUMB_W)
@@ -71,6 +71,8 @@ def draw_grid(img, rect, grid):
     """Returns `img` with the grid lines over the map area `rect`."""
     if grid not in GRID_STYLES:
         return img
+    if GRID_STYLES[grid].get("kind") == "sheikah":
+        return draw_sheikah_grid(img, rect, GRID_STYLES[grid])
     x0, y0, w, h = rect
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     pen = ImageDraw.Draw(layer)
@@ -87,6 +89,61 @@ def draw_grid(img, rect, grid):
         for line in lines:
             pen.line(line, fill=part["color"], width=part["width"])
         pen.rectangle(frame, outline=part["color"], width=frame_width)
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
+def _split(edges, parts):
+    """Points that split every span between `edges` into `parts` equal parts (not the edges)."""
+    return [a + math.floor((b - a) * i / parts + 0.5) for a, b in zip(edges, edges[1:]) for i in range(1, parts)]
+
+
+def _cross(pen, x, y, arm, width, color):
+    pen.line((x - arm, y, x + arm, y), fill=color, width=width)
+    pen.line((x, y - arm, x, y + arm), fill=color, width=width)
+
+
+def draw_sheikah_grid(img, rect, style):
+    """The Sheikah Slate grid (see GRID_STYLES["sheikah"]). Same as drawSheikahGrid in
+    static/js/screen-preview.js."""
+    x0, y0, w, h = rect
+    xs, ys = grid_lines(rect)
+    # the frame lines sit on the map's outer pixels, so they're never cut off
+    lw = style["line"]["width"]
+    xs = [x0 + lw // 2, *xs[1:-1], x0 + w - 1 - lw // 2]
+    ys = [y0 + lw // 2, *ys[1:-1], y0 + h - 1 - lw // 2]
+    main = [(x, y0, x, y0 + h - 1) for x in xs] + [(x0, y, x0 + w - 1, y) for y in ys]
+
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    pen = ImageDraw.Draw(layer)
+    for x in _split(xs, 4):
+        pen.line((x, y0, x, y0 + h - 1), fill=style["fine"]["color"], width=style["fine"]["width"])
+    for y in _split(ys, 4):
+        pen.line((x0, y, x0 + w - 1, y), fill=style["fine"]["color"], width=style["fine"]["width"])
+
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    glow_pen = ImageDraw.Draw(glow)
+    for line in main:
+        glow_pen.line(line, fill=style["glow"]["color"], width=style["glow"]["width"])
+    layer = Image.alpha_composite(layer, glow.filter(ImageFilter.GaussianBlur(style["glow"]["blur"])))
+    pen = ImageDraw.Draw(layer)
+    for line in main:
+        pen.line(line, fill=style["line"]["color"], width=lw)
+
+    # crosses: a light edge first, then the cross itself
+    edge = style["mark_edge"]
+    marks = [(x, y, style["mark"]) for x in _split(xs, 4)[0::3] + _split(xs, 4)[2::3]
+             for y in _split(ys, 4)[0::3] + _split(ys, 4)[2::3]]
+    corners = {(xs[0], ys[0]), (xs[0], ys[-1]), (xs[-1], ys[0]), (xs[-1], ys[-1])}
+    marks += [(x, y, style["corner"] if (x, y) in corners else style["cross"]) for x in xs for y in ys]
+    for x, y, part in marks:
+        _cross(pen, x, y, part["arm"] + 1, part["width"] + edge["width"], edge["color"])
+    for x, y, part in marks:
+        _cross(pen, x, y, part["arm"], part["width"], part["color"])
+
+    # nothing outside the map (the corner crosses and the glow stick out)
+    mask = Image.new("L", img.size, 0)
+    ImageDraw.Draw(mask).rectangle((x0, y0, x0 + w - 1, y0 + h - 1), fill=255)
+    layer.putalpha(ImageChops.multiply(layer.getchannel("A"), mask))
     return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
 
 

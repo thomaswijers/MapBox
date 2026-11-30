@@ -248,14 +248,12 @@
             </button>
           </div>
           <div id="draw-colors" class="draw-colors" role="radiogroup" aria-label="Colour">
-            <button type="button" role="radio" data-color="#ffffff" style="--c: #ffffff" aria-label="White"></button>
-            <button type="button" role="radio" data-color="#000000" style="--c: #000000" aria-label="Black"></button>
+            <button type="button" role="radio" data-color="#3cd3fc" style="--c: #3cd3fc" aria-label="Sheikah blue"></button>
+            <button type="button" role="radio" data-color="#ff9a2e" style="--c: #ff9a2e" aria-label="Sheikah orange"></button>
             <button type="button" role="radio" data-color="#a8cc9c" style="--c: #a8cc9c" aria-label="Sage"></button>
-            <button type="button" role="radio" data-color="#e8bf98" style="--c: #e8bf98" aria-label="Peach"></button>
-            <button type="button" role="radio" data-color="#b5694f" style="--c: #b5694f" aria-label="Terracotta"></button>
-            <button type="button" role="radio" data-color="#c8a5eb" style="--c: #c8a5eb" aria-label="Lilac"></button>
+            <button type="button" role="radio" data-color="#e0654a" style="--c: #e0654a" aria-label="Red"></button>
             <label id="draw-custom" class="draw-custom" title="Pick any colour">
-              <input type="color" id="draw-color-input" value="#ffffff" aria-label="Pick any colour">
+              <input type="color" id="draw-color-input" value="#3cd3fc" aria-label="Pick any colour">
               Custom
             </label>
           </div>
@@ -319,6 +317,7 @@
           <select class="p-grid">
             <option value="light">Light lines</option>
             <option value="dark">Dark lines (for bright maps)</option>
+            <option value="sheikah">Sheikah grid</option>
             <option value="none">None (the map has its own grid)</option>
           </select>
         </label>
@@ -343,6 +342,7 @@
         <select id="edit-grid" name="grid">
           <option value="light">Light lines</option>
           <option value="dark">Dark lines (for bright maps)</option>
+          <option value="sheikah">Sheikah grid</option>
           <option value="none">None (the map has its own grid)</option>
         </select>
       </label>
@@ -589,7 +589,8 @@
       the box's Wi-Fi even though it has no internet, then open Chrome and go to <b>{{ hotspot_name }}/</b>
       (with the slash, or scan the right QR code). If that doesn't open, <b>{{ hotspot_address }}</b> always works. Leave the box's Wi-Fi to get your internet back.</p>
     <p>Choose files, then rotate or crop them, give them a name and tags, and pick the grid:
-      light lines for most maps, dark lines for very bright maps, or none if the map has its own grid.</p>
+      light lines for most maps, dark lines for very bright maps, the glowing Sheikah grid, or none if
+      the map has its own grid.</p>
 
     <h4>Showing maps</h4>
     <p>Tap a map to open its page, then tap <b>Show</b>. The arrows step to the previous or next map, and tapping

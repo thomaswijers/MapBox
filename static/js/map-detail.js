@@ -8,6 +8,7 @@ import { deleteMap } from './delete.js';
 const GRID_NAMES = {
   light: 'Light lines',
   dark: 'Dark lines',
+  sheikah: 'Sheikah grid',
   none: 'None (the map has its own grid)',
 };
 
