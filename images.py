@@ -317,38 +317,8 @@ def slate_panel(pen, box, opacity=225, out=4, arm=14, width=2):
         pen.line((cx, cy, cx, cy + dy * arm), fill=SLATE_CYAN, width=width)
 
 
-# Height of the frame pictures in static/images, and the right corner's lead-in over the strip.
-FRAME_PICTURE_H = {"top": 323, "bottom": 179}
-FRAME_LEAD = 60
-
-
-def _frame_strip(which, width, height):
-    """The stone frame along the top or bottom (static/images/frame-*.png, as the page
-    draws it): the corners at their own shape, the rune strip repeated between them
-    and the glow spread across. RGBA, `width` x `height`."""
-    def piece(part):
-        with Image.open(os.path.join(STATIC_DIR, "images", f"frame-{which}-{part}.png")) as p:
-            p = p.convert("RGBA")
-        return p.resize((max(1, round(p.width * height / p.height)), height), Image.LANCZOS)
-
-    left, right, strip = piece("left"), piece("right"), piece("strip")
-    lead = round(FRAME_LEAD * height / FRAME_PICTURE_H[which])
-    start, end = left.width, width - right.width + lead
-    out = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    with Image.open(os.path.join(STATIC_DIR, "images", f"frame-{which}-glow.png")) as g:
-        out.alpha_composite(g.convert("RGBA").resize((end - start, height), Image.BILINEAR), (start, 0))
-    band = Image.new("RGBA", (end - start, height), (0, 0, 0, 0))
-    for x in range(0, end - start, strip.width):
-        band.alpha_composite(strip, (x, 0))
-    out.alpha_composite(band, (start, 0))
-    out.alpha_composite(left, (0, 0))
-    out.alpha_composite(right, (width - right.width, 0))
-    return out
-
-
 def slate_background():
-    """A navy slate with a soft light from the top and the stone frame at the top and
-    bottom, like the web page. RGBA, screen sized."""
+    """A navy slate with a soft light from the top, like the web page. RGBA, screen sized."""
     img = Image.new("RGBA", (SCREEN_W, SCREEN_H), (*SLATE_BG, 255))
     small_w, small_h = SCREEN_W // 8, SCREEN_H // 8
     light = Image.new("L", (small_w, small_h), 0)
@@ -357,11 +327,6 @@ def slate_background():
     glow = Image.new("RGBA", (SCREEN_W, SCREEN_H), (*SLATE_FRAME, 0))
     glow.putalpha(light)
     img.alpha_composite(glow)
-    try:
-        img.alpha_composite(_frame_strip("top", SCREEN_W, 200), (0, 0))
-        img.alpha_composite(_frame_strip("bottom", SCREEN_W, 120), (0, SCREEN_H - 120))
-    except OSError:
-        pass  # the frame pictures are missing: just the slate
     return img
 
 
@@ -385,8 +350,8 @@ def wifi_qr_text(ssid, password):
 
 def welcome_background():
     """The default look of the welcome screen, without the Wi-Fi details
-    (static/screens/welcome.jpg was made from this): the slate with its stone frame
-    and the name glowing in Hylia capitals."""
+    (static/screens/welcome.jpg was made from this): the slate with the name glowing
+    in Hylia capitals."""
     img = slate_background()
     title_font = slate_font("title", 110)
     title = "MAP BOX"
