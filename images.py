@@ -114,12 +114,6 @@ def draw_sheikah_grid(img, rect, style):
     main = [(x, y0, x, y0 + h - 1) for x in xs] + [(x0, y, x0 + w - 1, y) for y in ys]
 
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    pen = ImageDraw.Draw(layer)
-    for x in _split(xs, 4):
-        pen.line((x, y0, x, y0 + h - 1), fill=style["fine"]["color"], width=style["fine"]["width"])
-    for y in _split(ys, 4):
-        pen.line((x0, y, x0 + w - 1, y), fill=style["fine"]["color"], width=style["fine"]["width"])
-
     glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
     glow_pen = ImageDraw.Draw(glow)
     for line in main:

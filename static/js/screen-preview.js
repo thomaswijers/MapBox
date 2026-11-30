@@ -142,7 +142,6 @@ function drawSheikahGrid(ctx, style, x0, y0, w, h, k) {
     ctx.stroke();
   };
 
-  lines(split(xs, 4), split(ys, 4), style.fine);
   // the glow: a soft shadow under wide lines (shadowBlur counts canvas pixels)
   lines(xs, ys, style.glow, { shadowColor: style.glow.color, shadowBlur: style.glow.blur * 2 * k });
   ctx.shadowBlur = 0;
