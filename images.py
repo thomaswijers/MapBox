@@ -268,6 +268,103 @@ def font(size):
     return ImageFont.load_default(size=size)
 
 
+# ---------- the Sheikah Slate look, as on the web page (static/style/_variables.scss) ----------
+
+SLATE_BG = (10, 22, 40)         # $bg
+SLATE_FRAME = (63, 182, 232)    # $cyan-dim
+SLATE_CYAN = (95, 210, 255)     # $cyan
+SLATE_TEXT = (205, 238, 255)    # $text
+SLATE_GLOW = ((10, 141, 215), (79, 192, 255))  # $text-glow
+STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+
+
+def slate_font(kind, size):
+    """"title" (Hylia) or "text" (Roboto italic), the page's own fonts (.woff works with
+    every FreeType); Pillow's own font if a file can't be read."""
+    file = {"title": "hyliaserifbeta-regular-webfont.woff", "text": "roboto-latin-400-italic.woff"}[kind]
+    try:
+        return ImageFont.truetype(os.path.join(STATIC_DIR, "font", file), size)
+    except OSError:
+        return font(size)
+
+
+def glowing_text(img, lines, blur=1.0):
+    """Draws (x, y, text, font, colour) lines on the RGBA image `img` with the slate's
+    blue glow under them. `blur` scales the glow, for bigger text."""
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    pen = ImageDraw.Draw(glow)
+    for x, y, text, text_font, _ in lines:
+        pen.text((x, y), text, font=text_font, fill=(255, 255, 255, 255))
+    alpha = glow.getchannel("A")
+    for colour, radius, strength, dy in ((SLATE_GLOW[0], 6, 0.9, 1), (SLATE_GLOW[1], 4, 0.8, 0)):
+        a = alpha.filter(ImageFilter.GaussianBlur(radius * blur)).point(lambda v: round(v * strength))
+        layer = Image.new("RGBA", img.size, (*colour, 0))
+        layer.putalpha(a)
+        img.alpha_composite(layer, (0, round(dy * blur)))
+    pen = ImageDraw.Draw(img)
+    for x, y, text, text_font, colour in lines:
+        pen.text((x, y), text, font=text_font, fill=colour)
+
+
+def slate_panel(pen, box, opacity=225, out=4, arm=14, width=2):
+    """A navy panel with a thin cyan frame and brighter corner brackets sticking out
+    `out` pixels, like a selected entry in the compendium."""
+    x0, y0, x1, y1 = box
+    pen.rectangle(box, fill=(*SLATE_BG, opacity), outline=(*SLATE_FRAME, 200), width=1)
+    for cx, cy, dx, dy in ((x0 - out, y0 - out, 1, 1), (x1 + out, y0 - out, -1, 1),
+                           (x0 - out, y1 + out, 1, -1), (x1 + out, y1 + out, -1, -1)):
+        pen.line((cx, cy, cx + dx * arm, cy), fill=SLATE_CYAN, width=width)
+        pen.line((cx, cy, cx, cy + dy * arm), fill=SLATE_CYAN, width=width)
+
+
+# Height of the frame pictures in static/images, and the right corner's lead-in over the strip.
+FRAME_PICTURE_H = {"top": 323, "bottom": 179}
+FRAME_LEAD = 60
+
+
+def _frame_strip(which, width, height):
+    """The stone frame along the top or bottom (static/images/frame-*.png, as the page
+    draws it): the corners at their own shape, the rune strip repeated between them
+    and the glow spread across. RGBA, `width` x `height`."""
+    def piece(part):
+        with Image.open(os.path.join(STATIC_DIR, "images", f"frame-{which}-{part}.png")) as p:
+            p = p.convert("RGBA")
+        return p.resize((max(1, round(p.width * height / p.height)), height), Image.LANCZOS)
+
+    left, right, strip = piece("left"), piece("right"), piece("strip")
+    lead = round(FRAME_LEAD * height / FRAME_PICTURE_H[which])
+    start, end = left.width, width - right.width + lead
+    out = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    with Image.open(os.path.join(STATIC_DIR, "images", f"frame-{which}-glow.png")) as g:
+        out.alpha_composite(g.convert("RGBA").resize((end - start, height), Image.BILINEAR), (start, 0))
+    band = Image.new("RGBA", (end - start, height), (0, 0, 0, 0))
+    for x in range(0, end - start, strip.width):
+        band.alpha_composite(strip, (x, 0))
+    out.alpha_composite(band, (start, 0))
+    out.alpha_composite(left, (0, 0))
+    out.alpha_composite(right, (width - right.width, 0))
+    return out
+
+
+def slate_background():
+    """A navy slate with a soft light from the top and the stone frame at the top and
+    bottom, like the web page. RGBA, screen sized."""
+    img = Image.new("RGBA", (SCREEN_W, SCREEN_H), (*SLATE_BG, 255))
+    small_w, small_h = SCREEN_W // 8, SCREEN_H // 8
+    light = Image.new("L", (small_w, small_h), 0)
+    ImageDraw.Draw(light).ellipse((-small_w // 4, -small_h, small_w + small_w // 4, small_h * 0.7), fill=45)
+    light = light.filter(ImageFilter.GaussianBlur(18)).resize((SCREEN_W, SCREEN_H), Image.BILINEAR)
+    glow = Image.new("RGBA", (SCREEN_W, SCREEN_H), (*SLATE_FRAME, 0))
+    glow.putalpha(light)
+    img.alpha_composite(glow)
+    try:
+        img.alpha_composite(_frame_strip("top", SCREEN_W, 200), (0, 0))
+        img.alpha_composite(_frame_strip("bottom", SCREEN_W, 120), (0, SCREEN_H - 120))
+    except OSError:
+        pass  # the frame pictures are missing: just the slate
+    return img
+
+
 def _qr(data, size):
     code = qrcode.QRCode(border=2, box_size=10)
     code.add_data(data)
@@ -288,10 +385,14 @@ def wifi_qr_text(ssid, password):
 
 def welcome_background():
     """The default look of the welcome screen, without the Wi-Fi details
-    (static/screens/welcome.jpg was made from this)."""
-    img = Image.new("RGB", (SCREEN_W, SCREEN_H), BACKGROUND)
-    _centered(ImageDraw.Draw(img), 90, "Map Box", font(110), ACCENT)
-    return img
+    (static/screens/welcome.jpg was made from this): the slate with its stone frame
+    and the name glowing in Hylia capitals."""
+    img = slate_background()
+    title_font = slate_font("title", 110)
+    title = "MAP BOX"
+    w = ImageDraw.Draw(img).textlength(title, font=title_font)
+    glowing_text(img, [((SCREEN_W - w) / 2, 110, title, title_font, (217, 246, 255))], blur=2)
+    return img.convert("RGB")
 
 
 def welcome_screen(out, ssid, password, address, background=None):
@@ -305,36 +406,44 @@ def welcome_screen(out, ssid, password, address, background=None):
     url = f"http://{address}/"
     steps = []
     if ssid:
-        wifi_text = f"Wi-Fi: {ssid}" + (f"   Password: {password}" if password else "")
-        steps.append(("1. Join the Wi-Fi", wifi_text, wifi_qr_text(ssid, password) if password else None))
-    steps.append((f"{len(steps) + 1}. Open Map Box", f"{address}/", url))  # the slash keeps Chrome from searching
+        wifi_lines = [f"Wi-Fi: {ssid}"] + ([f"Password: {password}"] if password else [])
+        steps.append(("1. Join the Wi-Fi", wifi_lines, wifi_qr_text(ssid, password) if password else None))
+    steps.append((f"{len(steps) + 1}. Open Map Box", [f"{address}/"], url))  # the slash keeps Chrome from searching
 
     qr_size = 380
+    line_h = 48
     column_w = SCREEN_W // len(steps)
-    title_font, detail_font = font(52), font(38)
-    # A dark panel behind each step keeps the text readable on any picture;
-    # on the default background it's invisible.
+    title_font, detail_font = slate_font("title", 50), slate_font("text", 38)
+    # Each step on a slate panel, like a compendium entry; it also keeps the text
+    # readable on any picture. All panels are as wide and as tall as the biggest one.
+    img = img.convert("RGBA")
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     pen = ImageDraw.Draw(layer)
-    for i, (title, detail, qr_data) in enumerate(steps):
+    steps = [(title.upper(), lines, qr_data if qrcode else None) for title, lines, qr_data in steps]
+    half_w = max(max(pen.textlength(title, font=title_font),
+                     *(pen.textlength(line, font=detail_font) for line in lines)) / 2
+                 for title, lines, _ in steps)
+    half_w = max(half_w, qr_size / 2) + 30
+    detail_y = 400 + qr_size + 40 if any(qr for _, _, qr in steps) else 420
+    bottom = detail_y + max(len(lines) for _, lines, _ in steps) * line_h + 22
+    texts, codes = [], []
+    for i, (title, lines, qr_data) in enumerate(steps):
         cx = column_w * i + column_w // 2
-        has_qr = bool(qrcode and qr_data)
-        detail_y = 400 + qr_size + 40 if has_qr else 420
-        half_w = max(pen.textlength(t, font=f) for t, f in ((title, title_font), (detail, detail_font))) / 2
-        half_w = max(half_w, qr_size / 2) + 30
-        pen.rounded_rectangle((cx - half_w, 270, cx + half_w, detail_y + 70), radius=16, fill=(*BACKGROUND, 215))
-    img = Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+        slate_panel(pen, (cx - half_w, 270, cx + half_w, bottom), opacity=215, out=6, arm=22, width=3)
+        if qr_data:  # a thin cyan frame around the code
+            q = qr_size // 2
+            pen.rectangle((cx - q - 4, 396, cx + q + 3, 400 + qr_size + 3), outline=(*SLATE_CYAN, 255), width=2)
+            codes.append((_qr(qr_data, qr_size), (cx - q, 400)))
+        texts.append((cx - pen.textlength(title, font=title_font) / 2, 300, title, title_font, SLATE_CYAN))
+        for n, line in enumerate(lines):
+            texts.append((cx - pen.textlength(line, font=detail_font) / 2, detail_y + n * line_h, line,
+                          detail_font, SLATE_TEXT))
+    img.alpha_composite(layer)
+    for code, place in codes:
+        img.paste(code, place)
+    glowing_text(img, texts, blur=1.5)
 
-    pen = ImageDraw.Draw(img)
-    for i, (title, detail, qr_data) in enumerate(steps):
-        cx = column_w * i + column_w // 2
-        pen.text((cx - pen.textlength(title, font=title_font) / 2, 300), title, font=title_font, fill=TEXT)
-        if qrcode and qr_data:
-            img.paste(_qr(qr_data, qr_size), (cx - qr_size // 2, 400))
-        detail_y = 400 + qr_size + 40 if qrcode and qr_data else 420
-        pen.text((cx - pen.textlength(detail, font=detail_font) / 2, detail_y), detail, font=detail_font, fill=TEXT)
-
-    save_jpeg(img, out)
+    save_jpeg(img.convert("RGB"), out)
 
 
 def blank_screen(out):
