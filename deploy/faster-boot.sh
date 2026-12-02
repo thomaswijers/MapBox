@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lets Map Box and the box's Wi-Fi (hostapd, dnsmasq) start without waiting for
+# Lets Sheikah Map Tool and the box's Wi-Fi (hostapd, dnsmasq) start without waiting for
 # NetworkManager, which takes over 20 seconds at boot. NetworkManager itself is not
 # changed, so the Ethernet cable and SSH over it keep working as before.
 #
@@ -10,7 +10,8 @@ set -e
 export SYSTEMD_PAGER=cat  # don't stop and wait for a key when showing results
 ETC=/etc/systemd/system
 BACKUP=/root/boot-backup
-MARK="# Made by Map Box's faster-boot.sh"
+MARK="# Made by Sheikah Map Tool's faster-boot.sh"
+MADE_BY_US="^# Made by .* faster-boot.sh"  # also under its old name
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "Run this with sudo."; exit 1
@@ -18,7 +19,7 @@ fi
 
 if [ "$1" = "undo" ]; then
   for unit in hostapd dnsmasq; do
-    if grep -qs "^$MARK" "$ETC/$unit.service"; then rm "$ETC/$unit.service"; fi
+    if grep -qs "$MADE_BY_US" "$ETC/$unit.service"; then rm "$ETC/$unit.service"; fi
   done
   if [ -f "$BACKUP/mapbox.service" ]; then cp "$BACKUP/mapbox.service" "$ETC/mapbox.service"; fi
   systemctl enable getty@tty1.service
@@ -32,7 +33,7 @@ for unit in hostapd dnsmasq; do
   if [ ! -f "/usr/lib/systemd/system/$unit.service" ]; then
     echo "$unit.service not found; nothing changed."; exit 1
   fi
-  if [ -e "$ETC/$unit.service" ] && ! grep -qs "^$MARK" "$ETC/$unit.service"; then
+  if [ -e "$ETC/$unit.service" ] && ! grep -qs "$MADE_BY_US" "$ETC/$unit.service"; then
     echo "$ETC/$unit.service is already there; nothing changed."; exit 1
   fi
 done

@@ -1,5 +1,5 @@
 {
-  "name": "mapbox",
+  "name": "sheikah-map-tool",
   "private": true,
   "description": "Compiles the page's styles: static/style/index.scss -> static/style/index.css",
   "scripts": {

@@ -418,7 +418,7 @@ def welcome_background():
     in Hylia capitals."""
     img = slate_background()
     title_font = slate_font("title", 110)
-    title = "MAP BOX"
+    title = "SHEIKAH MAP TOOL"
     w = ImageDraw.Draw(img).textlength(title, font=title_font)
     glowing_text(img, [((SCREEN_W - w) / 2, 110, title, title_font, (217, 246, 255))], blur=2)
     return img.convert("RGB")
@@ -437,7 +437,7 @@ def welcome_screen(out, ssid, password, address, background=None):
     if ssid:
         wifi_lines = [f"Wi-Fi: {ssid}"] + ([f"Password: {password}"] if password else [])
         steps.append(("1. Join the Wi-Fi", wifi_lines, wifi_qr_text(ssid, password) if password else None))
-    steps.append((f"{len(steps) + 1}. Open Map Box", [f"{address}/"], url))  # the slash keeps Chrome from searching
+    steps.append((f"{len(steps) + 1}. Open Sheikah Map Tool", [f"{address}/"], url))  # the slash keeps Chrome from searching
 
     qr_size = 300
     line_h = 44
@@ -499,7 +499,7 @@ def blank_screen(out):
     for line in lines:
         pen.line(line, fill=dim_accent, width=5, joint="curve")
 
-    _centered(pen, cy + r + 50, "Map Box", font(60), dim_text)
+    _centered(pen, cy + r + 50, "Sheikah Map Tool", font(60), dim_text)
     save_jpeg(img, out)
 
 

@@ -1,4 +1,4 @@
-# Starts Map Box when the Pi powers on, and restarts it if it crashes.
+# Starts Sheikah Map Tool when the Pi powers on, and restarts it if it crashes.
 # Install on the Pi:
 #   sudo cp /opt/mapbox/mapbox.service /etc/systemd/system/
 #   sudo systemctl daemon-reload
@@ -7,7 +7,7 @@
 # See the app's output:          journalctl -u mapbox -f
 
 [Unit]
-Description=Map Box web app
+Description=Sheikah Map Tool web app
 # No After=network.target: that waits over 20 seconds for NetworkManager (see faster-boot.sh).
 
 [Service]

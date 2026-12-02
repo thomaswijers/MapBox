@@ -3,9 +3,9 @@
 # screen, following the Pi's own startup. Started early in the boot by
 # mapbox-splash.service; needs nothing but bash and coreutils.
 #
-# Map Box and this script meet through two files in /run (see finish_splash in screen.py):
+# Sheikah Map Tool and this script meet through two files in /run (see finish_splash in screen.py):
 #   mapbox-splash        there while this script plays
-#   mapbox-splash-ready  made by Map Box when its welcome screen is ready
+#   mapbox-splash-ready  made by Sheikah Map Tool when its welcome screen is ready
 #
 # To see it without restarting:  sudo bash /opt/mapbox/splash/play.sh demo
 # (Afterwards, tap Welcome screen on the page to get the normal screen back.)
@@ -16,7 +16,7 @@ FB=/dev/fb0
 ROW_BYTES=3840
 DEMO=$1
 
-# What must have started before heading 0, 1 and 2 turn blue. Heading 3 waits for Map Box.
+# What must have started before heading 0, 1 and 2 turn blue. Heading 3 waits for Sheikah Map Tool.
 WAIT_FOR=(local-fs.target sysinit.target hostapd.service)
 LONGEST_WAIT=20  # seconds; after that the heading stays orange and the next one starts
 
@@ -55,7 +55,7 @@ type_out() {
   done
 }
 
-# Waits, unless Map Box is already done: then everything is shown at once.
+# Waits, unless Sheikah Map Tool is already done: then everything is shown at once.
 pause() {
   if [ ! -e "$READY" ]; then nap "$1"; fi
 }
@@ -72,7 +72,7 @@ finish() {
   if [ "$1" -lt 0 ]; then return; fi
   if [ "$DEMO" = demo ]; then sleep 1; fi
   local end=$((SECONDS + LONGEST_WAIT))
-  # the last heading waits as long as Map Box needs (the service has its own time limit)
+  # the last heading waits as long as Sheikah Map Tool needs (the service has its own time limit)
   while ! started "$1"; do
     if [ "$1" -lt ${#WAIT_FOR[@]} ] && { [ $SECONDS -ge $end ] || [ -e "$READY" ]; }; then return; fi
     sleep 0.2

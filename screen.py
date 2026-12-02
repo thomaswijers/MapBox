@@ -208,7 +208,7 @@ def remove_overlay(name):
 def hotspot_details():
     """(Wi-Fi name, password) of the box's hotspot, or (None, None) if there isn't one."""
     if not ON_PI:
-        return "D&D Map box", "example-password"  # so the PC shows what the box will show
+        return "D&D Sheikah Map Tool", "example-password"  # so the PC shows what the box will show
     settings = {}
     try:
         with open(HOSTAPD_CONF, encoding="utf-8") as fh:

@@ -49,7 +49,7 @@ THUMB_W = 480  # width of the small images in the map list
 # The Pi's own Wi-Fi network (made by deploy/setup-hotspot.sh).
 HOSTAPD_CONF = "/etc/hostapd/hostapd.conf"
 HOTSPOT_ADDRESS = "10.42.0.1"
-HOTSPOT_NAME = "mapbox.lan"  # points at HOTSPOT_ADDRESS (deploy/dnsmasq-mapbox.conf)
+HOTSPOT_NAME = "sheikahmaptool.lan"  # points at HOTSPOT_ADDRESS (deploy/dnsmasq-mapbox.conf)
 
 # PIN for deleting maps, restoring backups and shutting down, until it's changed in Settings.
 DEFAULT_PIN = "1234"

@@ -1,4 +1,4 @@
-# Python packages for running Map Box on the PC:  py -m pip install -r requirements.txt
+# Python packages for running Sheikah Map Tool on the PC:  py -m pip install -r requirements.txt
 # (The Pi gets its packages with apt instead. The styles need Node: npm install)
 Flask>=3.0
 Pillow>=10.1

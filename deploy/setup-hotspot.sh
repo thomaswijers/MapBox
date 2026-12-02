@@ -2,7 +2,7 @@
 # Makes the Pi run its own Wi-Fi network:
 #   hostapd  runs the Wi-Fi network itself
 #   dnsmasq  gives phones an address, and points every website name at the Pi
-#            so phones open the Map Box page by themselves
+#            so phones open the Sheikah Map Tool page by themselves
 #   the Pi itself is always at 10.42.0.1 on that network.
 # NetworkManager keeps the Ethernet port, so SSH over the cable keeps working.
 # On the box's Wi-Fi you can also SSH in:  ssh dnd@10.42.0.1
@@ -32,8 +32,8 @@ rfkill unblock wifi || true
 # 3. Name and password; Enter keeps the current ones.
 OLD_SSID=$(sed -n 's/^ssid=//p' "$HOSTAPD_CONF" 2>/dev/null || true)
 OLD_PSK=$(sed -n 's/^wpa_passphrase=//p' "$HOSTAPD_CONF" 2>/dev/null || true)
-read -r -p "Wi-Fi name [${OLD_SSID:-D&D Map box}]: " SSID
-SSID=${SSID:-${OLD_SSID:-D&D Map box}}
+read -r -p "Wi-Fi name [${OLD_SSID:-D&D Sheikah Map Tool}]: " SSID
+SSID=${SSID:-${OLD_SSID:-D&D Sheikah Map Tool}}
 while true; do
   read -r -p "Wi-Fi password, 8-63 characters, shown${OLD_PSK:+ [Enter keeps the current one]}: " PSK
   PSK=${PSK:-$OLD_PSK}
@@ -56,7 +56,7 @@ nmcli device set wlan0 managed no || true
 # 5. The Pi's fixed address on its Wi-Fi, set at every boot before hostapd and dnsmasq start.
 cat > /etc/systemd/system/mapbox-wifi-address.service <<EOF
 [Unit]
-Description=Map Box Wi-Fi address ($ADDR)
+Description=Sheikah Map Tool Wi-Fi address ($ADDR)
 After=sys-subsystem-net-devices-wlan0.device
 Wants=sys-subsystem-net-devices-wlan0.device
 Before=hostapd.service dnsmasq.service
@@ -107,7 +107,7 @@ systemctl restart dnsmasq
 
 echo
 echo "Wi-Fi name : $SSID"
-echo "Map Box    : http://$ADDR"
+echo "Sheikah Map Tool    : http://$ADDR"
 echo "hostapd    : $(systemctl is-active hostapd)"
 echo "dnsmasq    : $(systemctl is-active dnsmasq)"
 ip -brief addr show wlan0

@@ -30,7 +30,7 @@ def create():
 
 
 def filename():
-    return time.strftime("mapbox-backup-%Y-%m-%d.zip")
+    return time.strftime("sheikah-map-tool-backup-%Y-%m-%d.zip")
 
 
 def restore(zip_file):
@@ -43,7 +43,7 @@ def restore(zip_file):
         # Older backups have no notes.
         backup_notes = json.loads(z.read("notes.json")) if "notes.json" in z.namelist() else {}
     except (zipfile.BadZipFile, KeyError, ValueError):
-        raise ValueError("This isn't a Map Box backup file.")
+        raise ValueError("This isn't a Sheikah Map Tool backup file.")
 
     with lock:
         library = read_json(LIBRARY_FILE, {})

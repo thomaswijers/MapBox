@@ -1,6 +1,6 @@
 #!/bin/bash
 # Logs for one minute what phones do when they join the box's Wi-Fi: every name
-# they look up and every request that reaches Map Box. Logging is off again after.
+# they look up and every request that reaches Sheikah Map Tool. Logging is off again after.
 # Run on the Pi:  sudo bash /opt/mapbox/deploy/hotspot-watch.sh
 DEBUG_CONF=/etc/dnsmasq.d/mapbox-debug.conf
 
@@ -10,7 +10,7 @@ trap 'rm -f "$DEBUG_CONF"; systemctl restart dnsmasq' EXIT
 
 echo "=================================================================="
 echo "  On the phone: turn Wi-Fi off and on again (mobile data stays ON)"
-echo "  so it rejoins D&D Map box. Watching for 60 seconds..."
+echo "  so it rejoins D&D Sheikah Map Tool. Watching for 60 seconds..."
 echo "=================================================================="
 timeout 60 journalctl -f -n 0 --no-pager -u dnsmasq -u mapbox -u hostapd \
   | grep --line-buffered -E 'query\[A\] (connectivity|www\.google|clients|captive)|DHCPACK|AP-STA|10\.42\.0\.[0-9]+ - -' \

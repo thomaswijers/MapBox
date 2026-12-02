@@ -35,7 +35,7 @@ show_text() {
 hide_text() {
   # The Pi's own 98-rpi.conf lets the kernel show its serious messages, such as the
   # low-power warning, on the screen. This is read after it; they stay in the log (dmesg).
-  printf '# Map Box startup screen: no kernel messages on the screen\nkernel.printk = 1 4 1 3\n' > "$SYSCTL"
+  printf '# Sheikah Map Tool startup screen: no kernel messages on the screen\nkernel.printk = 1 4 1 3\n' > "$SYSCTL"
   if [ -f "$BOOT/cmdline.txt.before-splash" ]; then
     echo "The startup text is already hidden."; return
   fi
@@ -48,7 +48,7 @@ hide_text() {
   cp "$BOOT/config.txt" "$BOOT/config.txt.before-splash"
   cp "$BOOT/cmdline.txt" "$BOOT/cmdline.txt.before-splash"
   printf '%s\n' "$new" > "$BOOT/cmdline.txt.new"
-  { cat "$BOOT/config.txt"; printf '\n[all]\n# no coloured square at power-on (Map Box startup screen)\ndisable_splash=1\n'; } > "$BOOT/config.txt.new"
+  { cat "$BOOT/config.txt"; printf '\n[all]\n# no coloured square at power-on (Sheikah Map Tool startup screen)\ndisable_splash=1\n'; } > "$BOOT/config.txt.new"
   sync
   mv "$BOOT/config.txt.new" "$BOOT/config.txt"
   mv "$BOOT/cmdline.txt.new" "$BOOT/cmdline.txt"

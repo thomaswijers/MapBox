@@ -1,4 +1,4 @@
-"""Map Box web app: upload maps from a phone and show them on the box's screen."""
+"""Sheikah Map Tool web app: upload maps from a phone and show them on the box's screen."""
 import io
 import ipaddress
 import os
@@ -138,7 +138,7 @@ def not_found(error):
 def captive_portal():
     """Phones test their connection by opening a known website, which the box's
     Wi-Fi points at the Pi (deploy/dnsmasq-mapbox.conf). Redirecting that test to
-    Map Box makes the phone show 'Sign in to Wi-Fi network'. To use Map Box in
+    Sheikah Map Tool makes the phone show 'Sign in to Wi-Fi network'. To use Sheikah Map Tool in
     Chrome, choose to stay connected in the phone's Wi-Fi options."""
     host = request.host
     if host.startswith("["):
