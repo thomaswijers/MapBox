@@ -13,3 +13,6 @@ settings.json
 # Maps, thumbnails, groups and notes uploaded while testing on this PC
 maps/
 node_modules/
+
+# Pictures of the startup screen, made by splash/make_pictures.py
+splash/pictures/

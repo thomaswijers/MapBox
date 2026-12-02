@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import threading
+import time
 
 from PIL import Image
 
@@ -33,6 +34,9 @@ RENDER_DIR = os.path.join(CACHE_DIR, hashlib.sha1(_settings_key.encode()).hexdig
 BLANK_IMAGE = os.path.join(CACHE_DIR, "blank.jpg")
 WELCOME_IMAGE = os.path.join(CACHE_DIR, "welcome.jpg")
 MESSAGE_IMAGE = os.path.join(CACHE_DIR, "message.jpg")
+SPLASH_PLAYING = "/run/mapbox-splash"  # there while the startup screen plays
+SPLASH_READY = "/run/mapbox-splash-ready"  # tells it that the welcome screen is ready
+SPLASH_LONGEST_WAIT = 8  # seconds
 WITH_OVERLAYS_IMAGE = os.path.join(CACHE_DIR, "with-overlays.jpg")
 
 _render_lock = threading.Lock()  # the Pi 3 is fastest drawing one map at a time
@@ -221,7 +225,19 @@ def welcome():
     ssid, password = hotspot_details()
     images.welcome_screen(WELCOME_IMAGE, ssid, password, HOTSPOT_NAME, WELCOME_PICTURE)
     _update_state(kind="welcome", map=None)
+    finish_splash()
     _refresh()
+
+
+def finish_splash():
+    """While the startup screen plays (splash/play.sh), lets it show its last line before
+    the welcome screen replaces it. Any other time this does nothing."""
+    if not os.path.exists(SPLASH_PLAYING):
+        return
+    open(SPLASH_READY, "w").close()
+    end = time.monotonic() + SPLASH_LONGEST_WAIT
+    while os.path.exists(SPLASH_PLAYING) and time.monotonic() < end:
+        time.sleep(0.1)
 
 
 def reset_after_start():

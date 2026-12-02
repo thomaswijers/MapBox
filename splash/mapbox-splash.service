@@ -1,0 +1,19 @@
+# The Sheikah startup screen (see play.sh). Installed by install.sh.
+[Unit]
+Description=Map Box startup screen
+# Starts as early as possible; nothing waits for it.
+DefaultDependencies=no
+Conflicts=shutdown.target
+Before=shutdown.target
+ConditionPathExists=/opt/mapbox/splash/pictures/timeline.txt
+
+[Service]
+ExecStart=/bin/bash /opt/mapbox/splash/play.sh
+ExecStopPost=/bin/rm -f /run/mapbox-splash
+# A little ahead of the rest of the startup.
+Nice=-5
+# If something hangs, it gives up.
+RuntimeMaxSec=90
+
+[Install]
+WantedBy=sysinit.target

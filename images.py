@@ -330,11 +330,75 @@ def slate_background():
     return img
 
 
+# The QR codes look carved, like the runes. Dark on light with a wide light border, and
+# the three corner squares kept, so phones still read them.
+QR_DARK, QR_LIGHT, QR_ACCENT = (8, 24, 58), (206, 240, 255), (10, 92, 150)
+QR_FILL = 0.8  # how much of the square the code itself takes; the rest is a light border
+QR_FINE = 3    # drawn this much bigger, then made smaller, for smooth edges
+QR_RUNE = "M"  # the rune in the middle
+
+
+def _cut_square(x, y, side, cut):
+    """The corners of a square with cut corners."""
+    x1, y1 = x + side, y + side
+    return [(x + cut, y), (x1 - cut, y), (x1, y + cut), (x1, y1 - cut),
+            (x1 - cut, y1), (x + cut, y1), (x, y1 - cut), (x, y + cut)]
+
+
 def _qr(data, size):
-    code = qrcode.QRCode(border=2, box_size=10)
+    """A Sheikah-styled QR code, `size` pixels square. The strongest error correction
+    makes up for the blocks left out around the rune in the middle."""
+    code = qrcode.QRCode(border=0, error_correction=qrcode.constants.ERROR_CORRECT_H)
     code.add_data(data)
-    return code.make_image(fill_color="black", back_color="white").get_image().convert("RGB").resize(
-        (size, size), Image.NEAREST)
+    code.make(fit=True)
+    matrix = code.get_matrix()
+    n = len(matrix)
+    # every code is as big as the others, however many blocks it has
+    code_size = round(size * QR_FILL)
+    unit = math.ceil(code_size / n) * QR_FINE
+    side = n * unit
+    hole = max(5, n // 5) | 1
+    hole_start = (n - hole) // 2
+    corners = ((0, 0), (0, n - 7), (n - 7, 0))
+
+    def dark(row, col):
+        """Is this one of the blocks drawn one by one?"""
+        if not (0 <= row < n and 0 <= col < n and matrix[row][col]):
+            return False
+        if any(r <= row < r + 7 and c <= col < c + 7 for r, c in corners):
+            return False
+        return not all(hole_start <= v < hole_start + hole for v in (row, col))
+
+    img = Image.new("RGB", (side, side), QR_LIGHT)
+    pen = ImageDraw.Draw(img)
+    cut = unit * 0.34
+    for row in range(n):
+        for col in range(n):
+            if not dark(row, col):
+                continue
+            x, y = col * unit, row * unit
+            x1, y1 = x + unit, y + unit
+            up, down = dark(row - 1, col), dark(row + 1, col)
+            left, right = dark(row, col - 1), dark(row, col + 1)
+            # neighbours join into one stroke; only its free corners are cut
+            pen.polygon(([(x, y)] if up or left else [(x, y + cut), (x + cut, y)])
+                        + ([(x1, y)] if up or right else [(x1 - cut, y), (x1, y + cut)])
+                        + ([(x1, y1)] if down or right else [(x1, y1 - cut), (x1 - cut, y1)])
+                        + ([(x, y1)] if down or left else [(x + cut, y1), (x, y1 - cut)]), fill=QR_DARK)
+    for row, col in corners:
+        x, y = col * unit, row * unit
+        pen.polygon(_cut_square(x, y, 7 * unit, 1.3 * unit), fill=QR_DARK)
+        pen.polygon(_cut_square(x + unit, y + unit, 5 * unit, 0.9 * unit), fill=QR_LIGHT)
+        pen.polygon(_cut_square(x + 2 * unit, y + 2 * unit, 3 * unit, 0.75 * unit), fill=QR_ACCENT)
+    try:
+        rune = ImageFont.truetype(os.path.join(STATIC_DIR, "font", "sheikah-complete.ttf"), int(hole * unit * 0.72))
+        x0, y0, x1, y1 = pen.textbbox((0, 0), QR_RUNE, font=rune)
+        pen.text(((side - x0 - x1) / 2, (side - y0 - y1) / 2), QR_RUNE, font=rune, fill=QR_ACCENT)
+    except OSError:
+        pass  # without the font the middle stays empty
+    out = Image.new("RGB", (size, size), QR_LIGHT)
+    out.paste(img.resize((code_size, code_size), Image.LANCZOS), ((size - code_size) // 2, (size - code_size) // 2))
+    return out
 
 
 def _centered(pen, y, text, font, fill):
@@ -375,10 +439,12 @@ def welcome_screen(out, ssid, password, address, background=None):
         steps.append(("1. Join the Wi-Fi", wifi_lines, wifi_qr_text(ssid, password) if password else None))
     steps.append((f"{len(steps) + 1}. Open Map Box", [f"{address}/"], url))  # the slash keeps Chrome from searching
 
-    qr_size = 380
-    line_h = 48
+    qr_size = 300
+    line_h = 44
+    top = 350  # under the title in static/screens/welcome.jpg
+    qr_y = top + 110
     column_w = SCREEN_W // len(steps)
-    title_font, detail_font = slate_font("title", 50), slate_font("text", 38)
+    title_font, detail_font = slate_font("title", 44), slate_font("text", 34)
     # Each step on a slate panel, like a compendium entry; it also keeps the text
     # readable on any picture. All panels are as wide and as tall as the biggest one.
     img = img.convert("RGBA")
@@ -389,17 +455,17 @@ def welcome_screen(out, ssid, password, address, background=None):
                      *(pen.textlength(line, font=detail_font) for line in lines)) / 2
                  for title, lines, _ in steps)
     half_w = max(half_w, qr_size / 2) + 30
-    detail_y = 400 + qr_size + 40 if any(qr for _, _, qr in steps) else 420
+    detail_y = qr_y + (qr_size + 30 if any(qr for _, _, qr in steps) else 0)
     bottom = detail_y + max(len(lines) for _, lines, _ in steps) * line_h + 22
     texts, codes = [], []
     for i, (title, lines, qr_data) in enumerate(steps):
         cx = column_w * i + column_w // 2
-        slate_panel(pen, (cx - half_w, 270, cx + half_w, bottom), opacity=215, out=6, arm=22, width=3)
+        slate_panel(pen, (cx - half_w, top, cx + half_w, bottom), opacity=215, out=6, arm=22, width=3)
         if qr_data:  # a thin cyan frame around the code
             q = qr_size // 2
-            pen.rectangle((cx - q - 4, 396, cx + q + 3, 400 + qr_size + 3), outline=(*SLATE_CYAN, 255), width=2)
-            codes.append((_qr(qr_data, qr_size), (cx - q, 400)))
-        texts.append((cx - pen.textlength(title, font=title_font) / 2, 300, title, title_font, SLATE_CYAN))
+            pen.rectangle((cx - q - 4, qr_y - 4, cx + q + 3, qr_y + qr_size + 3), outline=(*SLATE_CYAN, 255), width=2)
+            codes.append((_qr(qr_data, qr_size), (cx - q, qr_y)))
+        texts.append((cx - pen.textlength(title, font=title_font) / 2, top + 28, title, title_font, SLATE_CYAN))
         for n, line in enumerate(lines):
             texts.append((cx - pen.textlength(line, font=detail_font) / 2, detail_y + n * line_h, line,
                           detail_font, SLATE_TEXT))
