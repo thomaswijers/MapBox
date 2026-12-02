@@ -8,7 +8,7 @@
 
 [Unit]
 Description=Map Box web app
-After=network.target
+# No After=network.target: that waits over 20 seconds for NetworkManager (see faster-boot.sh).
 
 [Service]
 # root is needed for port 80 and for fbi on /dev/tty1
