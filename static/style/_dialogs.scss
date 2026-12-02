@@ -3,11 +3,21 @@
 
 /* ---------- dialogs ---------- */
 
-/* A framed panel of the slate with corner brackets just inside its edge. */
+/* A framed panel of the slate with corner brackets just inside its edge. They are part
+   of the background, which stays in place while a long dialog scrolls. */
 dialog {
-  @include brackets(-5px, 14px, $cyan);
-  background: $bg;
-  background-image: radial-gradient(ellipse at 50% 0%, rgba($cyan-dim, 0.14), transparent 70%);
+  background:
+    linear-gradient($cyan, $cyan) top 5px left 5px / 14px 2px no-repeat,
+    linear-gradient($cyan, $cyan) top 5px left 5px / 2px 14px no-repeat,
+    linear-gradient($cyan, $cyan) top 5px right 5px / 14px 2px no-repeat,
+    linear-gradient($cyan, $cyan) top 5px right 5px / 2px 14px no-repeat,
+    linear-gradient($cyan, $cyan) bottom 5px left 5px / 14px 2px no-repeat,
+    linear-gradient($cyan, $cyan) bottom 5px left 5px / 2px 14px no-repeat,
+    linear-gradient($cyan, $cyan) bottom 5px right 5px / 14px 2px no-repeat,
+    linear-gradient($cyan, $cyan) bottom 5px right 5px / 2px 14px no-repeat,
+    radial-gradient(ellipse at 50% 0%, rgba($cyan-dim, 0.14), transparent 70%) $bg;
+  scrollbar-width: thin;
+  scrollbar-color: $cyan-dim transparent; // see-through, so the right corners show behind it
   color: $text;
   border: 1px solid $cyan-dim;
   border-radius: 0;
@@ -224,6 +234,7 @@ dialog .actions {
   text-align: center;
   background: transparent !important;
   border-bottom-width: 2px !important;
+  -webkit-text-security: disc;
 }
 
 #pin-change-form .pin-input {
@@ -314,4 +325,10 @@ dialog .actions {
 .help-dialog p {
   margin: 4px 0;
   line-height: 1.45;
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }

@@ -81,6 +81,13 @@ $frame-bottom-stone: calc(#{$frame-bottom} * 0.32);
       linear-gradient($color, $color) top left / 2px #{$size} no-repeat,
       linear-gradient($color, $color) top right / #{$size} 2px no-repeat,
       linear-gradient($color, $color) top right / 2px #{$size} no-repeat,
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -$out;
+    pointer-events: none;
+    background:
       linear-gradient($color, $color) bottom left / #{$size} 2px no-repeat,
       linear-gradient($color, $color) bottom left / 2px #{$size} no-repeat,
       linear-gradient($color, $color) bottom right / #{$size} 2px no-repeat,

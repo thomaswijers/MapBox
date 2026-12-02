@@ -158,7 +158,6 @@ button.primary {
 
 button.primary:hover:not(:disabled) {
   border-color: #a8cc9c;
-  background: rgba(168, 204, 156, 0.2);
   box-shadow: 0 0 10px rgba(168, 204, 156, 0.5), inset 0 0 12px rgba(168, 204, 156, 0.2);
 }
 
@@ -818,7 +817,14 @@ a.button:hover, label.button:hover {
   position: absolute;
   inset: -6px;
   pointer-events: none;
-  background: linear-gradient(#d9f6ff, #d9f6ff) top left/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top left/2px 12px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/2px 12px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/2px 12px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/2px 12px no-repeat;
+  background: linear-gradient(#d9f6ff, #d9f6ff) top left/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top left/2px 12px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/2px 12px no-repeat;
+}
+.tile:hover:not(:disabled)::after, .tile:focus-visible::after, .tile.selected::after, .tile-card.highlight .tile::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  background: linear-gradient(#d9f6ff, #d9f6ff) bottom left/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/2px 12px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/12px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/2px 12px no-repeat;
 }
 .tile:hover:not(:disabled), .tile:focus-visible, .tile.selected, .tile-card.highlight .tile {
   outline: none;
@@ -937,7 +943,14 @@ a.button:hover, label.button:hover {
   position: absolute;
   inset: -5px;
   pointer-events: none;
-  background: linear-gradient(#d9f6ff, #d9f6ff) top left/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top left/2px 10px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/2px 10px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/2px 10px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/2px 10px no-repeat;
+  background: linear-gradient(#d9f6ff, #d9f6ff) top left/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top left/2px 10px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/2px 10px no-repeat;
+}
+.mini-tile.selected::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  background: linear-gradient(#d9f6ff, #d9f6ff) bottom left/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/2px 10px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/10px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/2px 10px no-repeat;
 }
 .mini-tile.selected {
   border-color: #d9f6ff;
@@ -1008,17 +1021,12 @@ button.danger-text {
 }
 
 /* ---------- dialogs ---------- */
-/* A framed panel of the slate with corner brackets just inside its edge. */
-dialog::before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  pointer-events: none;
-  background: linear-gradient(#5fd2ff, #5fd2ff) top left/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) top left/2px 14px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) top right/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) top right/2px 14px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom left/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom left/2px 14px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom right/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom right/2px 14px no-repeat;
-}
+/* A framed panel of the slate with corner brackets just inside its edge. They are part
+   of the background, which stays in place while a long dialog scrolls. */
 dialog {
-  background: #0a1628;
-  background-image: radial-gradient(ellipse at 50% 0%, rgba(63, 182, 232, 0.14), transparent 70%);
+  background: linear-gradient(#5fd2ff, #5fd2ff) top 5px left 5px/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) top 5px left 5px/2px 14px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) top 5px right 5px/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) top 5px right 5px/2px 14px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom 5px left 5px/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom 5px left 5px/2px 14px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom 5px right 5px/14px 2px no-repeat, linear-gradient(#5fd2ff, #5fd2ff) bottom 5px right 5px/2px 14px no-repeat, radial-gradient(ellipse at 50% 0%, rgba(63, 182, 232, 0.14), transparent 70%) #0a1628;
+  scrollbar-width: thin;
+  scrollbar-color: #3fb6e8 transparent;
   color: #cdeeff;
   border: 1px solid #3fb6e8;
   border-radius: 0;
@@ -1231,6 +1239,7 @@ dialog .actions {
   text-align: center;
   background: transparent !important;
   border-bottom-width: 2px !important;
+  -webkit-text-security: disc;
 }
 
 #pin-change-form .pin-input {
@@ -1320,6 +1329,12 @@ dialog .actions {
 .help-dialog p {
   margin: 4px 0;
   line-height: 1.45;
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 /* ---------- groups ---------- */
@@ -2030,7 +2045,14 @@ body.in-session {
   position: absolute;
   inset: -6px;
   pointer-events: none;
-  background: linear-gradient(#d9f6ff, #d9f6ff) top left/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top left/2px 14px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/2px 14px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/2px 14px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/2px 14px no-repeat;
+  background: linear-gradient(#d9f6ff, #d9f6ff) top left/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top left/2px 14px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) top right/2px 14px no-repeat;
+}
+.lock-form::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  background: linear-gradient(#d9f6ff, #d9f6ff) bottom left/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom left/2px 14px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/14px 2px no-repeat, linear-gradient(#d9f6ff, #d9f6ff) bottom right/2px 14px no-repeat;
 }
 .lock-form {
   position: relative;

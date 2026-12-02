@@ -6,20 +6,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sheikah Map Tool</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style/index.css') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/Favicon/favicon-96x96.png') }}" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/Favicon/favicon.svg') }}" />
+  <link rel="shortcut icon" href="{{ url_for('static', filename='images/Favicon/favicon.ico') }}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/Favicon/apple-touch-icon.png') }}" />
+  <meta name="apple-mobile-web-app-title" content="Zelda map" />
+  <link rel="manifest" href="{{ url_for('static', filename='images/Favicon/site.webmanifest') }}" />
 </head>
 
 <body class="locked-body">
   <main class="lock-page">
     <form id="lock-form" class="lock-form">
-      <h1>Sheikah Map Tool</h1>
+      <h1>Sheikah <br>Map Tool</h1>
       <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
         stroke-linejoin="round" aria-hidden="true">
         <rect x="5" y="10" width="14" height="10" rx="1" />
         <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2" />
       </svg>
       <p class="hint">Enter the PIN to see the maps.</p>
-      <input type="password" id="lock-pin" class="pin-input" inputmode="numeric" pattern="[0-9]*"
-        autocomplete="off" aria-label="PIN" autofocus required>
+      <input type="text" id="lock-pin" name="pin" class="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+        autocomplete="off" aria-label="PIN" autofocus required data-1p-ignore data-bwignore data-lpignore="true"
+        data-protonpass-ignore="true">
       <p id="lock-error" class="error" hidden></p>
       <button type="submit" id="lock-submit" class="primary">Unlock</button>
     </form>

@@ -6,6 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sheikah Map Tool</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style/index.css') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/Favicon/favicon-96x96.png') }}" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/Favicon/favicon.svg') }}" />
+  <link rel="shortcut icon" href="{{ url_for('static', filename='images/Favicon/favicon.ico') }}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/Favicon/apple-touch-icon.png') }}" />
+  <meta name="apple-mobile-web-app-title" content="Zelda map" />
+  <link rel="manifest" href="{{ url_for('static', filename='images/Favicon/site.webmanifest') }}" />
 </head>
 
 <body>
@@ -23,7 +29,6 @@
   </header>
 
   <main>
-
     <p class="tab-name" id="tab-name" aria-hidden="true">Maps</p>
     <nav class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="maps" aria-selected="true" aria-label="Maps" data-count="{{ map_count }}">
@@ -333,7 +338,7 @@
   </template>
 
   <dialog id="edit-dialog">
-    <form id="edit-form" method="dialog">
+    <form id="edit-form" class="edit-form" method="dialog">
       <h3>Edit map</h3>
       <label>Name <input type="text" id="edit-name" name="name" maxlength="80" required></label>
       <label>Tags (comma separated) <input type="text" id="edit-tags" name="tags"></label>
@@ -392,12 +397,12 @@
     <h3 id="preview-title"></h3>
     <div id="preview-frame" class="screen-frame"
       style="aspect-ratio: {{ config.screen.width }} / {{ config.screen.height }}"></div>
-    <p class="hint">This is how the box's screen will show the map.</p>
+    <p class="hint">This is how the sheikah slate will show the map.</p>
     <div class="actions">
-      <form id="preview-show-form" class="show-form" method="post">
-        <button class="primary">Show on box</button>
-      </form>
       <button type="button" id="preview-close" data-close>Close</button>
+      <form id="preview-show-form" class="show-form" method="post">
+        <button class="primary">Show on sheikah slate</button>
+      </form>
     </div>
   </dialog>
 
@@ -494,13 +499,12 @@
         <label for="restore-file" id="restore-btn" class="button">Restore a backup</label>
         <input type="file" id="restore-file" class="visually-hidden" accept=".zip,application/zip">
       </div>
-      <p class="hint">A backup holds every map, session and saved note. Restoring only adds what's missing.</p>
+      <p class="hint">A backup holds every map with its effects, session and saved note.</p>
     </section>
 
     <section>
       <h4>PIN</h4>
-      <p class="hint">Needed to open Sheikah Map Tool, so players can't see the maps; asked again after 10 minutes
-        without using the page. Until it's changed, the PIN is 1234.</p>
+      <p class="hint">Needed to open Sheikah Map Tool, so players can't see the maps. The default PIN is 1234.</p>
       <form id="pin-change-form" class="row">
         <input type="password" id="new-pin" class="pin-input" inputmode="numeric" pattern="[0-9]*"
           maxlength="8" autocomplete="new-password" placeholder="New PIN" required>
@@ -535,7 +539,7 @@
     <section>
       <h4>Turn off</h4>
       <button type="button" id="shutdown-btn" class="danger">Shut down the box</button>
-      <p class="hint">Always shut down before unplugging, so the memory card isn't damaged.</p>
+      <p class="hint">Always shut down before turning off the sheikah slate.</p>
     </section>
 
     <div class="actions">

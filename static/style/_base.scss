@@ -167,7 +167,6 @@ button.primary {
 
 button.primary:hover:not(:disabled) {
   border-color: $accent;
-  background: rgba($accent, 0.2);
   box-shadow: 0 0 10px rgba($accent, 0.5), inset 0 0 12px rgba($accent, 0.2);
 }
 
