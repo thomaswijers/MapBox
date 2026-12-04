@@ -6,10 +6,10 @@ import { deleteMap } from './delete.js';
 // A map's own page, like a compendium entry: tapping a tile opens it in place of
 // the tiles. The arrows step through the maps in the order the tiles show them.
 const GRID_NAMES = {
-  light: 'Light lines',
-  dark: 'Dark lines',
+  light: 'White grid',
+  dark: 'Black grid',
   sheikah: 'Sheikah grid',
-  none: 'None (the map has its own grid)',
+  none: 'No grid',
 };
 
 const browse = $('map-browse');
