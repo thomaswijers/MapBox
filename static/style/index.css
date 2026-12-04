@@ -955,6 +955,12 @@ h1 {
   min-width: 0;
 }
 
+/* "No maps yet" and the like: the whole row, not one tile's width */
+.tiles > .hint {
+  grid-column: 1/-1;
+  margin: 0;
+}
+
 /* A square picture in a thin frame with its number in the corner. */
 .tile {
   position: relative;
