@@ -44,7 +44,10 @@ dialog label {
   color: $text;
 }
 
-dialog input[type="text"], dialog input[type="password"], dialog select, dialog textarea {
+dialog input[type="text"],
+dialog input[type="password"],
+dialog select,
+dialog textarea {
   width: 100%;
   margin-top: 4px;
   color: $text;
@@ -72,7 +75,8 @@ dialog .actions {
   overflow: hidden;
 }
 
-.screen-frame img, .screen-frame canvas {
+.screen-frame img,
+.screen-frame canvas {
   display: block;
   width: 100%;
   height: 100%;
@@ -145,7 +149,8 @@ dialog .actions {
 .crop-box {
   position: absolute;
   border: 2px solid $cyan;
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); /* darkens everything outside the box */
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  /* darkens everything outside the box */
   cursor: move;
   touch-action: none;
 }
@@ -229,6 +234,7 @@ dialog .actions {
 
 .pin-input {
   width: 100%;
+  min-width: 0; // phones (Safari) count the wide letter spacing in a field's own width; this lets it fit the dialog
   font-size: 1.6rem;
   letter-spacing: 0.5em;
   text-align: center;
@@ -237,10 +243,16 @@ dialog .actions {
   -webkit-text-security: disc;
 }
 
-#pin-change-form .pin-input {
-  flex: 1 1 100px;
-  width: auto;
-  font-size: 1rem;
+#pin-change-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .pin-input {
+    flex: 1;
+    width: 100%;
+    font-size: 1rem;
+  }
 }
 
 /* ---------- grid choice, picture editing, help ---------- */
@@ -274,7 +286,7 @@ dialog .actions {
   margin: 4px 0 8px;
 }
 
-.usage-bar > div {
+.usage-bar>div {
   height: 100%;
 }
 
