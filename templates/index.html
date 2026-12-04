@@ -83,8 +83,6 @@
             <input type="file" id="file-input" class="visually-hidden" accept="image/*" multiple>
           </div>
           <ul id="pending"></ul>
-          <p id="pending-hint" class="hint" hidden>Maps without a grid get a {{ grid_px }} px grid drawn over them on
-            the screen.</p>
           <div id="bar" class="bar" hidden>
             <div id="bar-fill"></div>
           </div>
@@ -94,7 +92,7 @@
 
         <div class="map-toolbar">
           <div id="search-box" class="search">
-            <input type="search" id="search" placeholder="Search maps..." autocomplete="off">
+            <input type="search" id="search" placeholder="Search" autocomplete="off">
             <ul id="suggest" hidden></ul>
           </div>
           <form class="sort" method="get" action="{{ url_for('index') }}">
@@ -670,7 +668,7 @@
     <form id="group-form">
       <h3 id="group-title">New session</h3>
       <label>Name <input type="text" id="group-name" maxlength="60" required
-          placeholder="Session 3: the goblin caves"></label>
+          placeholder="Session name"></label>
 
       <h4>Maps, in playing order</h4>
       <ol id="group-order" class="group-order"></ol>
