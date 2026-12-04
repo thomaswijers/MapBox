@@ -259,65 +259,74 @@
           </div>
         </div>
 
-        <div id="fx-effects-tools">
-          <p class="rune-name" id="fx-tool-name"></p>
-          <div id="fx-tools" class="fx-tools" role="radiogroup" aria-label="Paint or erase"></div>
-        </div>
+        <!-- Effects and Draw each have their tools, hint and buttons. The two of each pair sit in
+             the same spot (the hidden one invisible), so switching never moves the map. -->
+        <div class="fx-swap">
+          <div id="fx-effects-tools">
+            <p class="rune-name" id="fx-tool-name"></p>
+            <div id="fx-tools" class="fx-tools" role="radiogroup" aria-label="Paint or erase"></div>
+          </div>
 
-        <div id="draw-tools" class="draw-tools" hidden>
-          <p class="rune-name" id="draw-tool-name"></p>
-          <div id="draw-modes" class="fx-tools" role="radiogroup" aria-label="Pen or eraser">
-            <button type="button" role="radio" data-mode="draw" title="Pen" aria-label="Pen">
-              <span class="fx-icon pen"><svg class="pen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M15.5 3.5l5 5L10 19l-5 1.2 1.2-5zM13.5 5.5l5 5" /><path d="M6.4 16.0l1.6 1.6-1.6 1.6-1.6-1.6z" fill="currentColor" stroke="none" /></svg></span>
-            </button>
-            <button type="button" role="radio" data-mode="erase" title="Eraser" aria-label="Eraser">
-              <span class="fx-icon erase"></span>
-            </button>
-          </div>
-          <div id="draw-colors" class="draw-colors" role="radiogroup" aria-label="Colour">
-            <button type="button" role="radio" data-color="#3cd3fc" style="--c: #3cd3fc"
-              aria-label="Sheikah blue"></button>
-            <button type="button" role="radio" data-color="#ff9a2e" style="--c: #ff9a2e"
-              aria-label="Sheikah orange"></button>
-            <button type="button" role="radio" data-color="#a8cc9c" style="--c: #a8cc9c" aria-label="Sage"></button>
-            <button type="button" role="radio" data-color="#e0654a" style="--c: #e0654a" aria-label="Red"></button>
-            <label id="draw-custom" class="draw-custom" title="Pick any colour">
-              <input type="color" id="draw-color-input" value="#3cd3fc" aria-label="Pick any colour">
-              Custom
-            </label>
-          </div>
-          <div class="draw-size">
-            <label for="draw-size">Size</label>
-            <input type="range" id="draw-size" min="2" max="60" step="1" value="8">
-            <output id="draw-size-value" for="draw-size">8 px</output>
-            <span id="draw-size-dot" class="draw-size-dot" aria-hidden="true"></span>
+          <div id="draw-tools" class="draw-tools" hidden>
+            <p class="rune-name" id="draw-tool-name"></p>
+            <div class="draw-row">
+              <div id="draw-modes" class="fx-tools" role="radiogroup" aria-label="Pen or eraser">
+                <button type="button" role="radio" data-mode="draw" title="Pen" aria-label="Pen">
+                  <span class="fx-icon pen"><svg class="pen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M15.5 3.5l5 5L10 19l-5 1.2 1.2-5zM13.5 5.5l5 5" /><path d="M6.4 16.0l1.6 1.6-1.6 1.6-1.6-1.6z" fill="currentColor" stroke="none" /></svg></span>
+                </button>
+                <button type="button" role="radio" data-mode="erase" title="Eraser" aria-label="Eraser">
+                  <span class="fx-icon erase"></span>
+                </button>
+              </div>
+              <div id="draw-colors" class="draw-colors" role="radiogroup" aria-label="Colour">
+                <button type="button" role="radio" data-color="#3cd3fc" style="--c: #3cd3fc"
+                  aria-label="Sheikah blue"></button>
+                <button type="button" role="radio" data-color="#ff9a2e" style="--c: #ff9a2e"
+                  aria-label="Sheikah orange"></button>
+                <button type="button" role="radio" data-color="#a8cc9c" style="--c: #a8cc9c" aria-label="Sage"></button>
+                <button type="button" role="radio" data-color="#e0654a" style="--c: #e0654a" aria-label="Red"></button>
+                <label id="draw-custom" class="draw-custom" title="Pick any colour">
+                  <input type="color" id="draw-color-input" value="#3cd3fc" aria-label="Pick any colour">
+                </label>
+              </div>
+            </div>
+            <div class="draw-size">
+              <label for="draw-size">Size</label>
+              <input type="range" id="draw-size" min="2" max="60" step="1" value="8">
+              <output id="draw-size-value" for="draw-size">8 px</output>
+              <span id="draw-size-dot" class="draw-size-dot" aria-hidden="true"></span>
+            </div>
           </div>
         </div>
         <div class="fx-stage">
           <canvas id="fx-canvas"></canvas>
           <div id="fx-loading" class="fx-loading"><span class="spin"></span></div>
         </div>
-        <p id="fx-hint" class="hint">Tap or drag over squares. Pinch with two fingers to zoom in. A square can hold two
-          effects; a third replaces the oldest.</p>
-        <p id="draw-hint" class="hint" hidden>Draw with one finger, a pencil or the mouse. Pinch with two fingers to
-          zoom in.
-          The eraser only rubs out lines, never the map.</p>
-        <!-- "Unsaved changes" keeps its line even when hidden, so the buttons never move -->
-        <div id="fx-bar" class="fx-bar">
-          <p id="fx-unsaved" class="fx-unsaved" hidden>Unsaved changes</p>
-          <div class="fx-buttons">
-            <button type="button" id="fx-undo" class="icon-button" title="Undo changes" aria-label="Undo changes" disabled><svg class="icon alone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></svg></button>
-            <button type="button" id="fx-clear" class="danger">Clear all</button>
-            <button type="button" id="fx-save" class="primary grow" disabled>Save</button>
-          </div>
+        <div class="fx-swap">
+          <p id="fx-hint" class="hint">Tap or drag over squares. Pinch with two fingers to zoom in. A square can hold two
+            effects; a third replaces the oldest.</p>
+          <p id="draw-hint" class="hint" hidden>Draw with one finger, a pencil or the mouse. Pinch with two fingers to
+            zoom in.
+            The eraser only rubs out lines, never the map.</p>
         </div>
-        <div id="draw-bar" class="fx-bar" hidden>
-          <p id="draw-unsaved" class="fx-unsaved" hidden>Unsaved changes</p>
-          <div class="fx-buttons">
-            <button type="button" id="draw-undo" class="icon-button" title="Undo" aria-label="Undo" disabled><svg class="icon alone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></svg></button>
-            <button type="button" id="draw-redo" class="icon-button" title="Redo" aria-label="Redo" disabled><svg class="icon alone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></g></svg></button>
-            <button type="button" id="draw-clear" class="danger" disabled>Clear</button>
-            <button type="button" id="draw-save" class="primary grow" disabled>Save</button>
+        <div class="fx-swap">
+          <!-- "Unsaved changes" keeps its line even when hidden, so the buttons never move -->
+          <div id="fx-bar" class="fx-bar">
+            <p id="fx-unsaved" class="fx-unsaved" hidden>Unsaved changes</p>
+            <div class="fx-buttons">
+              <button type="button" id="fx-undo" class="icon-button" title="Undo changes" aria-label="Undo changes" disabled><svg class="icon alone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></svg></button>
+              <button type="button" id="fx-clear" class="danger">Clear all</button>
+              <button type="button" id="fx-save" class="primary grow" disabled>Save</button>
+            </div>
+          </div>
+          <div id="draw-bar" class="fx-bar" hidden>
+            <p id="draw-unsaved" class="fx-unsaved" hidden>Unsaved changes</p>
+            <div class="fx-buttons">
+              <button type="button" id="draw-undo" class="icon-button" title="Undo" aria-label="Undo" disabled><svg class="icon alone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></svg></button>
+              <button type="button" id="draw-redo" class="icon-button" title="Redo" aria-label="Redo" disabled><svg class="icon alone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></g></svg></button>
+              <button type="button" id="draw-clear" class="danger" disabled>Clear</button>
+              <button type="button" id="draw-save" class="primary grow" disabled>Save</button>
+            </div>
           </div>
         </div>
       </div>

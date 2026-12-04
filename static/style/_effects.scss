@@ -58,12 +58,32 @@
 .fx-tools {
   display: flex;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   margin-bottom: 16px;
 }
 
+/* Effects and Draw share these spots: both panels sit in one grid cell and the one not
+   in use is only invisible, so each spot is as tall as the taller panel and switching
+   swaps them in place. */
+.fx-swap {
+  display: grid;
+}
+
+.fx-swap > * {
+  grid-area: 1 / 1;
+}
+
+.fx-swap > [hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+
+.fx-swap > .draw-tools[hidden] {
+  display: flex !important; // its own layout, so it's as tall hidden as shown
+}
+
 .fx-tools button {
-  flex: 0 1 48px;
+  flex: 0 1 46px;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -220,12 +240,26 @@
 .draw-tools {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px; // the same as under the effects' name, so the tool rows line up
   margin-bottom: 12px;
 }
 
+/* Pen and eraser, then the colours, on one row */
+.draw-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
 .draw-tools .fx-tools {
+  flex: none;
   margin-bottom: 0;
+}
+
+.draw-tools .fx-tools button {
+  flex: none;
+  width: 46px;
 }
 
 .draw-tools .rune-name {
@@ -265,14 +299,14 @@
   outline-offset: 2px;
 }
 
+/* any colour: the picker in a thin round frame, the same size as the colour tiles */
 .draw-custom {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px 4px 4px;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   border: 1px solid $line;
-  border-radius: 999px;
-  color: $cyan;
+  border-radius: 50%;
   cursor: pointer;
 }
 
