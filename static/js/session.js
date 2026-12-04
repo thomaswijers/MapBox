@@ -65,7 +65,7 @@ function update() {
 
 async function send(url, button, busyText, mapId) {
   busy = true;
-  const text = button.textContent;
+  const content = button.innerHTML; // its icon too
   button.classList.add('loading');
   button.textContent = busyText;
   update();
@@ -74,7 +74,7 @@ async function send(url, button, busyText, mapId) {
 
   busy = false;
   button.classList.remove('loading');
-  button.textContent = text;
+  button.innerHTML = content;
   if (res?.ok) markOnScreen(mapId); // fires 'screenchange', which updates the bar
   else update();
 }

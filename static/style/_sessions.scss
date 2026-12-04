@@ -58,6 +58,18 @@
   padding: 6px 10px;
 }
 
+/* the rune cross */
+.remove-from-group {
+  display: grid;
+  place-items: center;
+}
+
+.remove-from-group svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
 .drag-handle {
   align-self: stretch;
   display: flex;
@@ -68,8 +80,14 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  letter-spacing: -3px;
-  opacity: 0.7;
+  color: $cyan;
+}
+
+/* the arrow shape pointing up and down, with the page's glow */
+.drag-handle svg {
+  width: 18px;
+  height: 22px;
+  filter: drop-shadow(0 0 4px rgba($cyan, 0.6));
 }
 
 .group-item.dragging .drag-handle {

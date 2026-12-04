@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "mapbox-check",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-c", "import app; app.app.run(port=5055)"],
+      "port": 5055
+    },
+    {
       "name": "mapbox",
       "runtimeExecutable": "py",
       "runtimeArgs": ["app.py"],

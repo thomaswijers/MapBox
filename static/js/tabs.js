@@ -9,7 +9,7 @@ const MAX_DOTS = 5;
 /** Shows how many things a tab holds as dots above its icon, like the compendium. */
 export function setTabCount(name, count) {
   const tab = tabs.find(t => t.dataset.tab === name);
-  tab.querySelector('.tab-dots').textContent = '•'.repeat(Math.min(count, MAX_DOTS));
+  tab.querySelector('.tab-dots').textContent = '◆'.repeat(Math.min(count, MAX_DOTS));
 }
 
 function openTab(name) {

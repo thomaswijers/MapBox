@@ -51,6 +51,12 @@ $preview-bg: #0d1c30;  // the little screen in the note editor
   font-display: swap;
 }
 
+// the Sheikah runes (public domain), for the rune on the Notes tab
+@font-face {
+  font-family: 'Sheikah Complete';
+  src: url('../font/sheikah-complete.ttf') format('truetype');
+}
+
 $primary-font: 'hylia serif', serif;  // titles and headings
 $text-font: 'Roboto', sans-serif;     // everything else
 

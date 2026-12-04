@@ -36,36 +36,39 @@
       <button type="button" role="tab" data-tab="maps" aria-selected="true" aria-label="Maps"
         data-count="{{ map_count }}">
         <span class="tab-dots"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"
           aria-hidden="true">
-          <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
-          <path d="M9 3v15M15 6v15" />
+          <path d="M12 4.5l2 2.5v3.5l1.6 2V19h-7.2v-6.5l1.6-2V7z" />
+          <path d="M9.5 15h5M10.4 12.5h3.2M6.5 19.5h11" />
+          <path d="M12 7.3l1.3 1.3-1.3 1.3-1.3-1.3z" fill="currentColor" stroke="none" />
         </svg>
       </button>
       <button type="button" role="tab" data-tab="sessions" aria-selected="false" aria-label="Sessions"
         data-count="{{ groups|length }}">
         <span class="tab-dots"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"
           aria-hidden="true">
-          <path d="M7 4h13v13" />
-          <rect x="4" y="7" width="13" height="13" rx="1" />
-          <path d="M9 11v5l4.5-2.5z" />
+          <path d="M5.5 19.5V11l6.5-5.5 6.5 5.5v8.5M9.3 19.5v-5.2L12 12l2.7 2.3v5.2M4.5 19.5h15" />
+          <path d="M12 7.500000000000001l1.3 1.3-1.3 1.3-1.3-1.3z" fill="currentColor" stroke="none" />
         </svg>
       </button>
       <button type="button" role="tab" data-tab="notes" aria-selected="false" aria-label="Notes" id="notes-tab"
         data-count="{{ config.notes|length }}">
         <span class="tab-dots"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"
           aria-hidden="true">
-          <path d="M6 3h9l4 4v14H6z" />
-          <path d="M15 3v4h4M9 11h7M9 14h7M9 17h4" />
+          <path d="M6.5 4h11l1.5 1.5v13L17.5 20h-11L5 18.5v-13z" />
+          <text x="12" y="12.6" text-anchor="middle" font-family="Sheikah Complete" font-size="7" fill="currentColor" stroke="none">N</text>
+          <path d="M8.5 15.5h7M9.5 17.8h5" opacity="0.7" />
         </svg>
       </button>
       <button type="button" role="tab" data-tab="effects" aria-selected="false" aria-label="Effects">
         <span class="tab-dots"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"
           aria-hidden="true">
-          <path d="M12 3c1 3 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.5 1.3-4.2 2.5-5.2.3 1.7 1 2.7 2.5 3.2 0-3-1-5.5 0-8.5z" />
+          <path d="M12 3.5l1.6 6.9 6.9 1.6-6.9 1.6L12 20.5l-1.6-6.9L3.5 12l6.9-1.6z" />
+          <path d="M12 10.4l1.6 1.6-1.6 1.6-1.6-1.6z" fill="currentColor" stroke="none" />
+          <path d="M18 5.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6zM6 16l.5 1.2 1.2.5-1.2.5L6 19.4l-.5-1.2-1.2-.5 1.2-.5z" fill="currentColor" stroke="none" />
         </svg>
       </button>
     </nav>
@@ -180,7 +183,7 @@
       <div id="group-browse">
         <div class="section-head">
           <h2>Sessions</h2>
-          <button type="button" id="new-group">+ New session</button>
+          <button type="button" id="new-group"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z" /><path d="M12 9.8l2.2 2.2-2.2 2.2-2.2-2.2z" fill="currentColor" stroke="none" /></svg>New session</button>
         </div>
         {% if groups %}
         <div class="tiles">
@@ -235,7 +238,7 @@
 
       <div class="section-head">
         <h2>Saved notes</h2>
-        <button type="button" id="note-new">+ New note</button>
+        <button type="button" id="note-new"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z" /><path d="M12 9.8l2.2 2.2-2.2 2.2-2.2-2.2z" fill="currentColor" stroke="none" /></svg>New note</button>
       </div>
       <p id="saved-empty" class="hint">No saved notes yet. Tap New note to write one.</p>
       <div id="saved-notes" class="saved-notes list"></div>
@@ -264,10 +267,7 @@
           <p class="rune-name" id="draw-tool-name"></p>
           <div id="draw-modes" class="fx-tools" role="radiogroup" aria-label="Pen or eraser">
             <button type="button" role="radio" data-mode="draw" title="Pen" aria-label="Pen">
-              <span class="fx-icon pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-                  stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 20l1-5L16 4l4 4L9 19z" />
-                </svg></span>
+              <span class="fx-icon pen"><svg class="pen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M15.5 3.5l5 5L10 19l-5 1.2 1.2-5zM13.5 5.5l5 5" /><path d="M6.4 16.0l1.6 1.6-1.6 1.6-1.6-1.6z" fill="currentColor" stroke="none" /></svg></span>
             </button>
             <button type="button" role="radio" data-mode="erase" title="Eraser" aria-label="Eraser">
               <span class="fx-icon erase"></span>
@@ -351,8 +351,8 @@
           </select>
         </label>
         <div class="row">
-          <button type="button" class="rot-l">&#8634; Left</button>
-          <button type="button" class="rot-r">&#8635; Right</button>
+          <button type="button" class="rot-l"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></svg>Left</button>
+          <button type="button" class="rot-r"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></g></svg>Right</button>
           <button type="button" class="crop">Crop</button>
           <button type="button" class="preview-btn">Preview</button>
           <button type="button" class="remove">Remove</button>
@@ -379,8 +379,8 @@
         <div id="edit-image" class="screen-frame"
           style="aspect-ratio: {{ config.screen.width }} / {{ config.screen.height }}"></div>
         <div class="row">
-          <button type="button" id="edit-rot-l">&#8634; Left</button>
-          <button type="button" id="edit-rot-r">&#8635; Right</button>
+          <button type="button" id="edit-rot-l"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></svg>Left</button>
+          <button type="button" id="edit-rot-r"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></g></svg>Right</button>
           <button type="button" id="edit-crop">Crop</button>
           <button type="button" id="edit-undo" hidden>Undo picture changes</button>
         </div>
@@ -674,8 +674,8 @@
     <li class="group-item">
       <img alt="">
       <span class="group-item-name"></span>
-      <button type="button" class="remove-from-group" aria-label="Remove from session">&#10005;</button>
-      <span class="drag-handle" title="Drag to change the order" aria-hidden="true">&#8942;&#8942;</span>
+      <button type="button" class="remove-from-group" aria-label="Remove from session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4.5L4.5 2l5 5L7 9.5zM22 4.5L19.5 2l-5 5L17 9.5zM2 19.5L4.5 22l5-5L7 14.5zM22 19.5L19.5 22l-5-5L17 14.5z" fill="currentColor"/><path d="M12 7.4l4.6 4.6-4.6 4.6-4.6-4.6z" fill="currentColor"/></svg></button>
+      <span class="drag-handle" title="Drag to change the order" aria-hidden="true"><svg viewBox="0 0 101 120" aria-hidden="true"><path transform="translate(15.15 38.7) scale(0.7) rotate(-90)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor"/><path transform="translate(85.85 81.3) scale(0.7) rotate(90)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor"/></svg></span>
     </li>
   </template>
 
@@ -696,9 +696,9 @@
       <figcaption>Next</figcaption>
     </figure>
     <div class="session-buttons">
-      <button type="button" id="session-prev">&#9664; Previous</button>
-      <button type="button" id="session-next" class="primary">Next &#9654;</button>
-      <button type="button" id="session-stop" aria-label="Stop playing this session">&#10005;</button>
+      <button type="button" id="session-prev"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path transform="translate(12 12) rotate(180) scale(0.2) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></svg>Previous</button>
+      <button type="button" id="session-next" class="primary">Next<svg class="icon after" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path transform="translate(12 12) rotate(0) scale(0.2) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></svg></button>
+      <button type="button" id="session-stop" aria-label="Stop playing this session"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5L4.5 2l5 5L7 9.5zM22 4.5L19.5 2l-5 5L17 9.5zM2 19.5L4.5 22l5-5L7 14.5zM22 19.5L19.5 22l-5-5L17 14.5z" fill="currentColor" /><path d="M12 7.4l4.6 4.6-4.6 4.6-4.6-4.6z" fill="currentColor" stroke="none" /></svg></button>
     </div>
   </div>
 

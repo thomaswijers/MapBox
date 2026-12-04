@@ -218,6 +218,16 @@ input[type="text"], input[type="search"], input[type="password"], select, textar
   color: $text;
 }
 
+/* dropdowns get the Sheikah arrow, pointing down */
+select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%235fd2ff%22 transform=%22translate%2812 12%29 rotate%2890%29 scale%280.17%29 translate%28-20.5 -50.5%29%22 d=%22M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z%22/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px 16px;
+}
+
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-bottom-color: $cyan;
@@ -226,6 +236,46 @@ input:focus, select:focus, textarea:focus {
 
 input[type="range"], input[type="checkbox"] {
   accent-color: $cyan;
+}
+
+/* a checkbox: a rune tile, with a diamond when ticked */
+input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 2h12l4 4v12l-4 4H6l-4-4V6z%22 fill=%22rgba%2815%2C33%2C56%2C0.8%29%22 stroke=%22%235fd2ff%22 stroke-width=%221.6%22/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+}
+
+input[type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 2h12l4 4v12l-4 4H6l-4-4V6z%22 fill=%22rgba%2815%2C33%2C56%2C0.8%29%22 stroke=%22%235fd2ff%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M12 6.5l5.5 5.5-5.5 5.5-5.5-5.5z%22 fill=%22%235fd2ff%22/%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 4px rgba($cyan, 0.5));
+}
+
+/* a slider: a thin line with a diamond to drag */
+input[type="range"] {
+  appearance: none;
+  height: 24px;
+  background: linear-gradient($line, $line) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2l10 10-10 10-10-10z%22 fill=%22%235fd2ff%22/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 4px rgba($cyan, 0.6));
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2l10 10-10 10-10-10z%22 fill=%22%235fd2ff%22/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 ::placeholder {
@@ -352,9 +402,24 @@ input[type="range"], input[type="checkbox"] {
 /* ---------- spinners ---------- */
 
 @keyframes spin {
-  to {
-    transform: rotate(360deg);
+  from {
+    transform: rotate(45deg);
   }
+  to {
+    transform: rotate(405deg);
+  }
+}
+
+/* icons inside a button, next to its text */
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.4em;
+  vertical-align: -0.2em;
+}
+
+.icon.after {
+  margin: 0 0 0 0.4em;
 }
 
 .spin {
@@ -362,8 +427,8 @@ input[type="range"], input[type="checkbox"] {
   height: 28px;
   border: 3px solid rgba($text, 0.2);
   border-top-color: $cyan;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  border-radius: 0; // a turning rune diamond
+  animation: spin 1s linear infinite;
 }
 
 button.loading {
@@ -376,10 +441,10 @@ button.loading::before {
   content: "";
   width: 14px;
   height: 14px;
-  border: 2px solid currentColor;
-  border-top-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 0; // a turning rune diamond
+  animation: spin 1s linear infinite;
 }
 
 button.loading:disabled {
@@ -505,8 +570,8 @@ a.button:hover, label.button:hover {
 .tab-dots {
   min-height: 10px;
   font-family: sans-serif;
-  font-size: 0.6rem;
-  letter-spacing: 2px;
+  font-size: 0.5rem; // small diamonds
+  letter-spacing: 3px;
   line-height: 10px;
 }
 
@@ -516,10 +581,9 @@ a.button:hover, label.button:hover {
   position: absolute;
   top: 14px;
   right: calc(50% - 26px);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: $accent;
+  width: 10px;
+  height: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 1.5l10.5 10.5L12 22.5 1.5 12z%22 fill=%22%23a8cc9c%22 stroke=%22%23050d18%22 stroke-width=%222.5%22/%3E%3C/svg%3E") center / contain no-repeat; // a sage diamond
 }
 
 /* ---------- tag buttons ---------- */
