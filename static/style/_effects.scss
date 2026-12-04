@@ -34,8 +34,7 @@
 }
 
 .fx-head .fx-elsewhere[hidden] {
-  display: block !important;
-  visibility: hidden;
+  @include keep-space;
 }
 
 .fx-head b {
@@ -74,12 +73,11 @@
 }
 
 .fx-swap > [hidden] {
-  display: block !important;
-  visibility: hidden;
+  @include keep-space;
 }
 
 .fx-swap > .draw-tools[hidden] {
-  display: flex !important; // its own layout, so it's as tall hidden as shown
+  @include keep-space(flex); // its own layout, so it's as tall hidden as shown
 }
 
 .fx-tools button {
@@ -144,13 +142,13 @@
   width: 28px;
   height: 28px;
   background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 4l8 8-8 8-8-8z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-dasharray=%222.6 2%22/%3E%3Cpath d=%22M9.5 9.5l5 5M14.5 9.5l-5 5%22 stroke=%22%23000%22 stroke-width=%221.6%22/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 4l8 8-8 8-8-8z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-dasharray=%222.6 2%22/%3E%3Cpath d=%22M9.5 9.5l5 5M14.5 9.5l-5 5%22 stroke=%22%23000%22 stroke-width=%221.6%22/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url('../images/icons/erase.svg') center / contain no-repeat;
+  mask: url('../images/icons/erase.svg') center / contain no-repeat;
 }
 
 .fx-icon.erase-area::after {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 2h12l4 4v12l-4 4H6l-4-4V6z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-dasharray=%222.6 2%22/%3E%3Cpath d=%22M8 6l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M16 6l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M8 14l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M16 14l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 2h12l4 4v12l-4 4H6l-4-4V6z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-dasharray=%222.6 2%22/%3E%3Cpath d=%22M8 6l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M16 6l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M8 14l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M16 14l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3C/svg%3E");
+  -webkit-mask-image: url('../images/icons/erase-area.svg');
+  mask-image: url('../images/icons/erase-area.svg');
 }
 
 .fx-stage {
@@ -194,8 +192,7 @@
 }
 
 .fx-unsaved[hidden] {
-  display: block !important;
-  visibility: hidden;
+  @include keep-space;
 }
 
 .fx-buttons {

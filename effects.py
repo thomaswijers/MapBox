@@ -38,7 +38,7 @@ def clean(raw, rect):
             raise ValueError("A square is outside the map")
         if not isinstance(names, list) or len(names) > MAX_EFFECTS_PER_SQUARE:
             raise ValueError(f"A square can have at most {MAX_EFFECTS_PER_SQUARE} effects")
-        if any(name not in EFFECTS for name in names) or len(set(names)) != len(names):
+        if any(not isinstance(name, str) or name not in EFFECTS for name in names) or len(set(names)) != len(names):
             raise ValueError("Unknown effect")
         if names:
             cleaned[f"{col},{row}"] = names

@@ -1,10 +1,13 @@
-import { $, withLoading } from './util.js';
+import { $, CONFIG, withLoading } from './util.js';
 import { askConfirm, errorText, tell } from './dialogs.js';
-import { post } from './api.js';
+import { get, post } from './api.js';
 
 const dialog = $('settings-dialog');
 
-$('settings-btn').addEventListener('click', () => dialog.showModal());
+$('settings-btn').addEventListener('click', () => {
+  dialog.showModal();
+  showStorage();
+});
 
 $('help-btn').addEventListener('click', () => $('help-dialog').showModal());
 
@@ -25,13 +28,31 @@ restoreInput.addEventListener('change', async () => {
     await tell('Could not restore the backup', await errorText(res));
     return;
   }
-  const { maps, groups } = await res.json();
+  const { maps, sessions } = await res.json();
   const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-  await tell('Backup restored', maps || groups
-    ? `Added ${count(maps, 'map')} and ${count(groups, 'session')}. Maps you already had were left alone.`
+  await tell('Backup restored', maps || sessions
+    ? `Added ${count(maps, 'map')} and ${count(sessions, 'session')}. Maps you already had were left alone.`
     : 'Everything in this backup is already on the Sheikah Slate.');
   location.reload();
 });
+
+// ---------- storage ----------
+
+// Counted when Settings opens: adding up every file takes a moment on the Pi.
+async function showStorage() {
+  const res = await get('/storage');
+  if (!res?.ok) return;
+  const s = await res.json();
+  const bar = $('usage-bar');
+  bar.classList.toggle('low', s.low);
+  bar.setAttribute('aria-valuenow', s.used_pct);
+  bar.querySelector('.usage-system').style.width = `${s.system_pct.toFixed(2)}%`;
+  bar.querySelector('.usage-maps').style.width = `${s.maps_pct.toFixed(2)}%`;
+  $('usage-system').textContent = `Operating system: ${s.system_gb.toFixed(1)} GB`;
+  $('usage-maps').textContent = `Maps (${CONFIG.maps.length}): ${s.maps_mb.toFixed(0)} MB`;
+  $('usage-free').textContent = `Free: ${s.free_gb.toFixed(1)} GB of ${s.total_gb.toFixed(1)} GB`;
+  $('usage-low').hidden = !s.low;
+}
 
 // ---------- PIN ----------
 

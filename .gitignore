@@ -10,7 +10,7 @@ state.json
 # The PIN hash and the login cookie secret: private to each install
 settings.json
 
-# Maps, thumbnails, groups and notes uploaded while testing on this PC
+# Maps, thumbnails, sessions and notes made while testing on this PC
 maps/
 node_modules/
 

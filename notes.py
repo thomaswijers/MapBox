@@ -1,16 +1,11 @@
 """Saved notes: notes the DM wrote earlier, to put on the screen with one tap."""
 from config import NOTES_FILE
-from overlays import side_of
 from storage import Collection
 
 _notes = Collection(NOTES_FILE)
 
+all_notes = _notes.all  # every note as {id, title, text, side, show_title}, oldest first
 delete = _notes.delete
-
-
-def all_notes():
-    """Every saved note as {id, title, text, side, show_title}, oldest first."""
-    return [{"show_title": True, **n, "side": side_of(n)} for n in _notes.all()]
 
 
 def save(note_id, note):

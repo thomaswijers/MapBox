@@ -1,4 +1,4 @@
-import { $ } from './util.js';
+import { $, withLoading } from './util.js';
 import { post } from './api.js';
 
 const screenButtons = () => document.querySelectorAll('.show-form button, #blank-form button, #welcome-form button');
@@ -17,19 +17,14 @@ export function markOnScreen(mapId) {
 /** Sends a Show or Blank request in the background, with a spinner on its button. */
 async function sendToScreen(form, busyText, mapId) {
   const button = form.querySelector('button');
-  const text = button.textContent;
-  screenButtons().forEach(b => { b.disabled = true; });
-  button.classList.add('loading');
-  button.textContent = busyText;
-
-  const res = await post(form.action);
-
-  button.classList.remove('loading');
-  screenButtons().forEach(b => { b.disabled = false; });
+  const others = [...screenButtons()].filter(b => b !== button);
+  others.forEach(b => { b.disabled = true; });
+  const res = await withLoading(button, busyText, () => post(form.action));
+  others.forEach(b => { b.disabled = false; });
   if (res?.ok) {
-    button.textContent = text;
     markOnScreen(mapId);
   } else {
+    const text = button.textContent;
     button.textContent = 'Failed, try again';
     setTimeout(() => { button.textContent = text; }, 2500);
   }

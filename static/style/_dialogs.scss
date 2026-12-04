@@ -38,9 +38,6 @@ dialog h3 {
 
 dialog label {
   display: block;
-}
-
-dialog label {
   color: $text;
 }
 
@@ -99,10 +96,7 @@ dialog[open]:has(> .dialog-body) {
 
 .screen-frame img,
 .screen-frame canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  @include img-fill(contain);
 }
 
 .screen-frame.loading img {

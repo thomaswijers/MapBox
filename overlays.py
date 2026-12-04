@@ -8,7 +8,7 @@ a draw function, and add both to TYPES. The page stores overlays by name
 from PIL import Image, ImageDraw
 
 from config import SCREEN_H, SCREEN_W
-from images import SLATE_CYAN, SLATE_FRAME, SLATE_TEXT, glowing_text, slate_font, slate_panel
+from slate_screens import SLATE_CYAN, SLATE_FRAME, SLATE_TEXT, glowing_text, slate_font, slate_panel
 
 SIDES = ("left", "right")
 MARGIN = 12      # from the screen edge to the panel, in screen pixels
@@ -18,30 +18,30 @@ FONT_SIZE = 24
 LINE_HEIGHT = 30
 GLOW = 12        # room around the panel for the glow and the corner brackets
 TITLE_GAP = 6    # extra room under the title, for the line
+MAX_CHARS = 200
+MAX_LINES = 8    # typed lines, and lines on screen once wrapped
 
 # The note looks like the web page's Sheikah Slate panels: a navy panel with a thin
 # cyan frame and corner brackets, the title in Hylia capitals and the text in Roboto
-# italic, both glowing (see the slate helpers in images.py).
+# italic, both glowing (see slate_screens.py).
 
 
 # ---------- note: a few lines of text, readable from both long sides ----------
 
 def _clean_note(raw):
-    text = "\n".join(line.strip() for line in str(raw.get("text", "")).strip().splitlines())[:200]
-    if not text:
+    lines = [line.strip() for line in str(raw.get("text", "")).strip().splitlines()]
+    if not any(lines):
         raise ValueError("Type something for the note")
+    if len(lines) > MAX_LINES:
+        raise ValueError(f"A note can have at most {MAX_LINES} lines")
     title = " ".join(str(raw.get("title", "")).split())[:40]
-    note = {"type": "note", "title": title, "text": text, "side": side_of(raw),
+    side = raw.get("side")
+    note = {"type": "note", "title": title, "text": "\n".join(lines)[:MAX_CHARS],
+            "side": side if side in SIDES else "right",
             "show_title": raw.get("show_title", True) is not False}  # False: the title only names it
     if raw.get("id"):
         note["id"] = str(raw["id"])[:40]  # the saved note it came from, so the page can mark it
     return note
-
-
-def side_of(note):
-    """"left" or "right". Notes saved before sides existed have a corner instead."""
-    side = note.get("side") or str(note.get("corner", "")).rpartition("-")[2]
-    return side if side in SIDES else "right"
 
 
 def _wrap(pen, text, text_font, width):
@@ -66,7 +66,10 @@ def _note_box(note):
     measure = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
     text_font = slate_font("text", FONT_SIZE)
     title_font = slate_font("title", FONT_SIZE)
-    lines = [(line, text_font, SLATE_TEXT) for line in _wrap(measure, note["text"], text_font, MAX_WIDTH - 2 * PADDING)]
+    wrapped = _wrap(measure, note["text"], text_font, MAX_WIDTH - 2 * PADDING)
+    if len(wrapped) > MAX_LINES:  # long lines wrap into more; the screen shows the first ones
+        wrapped = wrapped[:MAX_LINES - 1] + [wrapped[MAX_LINES - 1] + " ..."]
+    lines = [(line, text_font, SLATE_TEXT) for line in wrapped]
     title = note.get("title") if note.get("show_title", True) else ""
     if title:
         lines.insert(0, (title.upper(), title_font, SLATE_CYAN))
@@ -94,7 +97,7 @@ def _draw_note(img, note):
     box = _note_box(note)
     w, h = box.size  # includes GLOW on every side
     edge = MARGIN - GLOW
-    left = side_of(note) == "left"
+    left = note["side"] == "left"
     img = img.copy()
     img.alpha_composite(box, (edge if left else SCREEN_W - edge - w, SCREEN_H - edge - h))
     img.alpha_composite(box.rotate(180), (SCREEN_W - edge - w if left else edge, edge))

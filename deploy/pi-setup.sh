@@ -5,7 +5,7 @@
 
 if ! python3 -c "import qrcode" 2>/dev/null; then
   echo "Installing python3-qrcode (for the QR codes on the welcome screen)..."
-  apt-get install -y python3-qrcode || echo "Could not install python3-qrcode (no internet?); the welcome screen will show text only."
+  apt-get install -y python3-qrcode || echo "Could not install python3-qrcode (no internet?). The app needs it: try again with internet."
 fi
 
 # Keep the hotspot's name settings (dnsmasq-mapbox.conf) up to date once the hotspot is set up.

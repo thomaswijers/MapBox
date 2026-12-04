@@ -1,11 +1,18 @@
-"""The DM PIN that protects deleting, restoring and shutting down."""
+"""The DM PIN that opens the page, and the secret that signs the login cookie."""
 import hashlib
 import hmac
+import re
 import secrets
+import threading
 import time
 
-from config import DEFAULT_PIN, SETTINGS_FILE
+from config import DEFAULT_PIN, PIN_LOCKOUT_SECONDS, PIN_MAX_TRIES, SETTINGS_FILE
 from storage import lock, read_json, write_json
+
+# PINs are checked one at a time, so sending many at once doesn't guess faster.
+_check_lock = threading.Lock()
+_wrong_tries = 0
+_locked_until = 0.0
 
 
 def _settings():
@@ -27,18 +34,31 @@ def _hash(pin, salt):
 
 
 def check_pin(pin):
-    settings = _settings()
-    if "pin_hash" not in settings:
-        ok = hmac.compare_digest(pin, DEFAULT_PIN)
-    else:
-        ok = hmac.compare_digest(_hash(pin, settings["pin_salt"]), settings["pin_hash"])
-    if not ok:
+    """True if `pin` is right. After PIN_MAX_TRIES wrong ones in a row, raises ValueError
+    for PIN_LOCKOUT_SECONDS, whatever is tried."""
+    global _wrong_tries, _locked_until
+    with _check_lock:
+        wait = _locked_until - time.time()
+        if wait > 0:
+            raise ValueError(f"Too many wrong PINs. Try again in {int(wait) + 1} seconds.")
+        settings = _settings()
+        if "pin_hash" not in settings:
+            ok = hmac.compare_digest(pin.encode(), DEFAULT_PIN.encode())
+        else:
+            ok = hmac.compare_digest(_hash(pin, settings["pin_salt"]), settings["pin_hash"])
+        if ok:
+            _wrong_tries = 0
+            return True
         time.sleep(1)  # makes guessing a 4-digit PIN take hours instead of seconds
-    return ok
+        _wrong_tries += 1
+        if _wrong_tries >= PIN_MAX_TRIES:
+            _wrong_tries = 0
+            _locked_until = time.time() + PIN_LOCKOUT_SECONDS
+        return False
 
 
 def valid_new_pin(pin):
-    return pin.isdigit() and 4 <= len(pin) <= 8
+    return re.fullmatch(r"[0-9]{4,8}", pin) is not None
 
 
 def set_pin(pin):

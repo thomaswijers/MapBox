@@ -30,7 +30,7 @@ class NotFound(Exception):
 
 class Collection:
     """A JSON file of {id: item}, where every item records when it was "added".
-    Sessions (groups.json) and saved notes (notes.json) are both stored this way."""
+    Sessions (sessions.json) and saved notes (notes.json) are both stored this way."""
 
     def __init__(self, path):
         self.path = path

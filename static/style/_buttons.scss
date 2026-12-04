@@ -1,0 +1,234 @@
+// Buttons: the plain, main (sage) and delete (terracotta) looks, prompts like the
+// slate's button hints, icons in buttons, links that look like buttons and tag chips.
+@use 'variables' as *;
+
+/* ---------- buttons ---------- */
+
+button {
+  padding: 10px 14px;
+  border: 1px solid $line;
+  border-radius: 4px;
+  background: rgba($card, 0.8);
+  color: $cyan;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+button:hover:not(:disabled) {
+  border-color: $cyan;
+  box-shadow: $glow;
+}
+
+/* The main action glows sage like the slate's own lights: a sage frame and text
+   on a faint sage tint, instead of a solid block of colour. */
+button.primary {
+  border-color: rgba($accent, 0.8);
+  background: rgba($accent, 0.12);
+  color: $accent;
+  @include sage-glow;
+  box-shadow: inset 0 0 12px rgba($accent, 0.15);
+}
+
+button.primary:hover:not(:disabled) {
+  border-color: $accent;
+  box-shadow: 0 0 10px rgba($accent, 0.5), inset 0 0 12px rgba($accent, 0.2);
+}
+
+/* Deleting glows terracotta the same way. */
+button.danger {
+  border-color: rgba($error-text, 0.7);
+  background: rgba($danger, 0.15);
+  color: $error-text;
+  @include danger-glow;
+  box-shadow: inset 0 0 12px rgba($danger, 0.2);
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: $error-text;
+  box-shadow: 0 0 10px rgba($danger, 0.6), inset 0 0 12px rgba($danger, 0.25);
+}
+
+button.ghost {
+  background: transparent;
+}
+
+/* e.g. a note is on screen */
+button.ghost.active {
+  border-color: $accent;
+  background: rgba($accent, 0.15);
+  color: $accent;
+  @include sage-glow;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---------- icons and spinners in buttons ---------- */
+
+/* icons inside a button, next to its text */
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.4em;
+  vertical-align: -0.2em;
+}
+
+.icon.after {
+  margin: 0 0 0 0.4em;
+}
+
+/* a button with only an icon: no gap for text, so it sits in the middle */
+.icon.alone {
+  margin: 0;
+}
+
+button.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button.loading::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 0; // a turning rune diamond
+  animation: spin 1s linear infinite;
+}
+
+button.loading:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+/* ---------- links and labels styled as buttons ---------- */
+
+a.button, label.button {
+  white-space: nowrap;
+  display: inline-block;
+  cursor: pointer;
+  padding: 10px 14px;
+  border: 1px solid $line;
+  border-radius: 4px;
+  background: rgba($card, 0.8);
+  color: $cyan;
+  text-decoration: none;
+  text-align: center;
+}
+
+a.button:hover, label.button:hover {
+  border-color: $cyan;
+  box-shadow: $glow;
+}
+
+/* a small square button with only an icon (Undo, Redo) */
+button.icon-button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+}
+
+button.icon-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- prompts: Back (B)  Show (A) ---------- */
+
+/* Buttons in a prompt row read like the slate's button hints: the word and a
+   round key. Which key follows from the button (or its data-key). */
+.prompts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 18px;
+}
+
+/* Phones: a little closer together, so all four fit on one row */
+@media (max-width: 600px) {
+  .prompts {
+    gap: 4px 12px;
+  }
+}
+
+.prompts button, .prompts .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  color: $cyan;
+  box-shadow: none;
+}
+
+.prompts button:hover:not(:disabled) {
+  box-shadow: none;
+  filter: brightness(1.25); // brighter, keeping its own glow colour
+}
+
+.prompts button::after {
+  content: attr(data-key);
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: $cyan-dim;
+  color: $bg;
+  @include no-glow;
+  box-shadow: $label-glow;
+  font-family: sans-serif;
+  font-size: 0.75rem;
+  text-transform: none;
+}
+
+.prompts button:not([data-key])::after {
+  content: none;
+}
+
+.prompts button.primary {
+  color: $accent;
+  @include sage-glow;
+}
+
+.prompts button.primary::after {
+  background: $accent;
+  color: $on-accent;
+  box-shadow: $label-glow-sage;
+}
+
+.prompts button.danger, .prompts button.danger-text {
+  color: $error-text;
+  @include danger-glow;
+}
+
+.prompts button.danger::after, .prompts button.danger-text::after {
+  background: $danger;
+  color: $text;
+  box-shadow: $label-glow-danger;
+}
+
+/* ---------- tag buttons ---------- */
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.picker button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.picker button.on {
+  @include chip-on;
+}

@@ -11,14 +11,16 @@ GRID_PX = round(PPI * SQUARE_MM / 25.4)  # about 139 px on a 15.6" 1080p screen
 
 # How the grid can look. Each line is a narrow line on top of a wider edge in the
 # opposite colour, so it shows on any map. Width in screen pixels, colour as
-# (R, G, B, opacity 0-255). "light" suits most maps, "dark" very bright ones.
+# (R, G, B, opacity 0-255). "light" (White grid) suits most maps, "dark" (Black grid)
+# very bright ones.
 GRID_STYLES = {
     "light": {"edge": {"width": 4, "color": (0, 0, 0, 130)},
               "line": {"width": 2, "color": (255, 255, 255, 190)}},
     "dark": {"edge": {"width": 4, "color": (255, 255, 255, 110)},
              "line": {"width": 2, "color": (0, 0, 0, 200)}},
-    # Like the Sheikah Slate's map: glowing blue lines with crosses where they meet (bright at the map's corners). Every cross has a light edge so it shows on
-    # dark maps too. "arm" is half a cross's length. Drawn by draw_sheikah_grid.
+    # Like the Sheikah Slate's map: glowing blue lines with crosses where they meet
+    # (bright at the map's corners). Every cross has a light edge so it shows on dark
+    # maps too. "arm" is half a cross's length. Drawn by draw_sheikah_grid.
     "sheikah": {"kind": "sheikah",
                 "glow": {"width": 6, "blur": 3, "color": (60, 190, 245, 110)},
                 "line": {"width": 2, "color": (80, 150, 220, 225)},
@@ -45,27 +47,32 @@ STRIPE_GAP = 20   # screen pixels between stripes
 STRIPE_WIDTH = 5
 
 THUMB_W = 480  # width of the small images in the map list
+MAX_IMAGE_SIDE = 4096  # widest or tallest map picture accepted (the page sends at most 1920)
+MAX_MAP_BYTES = 25 * 1024 * 1024
 
 # The Pi's own Wi-Fi network (made by deploy/setup-hotspot.sh).
 HOSTAPD_CONF = "/etc/hostapd/hostapd.conf"
 HOTSPOT_ADDRESS = "10.42.0.1"
 HOTSPOT_NAME = "sheikahmaptool.lan"  # points at HOTSPOT_ADDRESS (deploy/dnsmasq-mapbox.conf)
 
-# PIN for deleting maps, restoring backups and shutting down, until it's changed in Settings.
+# The PIN that opens the page, until it's changed in Settings.
 DEFAULT_PIN = "1234"
-# After this long without one of those actions, the PIN is asked again.
+# After this long without using the page, the PIN is asked again.
 PIN_UNLOCK_SECONDS = 10 * 60
+# After this many wrong PINs in a row, nobody can try again for PIN_LOCKOUT_SECONDS.
+PIN_MAX_TRIES = 5
+PIN_LOCKOUT_SECONDS = 60
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MAP_DIR = os.path.join(BASE_DIR, "maps")
 THUMB_DIR = os.path.join(MAP_DIR, "thumbs")
 CACHE_DIR = os.path.join(BASE_DIR, "cache")
 LIBRARY_FILE = os.path.join(MAP_DIR, "library.json")
-GROUPS_FILE = os.path.join(MAP_DIR, "groups.json")
+SESSIONS_FILE = os.path.join(MAP_DIR, "sessions.json")
 NOTES_FILE = os.path.join(MAP_DIR, "notes.json")
 STATE_FILE = os.path.join(BASE_DIR, "state.json")
-# Pictures for the Sheikah Slate's own screens, replaceable with any image (fitted to the screen).
-# The welcome screen draws the QR codes and Wi-Fi details on top of its picture.
+# Pictures for the Sheikah Slate's own screens, replaceable with any image (fitted to the
+# screen). The welcome and shut-down screens draw their text on top of them.
 SCREENS_DIR = os.path.join(BASE_DIR, "static", "screens")
 BLANK_PICTURE = os.path.join(SCREENS_DIR, "blank.jpg")
 WELCOME_PICTURE = os.path.join(SCREENS_DIR, "welcome.jpg")

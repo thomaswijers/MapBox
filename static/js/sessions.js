@@ -1,36 +1,29 @@
-import { $, CONFIG, withLoading } from './util.js';
+import { $, CONFIG, mapName, thumbUrl, withLoading } from './util.js';
 import { confirmDelete, errorText } from './dialogs.js';
 import { postJson } from './api.js';
-import { playingId, startSession, stopSession } from './session.js';
+import { playingId, startSession, stopSession } from './session-play.js';
 
-// Sessions: the list and the editor. In the code and files a session is a
-// "group", so existing data and backups keep working.
+// Sessions: the tiles, a session's own page and the editor.
 
-const dialog = $('group-dialog');
-const form = $('group-form');
-const title = $('group-title');
-const nameInput = $('group-name');
-const orderList = $('group-order');
-const emptyText = $('group-empty');
-const addList = $('group-add');
-const itemTemplate = $('group-item-template');
-const addTemplate = $('group-add-template');
-const mapNames = new Map(CONFIG.maps.map(m => [m.id, m.name]));
+const dialog = $('session-dialog');
+const form = $('session-form');
+const title = $('session-dialog-title');
+const nameInput = $('session-name-input');
+const orderList = $('session-order');
+const emptyText = $('session-order-empty');
+const addList = $('session-add');
+const itemTemplate = $('session-item-template');
+const addTemplate = $('session-add-template');
 
 let editingId = null; // null while making a new session
 let chosen = [];      // map ids, in playing order
 
-function thumbnail(img, mapId) {
-  img.src = '/thumbs/' + mapId;
-  img.alt = '';
-}
-
 function orderItem(mapId, i) {
   const li = itemTemplate.content.firstElementChild.cloneNode(true);
-  thumbnail(li.querySelector('img'), mapId);
-  li.querySelector('.group-item-name').textContent = `${i + 1}. ${mapNames.get(mapId)}`;
+  li.querySelector('img').src = thumbUrl(mapId);
+  li.querySelector('.session-item-name').textContent = `${i + 1}. ${mapName(mapId)}`;
   li.querySelector('.drag-handle').addEventListener('pointerdown', e => startDrag(e, li, i));
-  li.querySelector('.remove-from-group').addEventListener('click', () => {
+  li.querySelector('.remove-from-session').addEventListener('click', () => {
     chosen.splice(i, 1);
     render();
   });
@@ -84,8 +77,8 @@ function startDrag(e, li, from) {
 
 function addItem(map) {
   const button = addTemplate.content.firstElementChild.cloneNode(true);
-  thumbnail(button.querySelector('img'), map.id);
-  button.querySelector('.group-add-name').textContent = map.name;
+  button.querySelector('img').src = thumbUrl(map.id);
+  button.querySelector('.session-add-name').textContent = map.name;
   button.addEventListener('click', () => {
     chosen.push(map.id);
     render();
@@ -99,56 +92,57 @@ function render() {
   addList.replaceChildren(...CONFIG.maps.filter(m => !chosen.includes(m.id)).map(addItem));
 }
 
-function openEditor(group) {
-  editingId = group?.id ?? null;
-  chosen = [...(group?.maps ?? [])];
-  title.textContent = group ? 'Edit session' : 'New session';
-  nameInput.value = group?.name ?? '';
-  $('group-error').hidden = true;
+function openEditor(session) {
+  editingId = session?.id ?? null;
+  chosen = [...(session?.maps ?? [])];
+  title.textContent = session ? 'Edit session' : 'New session';
+  nameInput.value = session?.name ?? '';
+  $('session-error').hidden = true;
   render();
   dialog.showModal();
 }
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const res = await withLoading($('group-save'), 'Saving...',
-    () => postJson('/groups', { id: editingId, name: nameInput.value, maps: chosen }));
+  const res = await withLoading($('session-save'), 'Saving...',
+    () => postJson('/sessions', { id: editingId, name: nameInput.value, maps: chosen }));
   if (res?.ok) {
     location.reload();
     return;
   }
-  $('group-error').textContent = await errorText(res);
-  $('group-error').hidden = false;
+  $('session-error').textContent = await errorText(res);
+  $('session-error').hidden = false;
 });
 
-async function deleteGroup(group) {
+async function deleteSession(session) {
   const deleted = await confirmDelete({
     title: 'Delete this session?',
-    text: `"${group.name}" will be removed. Its maps stay on the Sheikah Slate.`,
+    text: `"${session.name}" will be removed. Its maps stay on the Sheikah Slate.`,
     confirm: 'Delete session',
-    url: `/groups/${group.id}/delete`,
+    url: `/sessions/${session.id}/delete`,
     failed: 'Could not delete the session',
   });
   if (!deleted) return;
-  if (playingId() === group.id) stopSession();
+  if (playingId() === session.id) stopSession();
   location.reload();
 }
 
-$('new-group').addEventListener('click', () => openEditor(null));
+$('new-session').addEventListener('click', () => openEditor(null));
 
 // ---------- the tiles and a session's own page ----------
 
 const cards = [...document.querySelectorAll('.session-card')];
-let openGroup = null; // the session whose page is open, or null while the tiles show
+let openSession = null; // the session whose page is open, or null while the tiles show
 let onScreen = CONFIG.current;
 
 function miniTile(mapId, i) {
   const li = document.createElement('li');
   li.className = 'mini-tile';
   li.classList.toggle('selected', mapId === onScreen);
-  li.title = mapNames.get(mapId);
+  li.title = mapName(mapId);
   const img = document.createElement('img');
-  thumbnail(img, mapId);
+  img.src = thumbUrl(mapId);
+  img.alt = '';
   const number = document.createElement('span');
   number.className = 'tile-number';
   number.textContent = i + 1;
@@ -157,41 +151,41 @@ function miniTile(mapId, i) {
 }
 
 function renderDetail() {
-  if (!openGroup) return;
-  $('group-detail-title').textContent = openGroup.name;
-  $('group-detail-maps').replaceChildren(...openGroup.maps.map(miniTile));
-  $('group-detail-empty').hidden = openGroup.maps.length > 0;
-  const playing = playingId() === openGroup.id;
-  $('group-detail-playing').hidden = !playing;
-  $('group-play').textContent = playing ? 'Stop' : 'Play';
-  $('group-play').disabled = !openGroup.maps.length;
+  if (!openSession) return;
+  $('session-detail-title').textContent = openSession.name;
+  $('session-detail-maps').replaceChildren(...openSession.maps.map(miniTile));
+  $('session-detail-empty').hidden = openSession.maps.length > 0;
+  const playing = playingId() === openSession.id;
+  $('session-detail-playing').hidden = !playing;
+  $('session-play').textContent = playing ? 'Stop' : 'Play';
+  $('session-play').disabled = !openSession.maps.length;
 }
 
-function openDetail(group) {
-  openGroup = group;
+function openDetail(session) {
+  openSession = session;
   renderDetail();
-  $('group-browse').hidden = true;
-  $('group-detail').hidden = false;
+  $('session-browse').hidden = true;
+  $('session-detail').hidden = false;
   window.scrollTo({ top: 0 });
 }
 
 function closeDetail() {
-  openGroup = null;
-  $('group-detail').hidden = true;
-  $('group-browse').hidden = false;
+  openSession = null;
+  $('session-detail').hidden = true;
+  $('session-browse').hidden = false;
 }
 
 cards.forEach(card => {
-  const group = CONFIG.groups.find(g => g.id === card.dataset.id);
-  card.querySelector('.open-group').addEventListener('click', () => openDetail(group));
+  const session = CONFIG.sessions.find(s => s.id === card.dataset.id);
+  card.querySelector('.open-session').addEventListener('click', () => openDetail(session));
 });
 
-$('group-back').addEventListener('click', closeDetail);
-$('group-edit').addEventListener('click', () => openEditor(openGroup));
-$('group-delete').addEventListener('click', () => deleteGroup(openGroup));
-$('group-play').addEventListener('click', () => {
-  if (playingId() === openGroup.id) stopSession();
-  else startSession(openGroup.id);
+$('session-back').addEventListener('click', closeDetail);
+$('session-edit').addEventListener('click', () => openEditor(openSession));
+$('session-delete').addEventListener('click', () => deleteSession(openSession));
+$('session-play').addEventListener('click', () => {
+  if (playingId() === openSession.id) stopSession();
+  else startSession(openSession.id);
 });
 
 // The session being played gets a sage mark on its tile and "Playing" on its page.

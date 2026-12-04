@@ -5,7 +5,7 @@ import { postJson } from './api.js';
 // Draw mode in the Effects tab: lines drawn with a finger, pencil or mouse on the
 // map, saved per map with their own Save button (see drawing.py). A stroke is
 // {mode: 'draw' | 'erase', color, size, points: [[x, y], ...]} in screen pixels.
-const MAX_STROKES = 500;
+const MAX_STROKES = CONFIG.maxStrokes;
 
 let saved = [];      // strokes as last saved on the Sheikah Slate
 let strokes = [];    // strokes being edited

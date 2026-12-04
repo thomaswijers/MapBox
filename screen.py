@@ -20,6 +20,7 @@ import effects as map_effects
 import images
 import library
 import overlays as overlay_types
+import slate_screens
 from config import (BLANK_PICTURE, CACHE_DIR, GRID_PX, GRID_STYLES, HOSTAPD_CONF,
                     HOTSPOT_NAME, ON_PI, SCREEN_H, SCREEN_W, STATE_FILE,
                     WELCOME_PICTURE)
@@ -28,27 +29,25 @@ from storage import lock, read_json, write_json
 # Rendered images are kept in a folder named after the screen and grid settings,
 # so changing a setting in config.py automatically means fresh renders.
 # Raise DRAWING_VERSION when the way maps are drawn changes, so old renders go too.
-DRAWING_VERSION = 3  # 2: the grid's frame is inside the screen; 3: whole squares only
+DRAWING_VERSION = 4  # 2: the grid's frame is inside the screen; 3: whole squares only; 4: slate legend
 _settings_key = repr((SCREEN_W, SCREEN_H, GRID_PX, GRID_STYLES, DRAWING_VERSION))
 RENDER_DIR = os.path.join(CACHE_DIR, hashlib.sha1(_settings_key.encode()).hexdigest()[:10])
-BLANK_IMAGE = os.path.join(CACHE_DIR, "blank.jpg")
-WELCOME_IMAGE = os.path.join(CACHE_DIR, "welcome.jpg")
-MESSAGE_IMAGE = os.path.join(CACHE_DIR, "message.jpg")
+os.makedirs(RENDER_DIR, exist_ok=True)
 SPLASH_PLAYING = "/run/mapbox-splash"  # there while the startup screen plays
 SPLASH_READY = "/run/mapbox-splash-ready"  # tells it that the welcome screen is ready
 SPLASH_LONGEST_WAIT = 8  # seconds
 WITH_OVERLAYS_IMAGE = os.path.join(CACHE_DIR, "with-overlays.jpg")
 
 _render_lock = threading.Lock()  # the Pi 3 is fastest drawing one map at a time
+# One change of the screen at a time, from changing the state to showing the image,
+# so two quick taps can't show the first one last or write the same file at once.
+_screen_lock = threading.RLock()
 
 
 # ---------- state ----------
 
 def state():
-    s = read_json(STATE_FILE, {})
-    if "kind" not in s:  # state.json from before overlays: {"current": map id}
-        s = {"kind": "map" if s.get("current") else "blank", "map": s.get("current")}
-    return {"map": None, "overlays": {}, **s}
+    return {"kind": "blank", "map": None, "overlays": {}, **read_json(STATE_FILE, {})}
 
 
 def _update_state(**changes):
@@ -69,7 +68,6 @@ def current_map():
 
 def prepare_cache():
     """Run at start-up: removes everything except renders made with the current settings."""
-    os.makedirs(RENDER_DIR, exist_ok=True)
     for name in os.listdir(CACHE_DIR):
         path = os.path.join(CACHE_DIR, name)
         if path == RENDER_DIR:
@@ -82,7 +80,7 @@ def prepare_cache():
 
 def screen_image(map_id, entry, grid=None):
     """The map fitted to the screen with its grid (or `grid` instead, e.g. "none"), cached."""
-    grid = grid or library.grid_of(entry)
+    grid = grid or entry["grid"]
     path = os.path.join(RENDER_DIR, f"{map_id}-{grid}.jpg")
     with _render_lock:
         if not os.path.isfile(path):
@@ -94,14 +92,13 @@ def prepare_in_background(map_ids=None):
     """Draws grids and thumbnails ahead of time, so Show is instant and the page loads fast."""
     def work():
         for m in library.all_maps():
-            if map_ids is None or m["id"] in map_ids:
-                if library.get(m["id"]) is None:
-                    continue  # deleted while this was running
-                try:
-                    library.thumbnail_path(m["id"], m)
-                    screen_image(m["id"], m)
-                except (OSError, ValueError):
-                    pass  # a map deleted meanwhile, or an unreadable file: skip it
+            if map_ids is not None and m["id"] not in map_ids:
+                continue
+            try:
+                library.thumbnail_path(m["id"], m)
+                screen_image(m["id"], m)
+            except (OSError, ValueError):
+                pass  # a map deleted meanwhile, or an unreadable file: skip it
     threading.Thread(target=work, daemon=True).start()
 
 
@@ -109,7 +106,7 @@ def extras_image(map_id, entry):
     """The map with its effects under the grid, its drawing over the grid and the
     effects legend on top, cached. The file name holds a hash of the effects and
     drawing, so a change makes a new render; older ones of this map are removed."""
-    grid = library.grid_of(entry)
+    grid = entry["grid"]
     extras = {"effects": entry.get("effects", {}), "drawing": entry.get("drawing", [])}
     key = hashlib.sha1(json.dumps(extras, sort_keys=True).encode()).hexdigest()[:10]
     path = os.path.join(RENDER_DIR, f"{map_id}-{grid}-fx{key}.jpg")
@@ -124,7 +121,7 @@ def extras_image(map_id, entry):
             img = images.draw_effects(fitted, rect, extras["effects"])
         img = images.draw_grid(img, rect, grid)
         img = images.draw_strokes(img, extras["drawing"])
-        images.save_jpeg(images.draw_effect_legend(img, extras["effects"]), path)
+        images.save_jpeg(slate_screens.draw_effect_legend(img, extras["effects"]), path)
     return path
 
 
@@ -134,81 +131,45 @@ def forget(map_id):
         os.remove(path)
 
 
-# ---------- what's on screen ----------
+# ---------- the Slate's own screens ----------
 
-def _refresh():
-    """Puts the current state on the screen: the map (with its effects) or blank
-    screen, with the overlays on top."""
-    s = state()
-    if s["kind"] == "map" and library.get(s["map"]) is None:
-        s = _update_state(kind="blank", map=None)  # the map was deleted
-
-    if s["kind"] == "map":
-        entry = library.get(s["map"])
-        has_extras = entry.get("effects") or entry.get("drawing")
-        base = extras_image(s["map"], entry) if has_extras else screen_image(s["map"], entry)
-    elif s["kind"] == "welcome":
-        _display(WELCOME_IMAGE)
-        return
-    else:
-        base = blank_image()
-
-    on_top = list(s["overlays"].values())
-    if on_top:
-        with Image.open(base) as opened:
-            images.save_jpeg(overlay_types.draw(opened.convert("RGB"), on_top), WITH_OVERLAYS_IMAGE)
-        base = WITH_OVERLAYS_IMAGE
-    _display(base)
-
-
-def show(map_id):
-    """Shows a map with its own grid choice."""
-    _update_state(kind="map", map=map_id)
-    _refresh()
-
-
-def redraw_if_showing(map_id):
-    """After a map's picture or grid changed, update the screen if it's showing."""
-    if current_map() == map_id:
-        _refresh()
-
-
-def blank():
-    _update_state(kind="blank", map=None)
-    _refresh()
+def _cached(prefix, key, make):
+    """A screen image made by make(path), kept in RENDER_DIR under a name holding a
+    hash of `key`, so it's only drawn again when something in `key` changed."""
+    digest = hashlib.sha1(repr(key).encode()).hexdigest()[:10]
+    path = os.path.join(RENDER_DIR, f"{prefix}-{digest}.jpg")
+    with _render_lock:
+        if not os.path.isfile(path):
+            for old in glob.glob(os.path.join(RENDER_DIR, f"{prefix}-*.jpg")):
+                os.remove(old)
+            make(path)
+    return path
 
 
 def blank_image():
-    """The blank screen: static/screens/blank.jpg fitted to the screen, redrawn when
-    that picture is newer than the last render. If it's missing or can't be opened,
-    the dim die is drawn instead."""
-    if os.path.isfile(BLANK_IMAGE) and os.path.isfile(BLANK_PICTURE)             and os.path.getmtime(BLANK_IMAGE) >= os.path.getmtime(BLANK_PICTURE):
-        return BLANK_IMAGE
-    try:
-        images.render_for_screen(BLANK_PICTURE, BLANK_IMAGE, "none")
-    except images.BAD_PICTURE:
-        images.blank_screen(BLANK_IMAGE)
-    return BLANK_IMAGE
+    """The blank screen: static/screens/blank.jpg fitted to the screen."""
+    return _cached("blank", os.path.getmtime(BLANK_PICTURE),
+                   lambda path: images.render_for_screen(BLANK_PICTURE, path, "none"))
 
 
-def set_overlay(name, overlay):
-    s = state()
-    _update_state(overlays={**s["overlays"], name: overlay})
-    if s["kind"] in ("map", "blank"):
-        _refresh()
+def welcome_image():
+    """How to join the Sheikah Slate's Wi-Fi and open the page, on static/screens/welcome.jpg."""
+    ssid, password = hotspot_details()
+    return _cached("welcome", (ssid, password, HOTSPOT_NAME, os.path.getmtime(WELCOME_PICTURE)),
+                   lambda path: slate_screens.welcome_screen(path, ssid, password, HOTSPOT_NAME))
 
 
-def remove_overlay(name):
-    s = state()
-    _update_state(overlays={k: v for k, v in s["overlays"].items() if k != name})
-    if s["kind"] in ("map", "blank"):
-        _refresh()
+def shut_down_image():
+    return _cached("shut-down", os.path.getmtime(BLANK_PICTURE),
+                   lambda path: slate_screens.message_screen(
+                       path, "Shutting down",
+                       "Unplug the Sheikah Slate when the green light on the Pi stops blinking."))
 
 
 def hotspot_details():
     """(Wi-Fi name, password) of the Sheikah Slate's hotspot, or (None, None) if there isn't one."""
     if not ON_PI:
-        return "Sheikah slate", "example-password"  # so the PC shows what the Sheikah Slate will show
+        return "Sheikah Slate", "example-password"  # so the PC shows what the Sheikah Slate will show
     settings = {}
     try:
         with open(HOSTAPD_CONF, encoding="utf-8") as fh:
@@ -220,13 +181,78 @@ def hotspot_details():
     return settings.get("ssid"), settings.get("wpa_passphrase")
 
 
+# ---------- what's on screen ----------
+
+def _refresh():
+    """Puts the current state on the screen: the map (with its effects) or blank
+    screen, with the overlays on top. Call it holding _screen_lock."""
+    s = state()
+    entry = library.get(s["map"]) if s["kind"] == "map" else None
+    if s["kind"] == "map" and entry is None:
+        s = _update_state(kind="blank", map=None)  # the map was deleted
+
+    if s["kind"] == "welcome":
+        _display(welcome_image())
+        return
+    if s["kind"] == "map":
+        has_extras = entry.get("effects") or entry.get("drawing")
+        base = extras_image(s["map"], entry) if has_extras else screen_image(s["map"], entry)
+    else:
+        base = blank_image()
+
+    on_top = list(s["overlays"].values())
+    if on_top:
+        with Image.open(base) as opened:
+            images.save_jpeg(overlay_types.draw(opened.convert("RGB"), on_top), WITH_OVERLAYS_IMAGE)
+        base = WITH_OVERLAYS_IMAGE
+    _display(base)
+
+
+def _change(**changes):
+    """Changes the state and shows it."""
+    with _screen_lock:
+        _update_state(**changes)
+        _refresh()
+
+
+def show(map_id):
+    """Shows a map with its own grid choice."""
+    _change(kind="map", map=map_id)
+
+
+def blank():
+    _change(kind="blank", map=None)
+
+
 def welcome():
     """Shows how to join the Sheikah Slate's Wi-Fi and open the page."""
-    ssid, password = hotspot_details()
-    images.welcome_screen(WELCOME_IMAGE, ssid, password, HOTSPOT_NAME, WELCOME_PICTURE)
-    _update_state(kind="welcome", map=None)
-    finish_splash()
-    _refresh()
+    with _screen_lock:
+        welcome_image()  # drawn before the startup screen is told to finish
+        finish_splash()
+        _change(kind="welcome", map=None)
+
+
+def redraw_if_showing(map_id):
+    """After a map's picture, grid, effects or drawing changed, update the screen if it's showing."""
+    with _screen_lock:
+        if current_map() == map_id:
+            _refresh()
+
+
+def _change_overlays(change):
+    """Saves change(overlays) and redraws, if the screen shows a map or the blank screen."""
+    with _screen_lock:
+        s = _update_state(overlays=change(state()["overlays"]))
+        if s["kind"] in ("map", "blank"):
+            _refresh()
+
+
+def set_overlay(name, overlay):
+    _change_overlays(lambda current: {**current, name: overlay})
+
+
+def remove_overlay(name):
+    _change_overlays(lambda current: {k: v for k, v in current.items() if k != name})
 
 
 def finish_splash():
@@ -249,10 +275,9 @@ def reset_after_start():
 
 
 def shut_down():
-    images.message_screen(MESSAGE_IMAGE, "Shutting down",
-                          "Unplug the Sheikah Slate when the green light on the Pi stops blinking.")
-    _display(MESSAGE_IMAGE)
-    _update_state(kind="message", map=None)
+    with _screen_lock:
+        _display(shut_down_image())
+        _update_state(kind="message", map=None)
     if ON_PI:
         subprocess.Popen(["systemctl", "poweroff"])
     else:

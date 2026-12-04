@@ -45,7 +45,7 @@ html {
   display: none !important;
 }
 
-/* The slate: navy with a faint pattern of rings, drawn in CSS so the Pi sends no image. */
+/* The slate: navy with its faint texture. */
 body {
   margin: 0;
   min-height: 100vh;
@@ -91,23 +91,6 @@ header, main {
   padding: 16px;
 }
 
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #2a5a85;
-}
-
-h1 {
-  margin: 0;
-  color: #d9f6ff;
-  font-weight: normal;
-  letter-spacing: 0.06em;
-  text-shadow: 0 1px min(0.22em, 10px) #0a8dd7, 0 0 min(0.17em, 8px) rgba(79, 192, 255, 0.7);
-}
-
 h2, h3, h4 {
   font-weight: normal;
 }
@@ -139,6 +122,167 @@ button, input, select, textarea {
 
 input, select, textarea {
   font-style: normal;
+}
+
+/* Fields are a line to write on, like the slate's text. */
+input[type=text], input[type=search], input[type=password], select, textarea {
+  padding: 10px;
+  border: 0;
+  border-bottom: 1px solid #3fb6e8;
+  border-radius: 0;
+  background: rgba(15, 33, 56, 0.8);
+  color: #cdeeff;
+}
+
+/* dropdowns get the Sheikah arrow, pointing down */
+select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("../images/icons/dropdown.svg");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px 16px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-bottom-color: #5fd2ff;
+  box-shadow: 0 2px 0 -1px #5fd2ff;
+}
+
+input[type=range], input[type=checkbox] {
+  accent-color: #5fd2ff;
+}
+
+/* a checkbox: a rune tile, with a diamond when ticked */
+input[type=checkbox] {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  background: url("../images/icons/checkbox.svg") center/contain no-repeat;
+  cursor: pointer;
+}
+
+input[type=checkbox]:checked {
+  background-image: url("../images/icons/checkbox-ticked.svg");
+  filter: drop-shadow(0 0 4px rgba(95, 210, 255, 0.5));
+}
+
+/* a slider: a thin line with a diamond to drag */
+input[type=range] {
+  appearance: none;
+  height: 24px;
+  background: linear-gradient(#2a5a85, #2a5a85) center/100% 2px no-repeat;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: url("../images/icons/slider-handle.svg") center/contain no-repeat;
+  filter: drop-shadow(0 0 4px rgba(95, 210, 255, 0.6));
+}
+
+input[type=range]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: url("../images/icons/slider-handle.svg") center/contain no-repeat;
+}
+
+::placeholder {
+  color: #6fa8c8;
+}
+
+.hint {
+  color: #cdeeff;
+  line-height: 1.45;
+}
+
+.error {
+  color: #eba189;
+  --glow-near: rgba(140, 58, 34, 0.9);
+  --glow-far: rgba(235, 161, 137, 0.55);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- compendium headings: o—— Title ——o ---------- */
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 8px;
+  color: #5fd2ff;
+  font-size: 0.9rem;
+  font-weight: normal;
+}
+
+.rule::before, .rule::after {
+  content: "";
+  flex: 1;
+  min-height: 12px;
+}
+
+.rule::before {
+  background: url("../images/LineIcon.svg") left center/15px 12px no-repeat, linear-gradient(#3fb6e8, #3fb6e8) right center/calc(100% - 13px) 1px no-repeat;
+}
+
+.rule::after {
+  background: url("../images/LineIcon-mirrored.svg") right center/15px 12px no-repeat, linear-gradient(#3fb6e8, #3fb6e8) left center/calc(100% - 13px) 1px no-repeat;
+}
+
+/* ---------- spinners ---------- */
+@keyframes spin {
+  from {
+    transform: rotate(45deg);
+  }
+  to {
+    transform: rotate(405deg);
+  }
+}
+.spin {
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(205, 238, 255, 0.2);
+  border-top-color: #5fd2ff;
+  border-radius: 0;
+  animation: spin 1s linear infinite;
+}
+
+/* the title on the left, its button on the right (on its own when the title is hidden) */
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-head:has(> h2.visually-hidden) {
+  justify-content: flex-end;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #d9f6ff;
+}
+
+/* hidden from view but still tappable through its label (unlike display: none) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
 }
 
 /* ---------- buttons ---------- */
@@ -206,120 +350,76 @@ button:disabled {
   cursor: default;
 }
 
-/* Fields are a line to write on, like the slate's text. */
-input[type=text], input[type=search], input[type=password], select, textarea {
-  padding: 10px;
-  border: 0;
-  border-bottom: 1px solid #3fb6e8;
-  border-radius: 0;
-  background: rgba(15, 33, 56, 0.8);
-  color: #cdeeff;
+/* ---------- icons and spinners in buttons ---------- */
+/* icons inside a button, next to its text */
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.4em;
+  vertical-align: -0.2em;
 }
 
-/* dropdowns get the Sheikah arrow, pointing down */
-select {
-  appearance: none;
-  padding-right: 34px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%235fd2ff%22 transform=%22translate%2812 12%29 rotate%2890%29 scale%280.17%29 translate%28-20.5 -50.5%29%22 d=%22M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z%22/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 16px 16px;
+.icon.after {
+  margin: 0 0 0 0.4em;
 }
 
-input:focus, select:focus, textarea:focus {
-  outline: none;
-  border-bottom-color: #5fd2ff;
-  box-shadow: 0 2px 0 -1px #5fd2ff;
-}
-
-input[type=range], input[type=checkbox] {
-  accent-color: #5fd2ff;
-}
-
-/* a checkbox: a rune tile, with a diamond when ticked */
-input[type=checkbox] {
-  appearance: none;
-  flex: none;
-  width: 22px;
-  height: 22px;
+/* a button with only an icon: no gap for text, so it sits in the middle */
+.icon.alone {
   margin: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 2h12l4 4v12l-4 4H6l-4-4V6z%22 fill=%22rgba%2815%2C33%2C56%2C0.8%29%22 stroke=%22%235fd2ff%22 stroke-width=%221.6%22/%3E%3C/svg%3E") center/contain no-repeat;
-  cursor: pointer;
 }
 
-input[type=checkbox]:checked {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 2h12l4 4v12l-4 4H6l-4-4V6z%22 fill=%22rgba%2815%2C33%2C56%2C0.8%29%22 stroke=%22%235fd2ff%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M12 6.5l5.5 5.5-5.5 5.5-5.5-5.5z%22 fill=%22%235fd2ff%22/%3E%3C/svg%3E");
-  filter: drop-shadow(0 0 4px rgba(95, 210, 255, 0.5));
-}
-
-/* a slider: a thin line with a diamond to drag */
-input[type=range] {
-  appearance: none;
-  height: 24px;
-  background: linear-gradient(#2a5a85, #2a5a85) center/100% 2px no-repeat;
-  cursor: pointer;
-}
-
-input[type=range]::-webkit-slider-thumb {
-  appearance: none;
-  width: 24px;
-  height: 24px;
-  border: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2l10 10-10 10-10-10z%22 fill=%22%235fd2ff%22/%3E%3C/svg%3E") center/contain no-repeat;
-  filter: drop-shadow(0 0 4px rgba(95, 210, 255, 0.6));
-}
-
-input[type=range]::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
-  border: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2l10 10-10 10-10-10z%22 fill=%22%235fd2ff%22/%3E%3C/svg%3E") center/contain no-repeat;
-}
-
-::placeholder {
-  color: #6fa8c8;
-}
-
-.hint {
-  color: #cdeeff;
-  line-height: 1.45;
-}
-
-.error {
-  color: #eba189;
-  --glow-near: rgba(140, 58, 34, 0.9);
-  --glow-far: rgba(235, 161, 137, 0.55);
-}
-
-.check {
-  display: flex;
+button.loading {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-/* ---------- compendium headings: o—— Title ——o ---------- */
-.rule {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 14px 0 8px;
-  color: #5fd2ff;
-  font-size: 0.9rem;
-  font-weight: normal;
-}
-
-.rule::before, .rule::after {
+button.loading::before {
   content: "";
-  flex: 1;
-  min-height: 12px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 0;
+  animation: spin 1s linear infinite;
 }
 
-.rule::before {
-  background: url("../images/LineIcon.svg") left center/15px 12px no-repeat, linear-gradient(#3fb6e8, #3fb6e8) right center/calc(100% - 13px) 1px no-repeat;
+button.loading:disabled {
+  opacity: 1;
+  cursor: progress;
 }
 
-.rule::after {
-  background: url("../images/LineIcon-mirrored.svg") right center/15px 12px no-repeat, linear-gradient(#3fb6e8, #3fb6e8) left center/calc(100% - 13px) 1px no-repeat;
+/* ---------- links and labels styled as buttons ---------- */
+a.button, label.button {
+  white-space: nowrap;
+  display: inline-block;
+  cursor: pointer;
+  padding: 10px 14px;
+  border: 1px solid #2a5a85;
+  border-radius: 4px;
+  background: rgba(15, 33, 56, 0.8);
+  color: #5fd2ff;
+  text-decoration: none;
+  text-align: center;
+}
+
+a.button:hover, label.button:hover {
+  border-color: #5fd2ff;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.5);
+}
+
+/* a small square button with only an icon (Undo, Redo) */
+button.icon-button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+}
+
+button.icon-button svg {
+  width: 22px;
+  height: 22px;
 }
 
 /* ---------- prompts: Back (B)  Show (A) ---------- */
@@ -399,63 +499,46 @@ input[type=range]::-moz-range-thumb {
   box-shadow: 0 0 10px rgba(181, 105, 79, 0.7);
 }
 
-/* ---------- spinners ---------- */
-@keyframes spin {
-  from {
-    transform: rotate(45deg);
-  }
-  to {
-    transform: rotate(405deg);
-  }
-}
-/* icons inside a button, next to its text */
-.icon {
-  width: 1.1em;
-  height: 1.1em;
-  margin-right: 0.4em;
-  vertical-align: -0.2em;
+/* ---------- tag buttons ---------- */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.icon.after {
-  margin: 0 0 0 0.4em;
+.picker button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
 }
 
-/* a button with only an icon: no gap for text, so it sits in the middle */
-.icon.alone {
-  margin: 0;
+.picker button.on {
+  border-color: #5fd2ff;
+  background: #5fd2ff;
+  color: #0a1628;
+  --glow-near: transparent;
+  --glow-far: transparent;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.55);
 }
 
-.spin {
-  width: 28px;
-  height: 28px;
-  border: 3px solid rgba(205, 238, 255, 0.2);
-  border-top-color: #5fd2ff;
-  border-radius: 0;
-  animation: spin 1s linear infinite;
-}
-
-button.loading {
-  display: inline-flex;
+/* ---------- header ---------- */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  border-bottom: 1px solid #2a5a85;
 }
 
-button.loading::before {
-  content: "";
-  width: 14px;
-  height: 14px;
-  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
-  border-top-color: currentColor;
-  border-radius: 0;
-  animation: spin 1s linear infinite;
+h1 {
+  margin: 0;
+  color: #d9f6ff;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px min(0.22em, 10px) #0a8dd7, 0 0 min(0.17em, 8px) rgba(79, 192, 255, 0.7);
 }
 
-button.loading:disabled {
-  opacity: 1;
-  cursor: progress;
-}
-
-/* ---------- header, sections, links styled as buttons ---------- */
 .header-actions {
   display: flex;
   flex-wrap: wrap;
@@ -509,65 +592,6 @@ button.loading:disabled {
     width: 100%;
   }
 }
-/* a small square button with only an icon (Undo, Redo) */
-button.icon-button {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 46px;
-  padding: 0;
-}
-
-button.icon-button svg {
-  width: 22px;
-  height: 22px;
-}
-
-/* the title on the left, its button on the right (on its own when the title is hidden) */
-.section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.section-head:has(> h2.visually-hidden) {
-  justify-content: flex-end;
-}
-
-.section-head h2 {
-  margin: 0;
-  font-size: 1.2rem;
-  color: #d9f6ff;
-}
-
-/* hidden from view but still tappable through its label (unlike display: none) */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  overflow: hidden;
-}
-
-a.button, label.button {
-  white-space: nowrap;
-  display: inline-block;
-  cursor: pointer;
-  padding: 10px 14px;
-  border: 1px solid #2a5a85;
-  border-radius: 4px;
-  background: rgba(15, 33, 56, 0.8);
-  color: #5fd2ff;
-  text-decoration: none;
-  text-align: center;
-}
-
-a.button:hover, label.button:hover {
-  border-color: #5fd2ff;
-  box-shadow: 0 0 10px rgba(95, 210, 255, 0.5);
-}
-
 /* ---------- tab bar, like the compendium's categories ---------- */
 /* The open tab's name above, an icon per tab with dots for how many things it
    holds, and a slider line under the open one (--tab is set in tabs.js). */
@@ -646,29 +670,7 @@ a.button:hover, label.button:hover {
   right: calc(50% - 26px);
   width: 10px;
   height: 10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 1.5l10.5 10.5L12 22.5 1.5 12z%22 fill=%22%23a8cc9c%22 stroke=%22%23050d18%22 stroke-width=%222.5%22/%3E%3C/svg%3E") center/contain no-repeat;
-}
-
-/* ---------- tag buttons ---------- */
-.picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.picker button {
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-}
-
-.picker button.on {
-  border-color: #5fd2ff;
-  background: #5fd2ff;
-  color: #0a1628;
-  --glow-near: transparent;
-  --glow-far: transparent;
-  box-shadow: 0 0 10px rgba(95, 210, 255, 0.55);
+  background: url("../images/icons/live.svg") center/contain no-repeat;
 }
 
 /* ---------- upload ---------- */
@@ -797,8 +799,8 @@ a.button:hover, label.button:hover {
   margin-right: 0.35em;
   vertical-align: -0.12em;
   background: #a8cc9c;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M3 12.5L5.5 10l4 4L18.5 5 21 7.5 9.5 19z%22/%3E%3C/svg%3E") center/contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M3 12.5L5.5 10l4 4L18.5 5 21 7.5 9.5 19z%22/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("../images/icons/done.svg") center/contain no-repeat;
+  mask: url("../images/icons/done.svg") center/contain no-repeat;
   filter: drop-shadow(0 0 3px rgba(168, 204, 156, 0.6));
 }
 
@@ -989,7 +991,7 @@ a.button:hover, label.button:hover {
   right: 7px;
   width: 14px;
   height: 14px;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 1.5l10.5 10.5L12 22.5 1.5 12z%22 fill=%22%23a8cc9c%22 stroke=%22%23050d18%22 stroke-width=%222.5%22/%3E%3C/svg%3E") center/contain no-repeat;
+  background: url("../images/icons/live.svg") center/contain no-repeat;
 }
 
 .tile-card.live .tile-live {
@@ -1073,8 +1075,8 @@ a.button:hover, label.button:hover {
   visibility: hidden;
 }
 
-/* the big blue arrows on both sides (the shape of static/images/Directional_Arrow.svg,
-   drawn in the page's blue); the left one is the same arrow, mirrored */
+/* the big blue arrows on both sides (static/images/icons/arrow.svg, in the page's
+   blue); the left one is the same arrow, mirrored */
 .detail-arrow {
   padding: 0;
   border: 0;
@@ -1252,9 +1254,6 @@ dialog h3 {
 
 dialog label {
   display: block;
-}
-
-dialog label {
   color: #cdeeff;
 }
 
@@ -1586,17 +1585,17 @@ dialog[open]:has(> .dialog-body) {
   gap: 15px;
 }
 
-/* ---------- groups ---------- */
-.group-dialog {
+/* ---------- the session editor ---------- */
+.session-dialog {
   width: min(620px, 96vw);
 }
 
-.group-dialog h4 {
+.session-dialog h4 {
   margin: 16px 0 8px;
   color: #5fd2ff;
 }
 
-.group-order {
+.session-order {
   list-style: none;
   padding: 0;
   margin: 0;
@@ -1604,7 +1603,7 @@ dialog[open]:has(> .dialog-body) {
   gap: 6px;
 }
 
-.group-item {
+.session-item {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1615,14 +1614,14 @@ dialog[open]:has(> .dialog-body) {
   transition: transform 0.15s;
 }
 
-.group-item.dragging {
+.session-item.dragging {
   position: relative;
   z-index: 1;
   transition: none;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
 }
 
-.group-item img {
+.session-item img {
   width: 64px;
   height: 36px;
   object-fit: cover;
@@ -1630,7 +1629,7 @@ dialog[open]:has(> .dialog-body) {
   flex: none;
 }
 
-.group-item-name {
+.session-item-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -1638,17 +1637,17 @@ dialog[open]:has(> .dialog-body) {
   white-space: nowrap;
 }
 
-.group-item button {
+.session-item button {
   padding: 6px 10px;
 }
 
 /* the rune cross */
-.remove-from-group {
+.remove-from-session {
   display: grid;
   place-items: center;
 }
 
-.remove-from-group svg {
+.remove-from-session svg {
   display: block;
   width: 20px;
   height: 20px;
@@ -1674,11 +1673,11 @@ dialog[open]:has(> .dialog-body) {
   filter: drop-shadow(0 0 4px rgba(95, 210, 255, 0.6));
 }
 
-.group-item.dragging .drag-handle {
+.session-item.dragging .drag-handle {
   cursor: grabbing;
 }
 
-.group-add {
+.session-add {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   gap: 8px;
@@ -1686,7 +1685,7 @@ dialog[open]:has(> .dialog-body) {
   overflow-y: auto;
 }
 
-.group-add-item {
+.session-add-item {
   padding: 4px;
   display: flex;
   flex-direction: column;
@@ -1695,7 +1694,7 @@ dialog[open]:has(> .dialog-body) {
   text-align: left;
 }
 
-.group-add-item img {
+.session-add-item img {
   width: 100%;
   aspect-ratio: 16/9;
   object-fit: cover;
@@ -1703,7 +1702,7 @@ dialog[open]:has(> .dialog-body) {
   display: block;
 }
 
-.group-add-name {
+.session-add-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1861,7 +1860,7 @@ body.in-session {
   width: 10px;
   height: 10px;
   margin-right: 4px;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 1.5l10.5 10.5L12 22.5 1.5 12z%22 fill=%22%23a8cc9c%22 stroke=%22%23050d18%22 stroke-width=%222.5%22/%3E%3C/svg%3E") center/contain no-repeat;
+  background: url("../images/icons/live.svg") center/contain no-repeat;
 }
 
 /* A saved note reads like a compendium entry: its title as a heading, the text
@@ -2135,6 +2134,7 @@ body.in-session {
 
 .fx-swap > .draw-tools[hidden] {
   display: flex !important;
+  visibility: hidden;
 }
 
 .fx-tools button {
@@ -2199,13 +2199,13 @@ body.in-session {
   width: 28px;
   height: 28px;
   background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 4l8 8-8 8-8-8z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-dasharray=%222.6 2%22/%3E%3Cpath d=%22M9.5 9.5l5 5M14.5 9.5l-5 5%22 stroke=%22%23000%22 stroke-width=%221.6%22/%3E%3C/svg%3E") center/contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 4l8 8-8 8-8-8z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-dasharray=%222.6 2%22/%3E%3Cpath d=%22M9.5 9.5l5 5M14.5 9.5l-5 5%22 stroke=%22%23000%22 stroke-width=%221.6%22/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("../images/icons/erase.svg") center/contain no-repeat;
+  mask: url("../images/icons/erase.svg") center/contain no-repeat;
 }
 
 .fx-icon.erase-area::after {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 2h12l4 4v12l-4 4H6l-4-4V6z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-dasharray=%222.6 2%22/%3E%3Cpath d=%22M8 6l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M16 6l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M8 14l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M16 14l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 2h12l4 4v12l-4 4H6l-4-4V6z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-dasharray=%222.6 2%22/%3E%3Cpath d=%22M8 6l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M16 6l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M8 14l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3Cpath d=%22M16 14l2 2-2 2-2-2z%22 fill=%22%23000%22/%3E%3C/svg%3E");
+  -webkit-mask-image: url("../images/icons/erase-area.svg");
+  mask-image: url("../images/icons/erase-area.svg");
 }
 
 .fx-stage {

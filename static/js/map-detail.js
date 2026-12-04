@@ -1,4 +1,4 @@
-import { $, parseTags } from './util.js';
+import { $, parseTags, screenUrl, thumbUrl } from './util.js';
 import { openPreview } from './preview.js';
 import { editMap } from './edit.js';
 import { deleteMap } from './delete.js';
@@ -22,7 +22,7 @@ let index = -1; // the open map's place in `cards`, or -1 while the tiles show
 function render() {
   const card = cards[index];
   $('map-detail-title').textContent = `${card.dataset.number} ${card.dataset.name}`;
-  $('map-detail-image').querySelector('img').src = '/thumbs/' + card.dataset.id;
+  $('map-detail-image').querySelector('img').src = thumbUrl(card.dataset.id);
 
   const tags = parseTags(card.dataset.tags);
   $('map-detail-tags').replaceChildren(...tags.map(tag => {
@@ -83,7 +83,7 @@ $('map-detail-image').addEventListener('click', () => {
   const card = cards[index];
   const img = new Image();
   img.alt = card.dataset.name;
-  img.src = '/screen/' + card.dataset.id;
+  img.src = screenUrl(card.dataset.id, card.dataset.grid);
   openPreview(card.dataset.name, img, card.dataset.id);
 });
 

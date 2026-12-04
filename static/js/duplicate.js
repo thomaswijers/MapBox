@@ -1,4 +1,4 @@
-import { $ } from './util.js';
+import { $, thumbUrl } from './util.js';
 import { waitForChoice } from './dialogs.js';
 
 const dialog = $('duplicate-dialog');
@@ -14,7 +14,7 @@ const existingImage = $('duplicate-existing');
 export async function askDuplicate(name, existing, preview) {
   text.textContent = `"${name}" looks the same as "${existing.name}", which is already saved.`;
   newView.replaceChildren(preview);
-  existingImage.src = '/thumbs/' + existing.id;
+  existingImage.src = thumbUrl(existing.id);
   existingImage.alt = existing.name;
   return await waitForChoice(dialog) === 'upload';
 }

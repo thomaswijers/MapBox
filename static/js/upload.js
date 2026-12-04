@@ -5,6 +5,7 @@ import { openCrop } from './crop.js';
 import { renderScreen } from './screen-preview.js';
 import { openPreview } from './preview.js';
 import { askDuplicate } from './duplicate.js';
+import { askForPin } from './pin.js';
 
 const THUMB_PX = 360; // drawn this wide (times the pixel ratio); CSS shrinks it to fit
 
@@ -104,7 +105,6 @@ function removeItem(item) {
 
 function updateUploadButton() {
   uploadButton.hidden = queue.length === 0;
-  $('pending-hint').hidden = queue.length === 0;
   uploadButton.textContent = `Upload ${mapCount(queue.length)}`;
 }
 
@@ -141,7 +141,16 @@ function showProgress(fraction) {
 // ---------- uploading ----------
 
 // XMLHttpRequest instead of fetch, because fetch can't report upload progress.
-function sendMap(blob, fields, onProgress) {
+// Like api.js, it asks for the PIN again when it has expired and then sends again.
+async function sendMap(blob, fields, onProgress) {
+  let res = await sendOnce(blob, fields, onProgress);
+  while (res.status === 403 && res.body.pin_required && await askForPin()) {
+    res = await sendOnce(blob, fields, onProgress);
+  }
+  return res;
+}
+
+function sendOnce(blob, fields, onProgress) {
   return new Promise(resolve => {
     const form = new FormData();
     form.append('file', blob, 'map.jpg');

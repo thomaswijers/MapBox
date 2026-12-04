@@ -1,5 +1,5 @@
-import { $, CONFIG, parseTags, withLoading } from './util.js';
-import { askConfirm } from './dialogs.js';
+import { $, CONFIG, mapUrl, parseTags, thumbUrl, withLoading } from './util.js';
+import { askConfirm, errorText, tell } from './dialogs.js';
 import { get, post } from './api.js';
 import { buildPicker } from './tag-picker.js';
 import { MAX_IMAGE_PX, renderImage, toJpeg } from './image.js';
@@ -26,7 +26,7 @@ function paintPicture() {
     imageFrame.replaceChildren(renderImage(picture.bitmap, picture.rotation, picture.crop, 640, 640));
   } else {
     const img = new Image();
-    img.src = '/thumbs/' + mapId;
+    img.src = thumbUrl(mapId);
     img.alt = '';
     imageFrame.replaceChildren(img);
   }
@@ -36,9 +36,15 @@ function paintPicture() {
 }
 
 // The full-size picture is only downloaded when it's actually being changed.
+// Resolves null if it can't be.
 async function loadPicture() {
   if (!picture) {
-    const blob = await (await get('/maps/' + mapId)).blob();
+    const res = await get(mapUrl(mapId));
+    if (!res?.ok) {
+      await tell('Could not load the picture', await errorText(res));
+      return null;
+    }
+    const blob = await res.blob();
     picture = { bitmap: await createImageBitmap(blob), rotation: 0, crop: null };
   }
   return picture;
@@ -46,6 +52,7 @@ async function loadPicture() {
 
 async function rotate(degrees) {
   const p = await loadPicture();
+  if (!p) return;
   p.rotation = (p.rotation + degrees) % 360;
   p.crop = null; // the old crop doesn't fit the turned picture
   paintPicture();
@@ -69,6 +76,7 @@ $('edit-rot-l').addEventListener('click', () => rotate(270));
 $('edit-rot-r').addEventListener('click', () => rotate(90));
 cropButton.addEventListener('click', async () => {
   const p = await loadPicture();
+  if (!p) return;
   const crop = await openCrop(p.bitmap, p.rotation, p.crop);
   if (crop !== undefined) {
     p.crop = crop;
@@ -103,6 +111,10 @@ form.addEventListener('submit', async e => {
     danger: true,
   })) return;
   const res = await withLoading(saveButton, 'Saving...', save);
-  if (res?.ok) location.reload();
-  else $('edit-error').hidden = false;
+  if (res?.ok) {
+    location.reload();
+    return;
+  }
+  $('edit-error').textContent = await errorText(res);
+  $('edit-error').hidden = false;
 });

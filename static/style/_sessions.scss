@@ -1,18 +1,18 @@
 // The Sessions tab: the session editor and the bar at the bottom while a session plays.
 @use 'variables' as *;
 
-/* ---------- groups ---------- */
+/* ---------- the session editor ---------- */
 
-.group-dialog {
+.session-dialog {
   width: min(620px, 96vw);
 }
 
-.group-dialog h4 {
+.session-dialog h4 {
   margin: 16px 0 8px;
   color: $cyan;
 }
 
-.group-order {
+.session-order {
   list-style: none;
   padding: 0;
   margin: 0;
@@ -20,7 +20,7 @@
   gap: 6px;
 }
 
-.group-item {
+.session-item {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -31,14 +31,14 @@
   transition: transform 0.15s;
 }
 
-.group-item.dragging {
+.session-item.dragging {
   position: relative;
   z-index: 1;
   transition: none;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
 }
 
-.group-item img {
+.session-item img {
   width: 64px;
   height: 36px;
   object-fit: cover;
@@ -46,7 +46,7 @@
   flex: none;
 }
 
-.group-item-name {
+.session-item-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -54,17 +54,17 @@
   white-space: nowrap;
 }
 
-.group-item button {
+.session-item button {
   padding: 6px 10px;
 }
 
 /* the rune cross */
-.remove-from-group {
+.remove-from-session {
   display: grid;
   place-items: center;
 }
 
-.remove-from-group svg {
+.remove-from-session svg {
   display: block;
   width: 20px;
   height: 20px;
@@ -90,11 +90,11 @@
   filter: drop-shadow(0 0 4px rgba($cyan, 0.6));
 }
 
-.group-item.dragging .drag-handle {
+.session-item.dragging .drag-handle {
   cursor: grabbing;
 }
 
-.group-add {
+.session-add {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   gap: 8px;
@@ -102,7 +102,7 @@
   overflow-y: auto;
 }
 
-.group-add-item {
+.session-add-item {
   padding: 4px;
   display: flex;
   flex-direction: column;
@@ -111,7 +111,7 @@
   text-align: left;
 }
 
-.group-add-item img {
+.session-add-item img {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
@@ -119,7 +119,7 @@
   display: block;
 }
 
-.group-add-name {
+.session-add-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

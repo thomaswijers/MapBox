@@ -21,7 +21,8 @@ form.addEventListener('submit', async e => {
   }
   submit.disabled = false;
   submit.textContent = 'Unlock';
-  error.textContent = res ? 'Wrong PIN, try again.' : 'Could not reach the Sheikah Slate.';
+  const message = res && (await res.json().catch(() => ({}))).message;
+  error.textContent = res ? message || 'Wrong PIN, try again.' : 'Could not reach the Sheikah Slate.';
   error.hidden = false;
   input.value = '';
   input.focus();

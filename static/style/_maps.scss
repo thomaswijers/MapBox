@@ -128,8 +128,8 @@
   margin-right: 0.35em;
   vertical-align: -0.12em;
   background: $accent;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M3 12.5L5.5 10l4 4L18.5 5 21 7.5 9.5 19z%22/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M3 12.5L5.5 10l4 4L18.5 5 21 7.5 9.5 19z%22/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url('../images/icons/done.svg') center / contain no-repeat;
+  mask: url('../images/icons/done.svg') center / contain no-repeat;
   filter: drop-shadow(0 0 3px rgba($accent, 0.6));
 }
 
@@ -250,11 +250,7 @@
 }
 
 .tags a.on {
-  border-color: $cyan;
-  background: $cyan;
-  color: $bg;
-  @include no-glow;
-  box-shadow: $label-glow;
+  @include chip-on;
 }
 
 .sort {

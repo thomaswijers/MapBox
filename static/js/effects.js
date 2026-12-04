@@ -1,4 +1,4 @@
-import { $, CONFIG, withLoading } from './util.js';
+import { $, CONFIG, mapName, screenUrl, withLoading } from './util.js';
 import { askConfirm, errorText, tell, waitForChoice } from './dialogs.js';
 import { drawGrid, gridLines } from './screen-preview.js';
 import { get, postJson } from './api.js';
@@ -9,9 +9,9 @@ import {
 
 // The Effects tab: paint fog, fire, ... on the grid squares of the map on screen,
 // or switch to Draw (drawing.js) to draw lines over it. Changes stay on the phone
-// until Save effects / Save drawing; then the Sheikah Slate redraws once.
+// until their Save button is tapped; then the Sheikah Slate redraws once.
 // Squares are "col,row" from the map's top-left corner, as in effects.py.
-const MAX_PER_SQUARE = 2;
+const MAX_PER_SQUARE = CONFIG.maxEffectsPerSquare;
 const ERASE_SQUARE = 'erase';
 const ERASE_AREA = 'erase-area';
 
@@ -29,6 +29,7 @@ let stroke = null;    // during a drag: {squares already done, last pointer posi
 let onScreen = CONFIG.current; // the map the Sheikah Slate shows now
 let mode = 'effects';          // 'effects' or 'draw'
 let drawingPointer = null;     // the pointer drawing a line right now
+let loading = null;            // the map id being loaded; an older load that ends later is ignored
 
 const copy = value => JSON.parse(JSON.stringify(value));
 const rgba = ([r, g, b, a]) => `rgba(${r}, ${g}, ${b}, ${a / 255})`;
@@ -74,6 +75,7 @@ selectTool(tool);
 // ---------- loading the map ----------
 
 async function load(mapId) {
+  loading = mapId;
   $('fx-none').hidden = Boolean(mapId);
   $('fx-editor').hidden = !mapId;
   $('fx-elsewhere').hidden = true;
@@ -81,9 +83,10 @@ async function load(mapId) {
     map = null;
     return;
   }
-  $('fx-map-name').textContent = CONFIG.maps.find(m => m.id === mapId)?.name || 'this map';
+  $('fx-map-name').textContent = mapName(mapId) || 'this map';
   $('fx-loading').hidden = false;
   const res = await get('/effects/' + mapId);
+  if (loading !== mapId) return;
   if (!res?.ok) {
     $('fx-loading').hidden = true;
     await tell('Could not load the effects', await errorText(res));
@@ -91,8 +94,9 @@ async function load(mapId) {
   }
   const data = await res.json();
   const image = new Image();
-  image.src = `/screen/${mapId}?grid=none`;
+  image.src = screenUrl(mapId, 'none');
   await image.decode().catch(() => {});
+  if (loading !== mapId) return;
   map = { id: mapId, rect: data.rect, size: data.size, grid: data.grid };
   background = image;
   saved = data.effects;

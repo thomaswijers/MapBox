@@ -32,5 +32,5 @@ for (const tab of tabs) {
   });
 }
 
-const fromAddress = location.hash === '#groups' ? 'sessions' : location.hash.slice(1); // #groups: from before the rename
+const fromAddress = location.hash.slice(1);
 openTab(tabs.some(t => t.dataset.tab === fromAddress) ? fromAddress : 'maps');

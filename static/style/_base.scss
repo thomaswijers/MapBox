@@ -1,9 +1,8 @@
-// The page itself: colours, text, buttons, form fields, compendium headings,
-// prompts, the header and the tab bar.
+// The page itself: the slate background, text, form fields, compendium headings,
+// spinners and section titles. Buttons are in _buttons.scss, the header and tabs in _header.scss.
 @use 'variables' as *;
 
 /* ---------- base ---------- */
-
 
 * {
   box-sizing: border-box;
@@ -19,16 +18,12 @@ html {
   display: none !important;
 }
 
-/* The slate: navy with a faint pattern of rings, drawn in CSS so the Pi sends no image. */
+/* The slate: navy with its faint texture. */
 body {
   margin: 0;
   min-height: 100vh;
   background-color: $bg;
   background-image: url('../images/Background_Texture.jpg');
-  // background-image:
-  //   radial-gradient(circle at 30% 30%, transparent 5px, rgba($cyan, 0.05) 6px, transparent 7px),
-  //   radial-gradient(circle at 70% 70%, transparent 9px, rgba($cyan, 0.04) 10px, transparent 11px),
-  //   radial-gradient(ellipse at 50% 0%, rgba($cyan-dim, 0.12), transparent 60%);
   background-attachment: fixed;
   color: $text;
   font-family: $text-font;
@@ -92,23 +87,6 @@ header, main {
   padding: 16px;
 }
 
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid $line;
-}
-
-h1 {
-  margin: 0;
-  color: $frame-light;
-  font-weight: normal;
-  letter-spacing: 0.06em;
-  text-shadow: $title-glow;
-}
-
 h2, h3, h4 {
   font-weight: normal;
 }
@@ -145,69 +123,6 @@ input, select, textarea {
   font-style: normal;
 }
 
-/* ---------- buttons ---------- */
-
-button {
-  padding: 10px 14px;
-  border: 1px solid $line;
-  border-radius: 4px;
-  background: rgba($card, 0.8);
-  color: $cyan;
-  cursor: pointer;
-  transition: box-shadow 0.15s, border-color 0.15s;
-}
-
-button:hover:not(:disabled) {
-  border-color: $cyan;
-  box-shadow: $glow;
-}
-
-/* The main action glows sage like the slate's own lights: a sage frame and text
-   on a faint sage tint, instead of a solid block of colour. */
-button.primary {
-  border-color: rgba($accent, 0.8);
-  background: rgba($accent, 0.12);
-  color: $accent;
-  @include sage-glow;
-  box-shadow: inset 0 0 12px rgba($accent, 0.15);
-}
-
-button.primary:hover:not(:disabled) {
-  border-color: $accent;
-  box-shadow: 0 0 10px rgba($accent, 0.5), inset 0 0 12px rgba($accent, 0.2);
-}
-
-/* Deleting glows terracotta the same way. */
-button.danger {
-  border-color: rgba($error-text, 0.7);
-  background: rgba($danger, 0.15);
-  color: $error-text;
-  @include danger-glow;
-  box-shadow: inset 0 0 12px rgba($danger, 0.2);
-}
-
-button.danger:hover:not(:disabled) {
-  border-color: $error-text;
-  box-shadow: 0 0 10px rgba($danger, 0.6), inset 0 0 12px rgba($danger, 0.25);
-}
-
-button.ghost {
-  background: transparent;
-}
-
-/* e.g. a note is on screen */
-button.ghost.active {
-  border-color: $accent;
-  background: rgba($accent, 0.15);
-  color: $accent;
-  @include sage-glow;
-}
-
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
 /* Fields are a line to write on, like the slate's text. */
 input[type="text"], input[type="search"], input[type="password"], select, textarea {
   padding: 10px;
@@ -222,7 +137,7 @@ input[type="text"], input[type="search"], input[type="password"], select, textar
 select {
   appearance: none;
   padding-right: 34px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%235fd2ff%22 transform=%22translate%2812 12%29 rotate%2890%29 scale%280.17%29 translate%28-20.5 -50.5%29%22 d=%22M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z%22/%3E%3C/svg%3E");
+  background-image: url('../images/icons/dropdown.svg');
   background-repeat: no-repeat;
   background-position: right 10px center;
   background-size: 16px 16px;
@@ -245,12 +160,12 @@ input[type="checkbox"] {
   width: 22px;
   height: 22px;
   margin: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 2h12l4 4v12l-4 4H6l-4-4V6z%22 fill=%22rgba%2815%2C33%2C56%2C0.8%29%22 stroke=%22%235fd2ff%22 stroke-width=%221.6%22/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url('../images/icons/checkbox.svg') center / contain no-repeat;
   cursor: pointer;
 }
 
 input[type="checkbox"]:checked {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 2h12l4 4v12l-4 4H6l-4-4V6z%22 fill=%22rgba%2815%2C33%2C56%2C0.8%29%22 stroke=%22%235fd2ff%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M12 6.5l5.5 5.5-5.5 5.5-5.5-5.5z%22 fill=%22%235fd2ff%22/%3E%3C/svg%3E");
+  background-image: url('../images/icons/checkbox-ticked.svg');
   filter: drop-shadow(0 0 4px rgba($cyan, 0.5));
 }
 
@@ -267,7 +182,7 @@ input[type="range"]::-webkit-slider-thumb {
   width: 24px;
   height: 24px;
   border: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2l10 10-10 10-10-10z%22 fill=%22%235fd2ff%22/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url('../images/icons/slider-handle.svg') center / contain no-repeat;
   filter: drop-shadow(0 0 4px rgba($cyan, 0.6));
 }
 
@@ -275,7 +190,7 @@ input[type="range"]::-moz-range-thumb {
   width: 24px;
   height: 24px;
   border: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2l10 10-10 10-10-10z%22 fill=%22%235fd2ff%22/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url('../images/icons/slider-handle.svg') center / contain no-repeat;
 }
 
 ::placeholder {
@@ -330,82 +245,6 @@ input[type="range"]::-moz-range-thumb {
     linear-gradient($cyan-dim, $cyan-dim) left center / calc(100% - 13px) 1px no-repeat;
 }
 
-/* ---------- prompts: Back (B)  Show (A) ---------- */
-
-/* Buttons in a prompt row read like the slate's button hints: the word and a
-   round key. Which key follows from the button (or its data-key). */
-.prompts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px 18px;
-}
-
-/* Phones: a little closer together, so all four fit on one row */
-@media (max-width: 600px) {
-  .prompts {
-    gap: 4px 12px;
-  }
-}
-
-.prompts button, .prompts .button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 2px;
-  border: 0;
-  background: none;
-  color: $cyan;
-  box-shadow: none;
-}
-
-.prompts button:hover:not(:disabled) {
-  box-shadow: none;
-  filter: brightness(1.25); // brighter, keeping its own glow colour
-}
-
-.prompts button::after {
-  content: attr(data-key);
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: $cyan-dim;
-  color: $bg;
-  @include no-glow;
-  box-shadow: $label-glow;
-  font-family: sans-serif;
-  font-size: 0.75rem;
-  text-transform: none;
-}
-
-.prompts button:not([data-key])::after {
-  content: none;
-}
-
-.prompts button.primary {
-  color: $accent;
-  @include sage-glow;
-}
-
-.prompts button.primary::after {
-  background: $accent;
-  color: $on-accent;
-  box-shadow: $label-glow-sage;
-}
-
-.prompts button.danger, .prompts button.danger-text {
-  color: $error-text;
-  @include danger-glow;
-}
-
-.prompts button.danger::after, .prompts button.danger-text::after {
-  background: $danger;
-  color: $text;
-  box-shadow: $label-glow-danger;
-}
-
 /* ---------- spinners ---------- */
 
 @keyframes spin {
@@ -417,23 +256,6 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
-/* icons inside a button, next to its text */
-.icon {
-  width: 1.1em;
-  height: 1.1em;
-  margin-right: 0.4em;
-  vertical-align: -0.2em;
-}
-
-.icon.after {
-  margin: 0 0 0 0.4em;
-}
-
-/* a button with only an icon: no gap for text, so it sits in the middle */
-.icon.alone {
-  margin: 0;
-}
-
 .spin {
   width: 28px;
   height: 28px;
@@ -441,105 +263,6 @@ input[type="range"]::-moz-range-thumb {
   border-top-color: $cyan;
   border-radius: 0; // a turning rune diamond
   animation: spin 1s linear infinite;
-}
-
-button.loading {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-button.loading::before {
-  content: "";
-  width: 14px;
-  height: 14px;
-  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
-  border-top-color: currentColor;
-  border-radius: 0; // a turning rune diamond
-  animation: spin 1s linear infinite;
-}
-
-button.loading:disabled {
-  opacity: 1;
-  cursor: progress;
-}
-
-/* ---------- header, sections, links styled as buttons ---------- */
-
-.header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.header-actions button {
-  padding: 6px 12px;
-}
-
-#settings-btn .icon {
-  width: 1.2em;
-  height: 1.2em;
-}
-
-/* Phones: the title on one line with the settings gear beside it, and Blank screen
-   and Welcome screen as two equal buttons under it. */
-@media (max-width: 600px) {
-  header {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px 8px;
-  }
-
-  h1 {
-    grid-area: 1 / 1 / 2 / 3;
-    padding-right: 48px; // room for the gear
-    font-size: 1.45rem;
-    white-space: nowrap;
-  }
-
-  .header-actions {
-    display: contents;
-  }
-
-  #settings-btn {
-    grid-area: 1 / 2;
-    justify-self: end;
-    padding: 6px 8px;
-  }
-
-  #settings-btn .icon {
-    margin: 0;
-  }
-
-  #settings-btn .button-text {
-    display: none;
-  }
-
-  #blank-form {
-    grid-area: 2 / 1;
-  }
-
-  #welcome-form {
-    grid-area: 2 / 2;
-  }
-
-  #blank-form button, #welcome-form button {
-    width: 100%;
-  }
-}
-
-/* a small square button with only an icon (Undo, Redo) */
-button.icon-button {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 46px;
-  padding: 0;
-}
-
-button.icon-button svg {
-  width: 22px;
-  height: 22px;
 }
 
 /* the title on the left, its button on the right (on its own when the title is hidden) */
@@ -567,126 +290,4 @@ button.icon-button svg {
   height: 1px;
   opacity: 0;
   overflow: hidden;
-}
-
-a.button, label.button {
-  white-space: nowrap;
-  display: inline-block;
-  cursor: pointer;
-  padding: 10px 14px;
-  border: 1px solid $line;
-  border-radius: 4px;
-  background: rgba($card, 0.8);
-  color: $cyan;
-  text-decoration: none;
-  text-align: center;
-}
-
-a.button:hover, label.button:hover {
-  border-color: $cyan;
-  box-shadow: $glow;
-}
-
-/* ---------- tab bar, like the compendium's categories ---------- */
-
-/* The open tab's name above, an icon per tab with dots for how many things it
-   holds, and a slider line under the open one (--tab is set in tabs.js). */
-.tab-name {
-  margin: 4px 0 6px;
-  text-align: center;
-  color: $cyan;
-  font-size: 1rem;
-}
-
-.tabs {
-  --tab: 0;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  max-width: 420px;
-  margin: 0 auto 22px;
-  border-bottom: 1px solid $line;
-}
-
-.tabs::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 25%;
-  height: 3px;
-  border-radius: 2px;
-  background: $cyan;
-  box-shadow: $glow;
-  transform: translateX(calc(var(--tab) * 100%));
-  transition: transform 0.2s;
-}
-
-.tabs button {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 0 10px;
-  border: 0;
-  background: none;
-  color: #3d79a3;
-  box-shadow: none;
-}
-
-.tabs button:hover:not(:disabled) {
-  box-shadow: none;
-  color: $text-dim;
-}
-
-.tabs button[aria-selected="true"] {
-  color: $cyan;
-  filter: drop-shadow(0 0 6px rgba($cyan, 0.6));
-}
-
-.tabs svg {
-  width: 36px;
-  height: 36px;
-}
-
-.tab-dots {
-  min-height: 10px;
-  font-family: sans-serif;
-  font-size: 0.5rem; // small diamonds
-  letter-spacing: 3px;
-  line-height: 10px;
-}
-
-/* a sage dot: something of this tab is on the Sheikah Slate (a note) */
-.tabs button.live::after {
-  content: "";
-  position: absolute;
-  top: 14px;
-  right: calc(50% - 26px);
-  width: 10px;
-  height: 10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 1.5l10.5 10.5L12 22.5 1.5 12z%22 fill=%22%23a8cc9c%22 stroke=%22%23050d18%22 stroke-width=%222.5%22/%3E%3C/svg%3E") center / contain no-repeat; // a sage diamond
-}
-
-/* ---------- tag buttons ---------- */
-
-.picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.picker button {
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-}
-
-.picker button.on {
-  border-color: $cyan;
-  background: $cyan;
-  color: $bg;
-  @include no-glow;
-  box-shadow: $label-glow;
 }

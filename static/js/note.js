@@ -1,4 +1,4 @@
-import { $, CONFIG, withLoading } from './util.js';
+import { $, CONFIG, thumbUrl, withLoading } from './util.js';
 import { confirmDelete, errorText, tell } from './dialogs.js';
 import { postJson } from './api.js';
 import { current, removeOverlay, setOverlay } from './overlays.js';
@@ -25,7 +25,6 @@ let saved = [...CONFIG.notes];
 let editingId = null; // the saved note open in the popup, or null for a new one
 let side = 'right';
 
-const sideOf = note => note?.side || (note?.corner?.endsWith('left') ? 'left' : 'right');
 const liveId = () => current[NAME]?.id || null;
 const toOverlay = note => ({
   type: 'note', id: note.id, title: note.title, text: note.text, side: note.side, show_title: note.show_title !== false,
@@ -103,7 +102,7 @@ function openEditor(note) {
   titleInput.value = note?.title || '';
   $('note-show-title').checked = note?.show_title !== false;
   textInput.value = note?.text || '';
-  setSide(note ? sideOf(note) : side);
+  setSide(note?.side ?? side);
   $('note-live-hint').hidden = !note || note.id !== liveId();
   error.hidden = true;
   dialog.showModal();
@@ -136,7 +135,7 @@ new ResizeObserver(() => {
 }).observe(screenBox);
 
 function showMapBehindPreview(mapId) {
-  screenBox.style.backgroundImage = mapId ? `url("/thumbs/${mapId}")` : '';
+  screenBox.style.backgroundImage = mapId ? `url("${thumbUrl(mapId)}")` : '';
 }
 
 document.addEventListener('screenchange', e => showMapBehindPreview(e.detail));

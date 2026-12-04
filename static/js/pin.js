@@ -1,4 +1,5 @@
 import { $, withLoading } from './util.js';
+import { errorText } from './dialogs.js';
 
 // The PIN popup, for when the PIN expires while the page is open (see api.js).
 const dialog = $('pin-dialog');
@@ -29,7 +30,7 @@ form.addEventListener('submit', async e => {
     dialog.close();
     return;
   }
-  error.textContent = res ? 'Wrong PIN, try again.' : 'Could not reach the Sheikah Slate.';
+  error.textContent = await errorText(res);
   error.hidden = false;
   input.value = '';
   input.focus();
