@@ -10,7 +10,7 @@ trap 'rm -f "$DEBUG_CONF"; systemctl restart dnsmasq' EXIT
 
 echo "=================================================================="
 echo "  On the phone: turn Wi-Fi off and on again (mobile data stays ON)"
-echo "  so it rejoins D&D Sheikah Map Tool. Watching for 60 seconds..."
+echo "  so it rejoins the Sheikah slate Wi-Fi. Watching for 60 seconds..."
 echo "=================================================================="
 timeout 60 journalctl -f -n 0 --no-pager -u dnsmasq -u mapbox -u hostapd \
   | grep --line-buffered -E 'query\[A\] (connectivity|www\.google|clients|captive)|DHCPACK|AP-STA|10\.42\.0\.[0-9]+ - -' \

@@ -32,8 +32,8 @@ rfkill unblock wifi || true
 # 3. Name and password; Enter keeps the current ones.
 OLD_SSID=$(sed -n 's/^ssid=//p' "$HOSTAPD_CONF" 2>/dev/null || true)
 OLD_PSK=$(sed -n 's/^wpa_passphrase=//p' "$HOSTAPD_CONF" 2>/dev/null || true)
-read -r -p "Wi-Fi name [${OLD_SSID:-D&D Sheikah Map Tool}]: " SSID
-SSID=${SSID:-${OLD_SSID:-D&D Sheikah Map Tool}}
+read -r -p "Wi-Fi name [${OLD_SSID:-Sheikah slate}]: " SSID
+SSID=${SSID:-${OLD_SSID:-Sheikah slate}}
 while true; do
   read -r -p "Wi-Fi password, 8-63 characters, shown${OLD_PSK:+ [Enter keeps the current one]}: " PSK
   PSK=${PSK:-$OLD_PSK}
