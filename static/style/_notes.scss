@@ -240,3 +240,15 @@
   height: 18px;
   accent-color: $cyan;
 }
+
+/* Phones: Left and Right on one line, the little screen under them, full width */
+@media (max-width: 520px) {
+  .note-side-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .note-screen {
+    width: 100%;
+  }
+}

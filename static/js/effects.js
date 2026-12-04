@@ -238,7 +238,7 @@ const hasChanges = () => JSON.stringify(effects) !== JSON.stringify(saved);
 function updateButtons() {
   const changed = hasChanges();
   $('fx-unsaved').hidden = !changed;
-  $('fx-undo').hidden = !changed;
+  $('fx-undo').disabled = !changed;
   saveButton.disabled = !changed;
   $('fx-clear').disabled = Object.keys(effects).length === 0;
 }
@@ -383,7 +383,7 @@ $('fx-undo').addEventListener('click', () => {
 $('fx-clear').addEventListener('click', async () => {
   const ok = await askConfirm({
     title: 'Clear all effects?',
-    text: 'Removes every effect from this map. The Sheikah Slate changes when you tap Save effects.',
+    text: 'Removes every effect from this map. The Sheikah Slate changes when you tap Save.',
     confirm: 'Clear all',
     danger: true,
   });

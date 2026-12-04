@@ -48,6 +48,7 @@ save("next", svg_after('id="session-next"'))
 save("rotate-left", svg_after('id="edit-rot-l"'))
 save("rotate-right", svg_after('id="edit-rot-r"'))
 save("add", svg_after('id="new-group"'))
+save("settings", svg_after('id="settings-btn"'))
 save("pen", svg_after('class="fx-icon pen"'))
 save("lock", svg_after('<svg class="lock-icon"', lock_page))
 right = svg_after('id="map-next"').replace("<path ", '<path fill="currentColor" ', 1)  # the page colours it by CSS

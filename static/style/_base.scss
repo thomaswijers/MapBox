@@ -341,6 +341,13 @@ input[type="range"]::-moz-range-thumb {
   gap: 4px 18px;
 }
 
+/* Phones: a little closer together, so all four fit on one row */
+@media (max-width: 600px) {
+  .prompts {
+    gap: 4px 12px;
+  }
+}
+
 .prompts button, .prompts .button {
   display: inline-flex;
   align-items: center;
@@ -469,11 +476,82 @@ button.loading:disabled {
   padding: 6px 12px;
 }
 
+#settings-btn .icon {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* Phones: the title on one line with the settings gear beside it, and Blank screen
+   and Welcome screen as two equal buttons under it. */
+@media (max-width: 600px) {
+  header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 8px;
+  }
+
+  h1 {
+    grid-area: 1 / 1 / 2 / 3;
+    padding-right: 48px; // room for the gear
+    font-size: 1.45rem;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    display: contents;
+  }
+
+  #settings-btn {
+    grid-area: 1 / 2;
+    justify-self: end;
+    padding: 6px 8px;
+  }
+
+  #settings-btn .icon {
+    margin: 0;
+  }
+
+  #settings-btn .button-text {
+    display: none;
+  }
+
+  #blank-form {
+    grid-area: 2 / 1;
+  }
+
+  #welcome-form {
+    grid-area: 2 / 2;
+  }
+
+  #blank-form button, #welcome-form button {
+    width: 100%;
+  }
+}
+
+/* a small square button with only an icon (Undo, Redo) */
+button.icon-button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+}
+
+button.icon-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* the title on the left, its button on the right (on its own when the title is hidden) */
 .section-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+}
+
+.section-head:has(> h2.visually-hidden) {
+  justify-content: flex-end;
 }
 
 .section-head h2 {

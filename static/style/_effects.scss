@@ -6,16 +6,36 @@
 /* The map's name on the left, the Effects / Draw switch on the right. */
 .fx-top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
   margin-bottom: 14px;
 }
 
+/* the name, cut short if it's long, so the switch always stays beside it */
 .fx-head {
-  margin: 0;
+  flex: 1;
+  min-width: 0;
   font-size: 1.05rem;
+}
+
+.fx-head p {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* a small line under the name; keeps its space when hidden so nothing moves */
+.fx-head .fx-elsewhere {
+  color: $accent-2;
+  font-size: 0.8rem;
+  @include peach-glow;
+}
+
+.fx-head .fx-elsewhere[hidden] {
+  display: block !important;
+  visibility: hidden;
 }
 
 .fx-head b {
@@ -34,15 +54,17 @@
   text-shadow: $title-glow;
 }
 
+/* one row, however many tools: on a narrow phone the squares shrink a little */
 .fx-tools {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
   gap: 4px;
   margin-bottom: 16px;
 }
 
 .fx-tools button {
+  flex: 0 1 48px;
+  min-width: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -58,8 +80,8 @@
 .fx-icon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 100%;
+  aspect-ratio: 1;
   border: 2px solid #050d18;
   background-color: $card;
   color: $cyan;
@@ -138,19 +160,33 @@
   display: none;
 }
 
+/* "Unsaved changes" on its own line, then one row of buttons: the small icon
+   buttons, Clear, and Save filling the rest */
 .fx-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
   margin-top: 12px;
 }
 
 .fx-unsaved {
-  margin-right: auto;
+  margin: 0 0 8px;
   color: $accent-2;
+  text-align: right;
   @include peach-glow;
+}
+
+.fx-unsaved[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+
+.fx-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.fx-buttons .grow {
+  flex: 1;
+  max-width: 220px;
+  margin-left: auto;
 }
 
 /* ---------- Effects or Draw ---------- */

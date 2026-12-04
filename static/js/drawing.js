@@ -165,7 +165,7 @@ $('draw-redo').addEventListener('click', () => {
 $('draw-clear').addEventListener('click', async () => {
   const ok = await askConfirm({
     title: 'Clear the drawing?',
-    text: 'Removes every line from this map. Undo brings it back; the Sheikah Slate changes when you tap Save drawing.',
+    text: 'Removes every line from this map. Undo brings it back; the Sheikah Slate changes when you tap Save.',
     confirm: 'Clear drawing',
     danger: true,
   });

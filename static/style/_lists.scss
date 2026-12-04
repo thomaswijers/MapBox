@@ -40,6 +40,9 @@
   left: 8px;
   bottom: 5px;
   color: $text;
+  padding: 0 6px;
+  border-radius: 2px;
+  background: rgba(#050d18, 0.75); // readable on light maps too
   font-size: 0.85rem;
   text-shadow: 0 0 4px #000, 0 0 2px #000;
 }
@@ -67,14 +70,19 @@
   box-shadow: $glow, inset 0 0 12px rgba($cyan, 0.15);
 }
 
+/* up to two lines, then cut short */
 .tile-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   margin: 6px 0 0;
   overflow: hidden;
+  overflow-wrap: anywhere; // names like I_CAN_DO_THIS have no spaces to break at
   font-size: 0.85rem;
   font-weight: normal;
+  line-height: 1.3;
   text-align: center;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   color: $text;
 }
 
@@ -111,6 +119,12 @@
 .detail-badge {
   margin: -4px 0 0;
   text-align: center;
+}
+
+/* "Playing" keeps its space when hidden, so pressing Play doesn't push the page down */
+.detail-badge .row-badge[hidden] {
+  display: inline-block !important;
+  visibility: hidden;
 }
 
 /* the big blue arrows on both sides (the shape of static/images/Directional_Arrow.svg,

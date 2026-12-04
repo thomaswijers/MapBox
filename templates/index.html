@@ -26,7 +26,7 @@
       <form id="welcome-form" method="post" action="{{ url_for('welcome') }}">
         <button class="ghost" title="Show how to join the Sheikah Slate's Wi-Fi and open this page">Welcome screen</button>
       </form>
-      <button type="button" id="settings-btn" class="ghost">Settings</button>
+      <button type="button" id="settings-btn" class="ghost" aria-label="Settings" title="Settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19.6 9.6L22.2 9.7L22.2 14.3L19.6 14.4L19.1 15.7L20.9 17.6L17.6 20.9L15.7 19.1L14.4 19.6L14.3 22.2L9.7 22.2L9.6 19.6L8.3 19.1L6.4 20.9L3.1 17.6L4.9 15.7L4.4 14.4L1.8 14.3L1.8 9.7L4.4 9.6L4.9 8.3L3.1 6.4L6.4 3.1L8.3 4.9L9.6 4.4L9.7 1.8L14.3 1.8L14.4 4.4L15.7 4.9L17.6 3.1L20.9 6.4L19.1 8.3z" /><path d="M12 8.2l3.8 3.8-3.8 3.8-3.8-3.8z" /><path d="M12 10.6l1.4 1.4-1.4 1.4-1.4-1.4z" fill="currentColor" stroke="none" /></svg><span class="button-text">Settings</span></button>
     </div>
   </header>
 
@@ -182,7 +182,7 @@
     <div id="tab-sessions" role="tabpanel" hidden>
       <div id="group-browse">
         <div class="section-head">
-          <h2>Sessions</h2>
+          <h2 class="visually-hidden">Sessions</h2>
           <button type="button" id="new-group"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z" /><path d="M12 9.8l2.2 2.2-2.2 2.2-2.2-2.2z" fill="currentColor" stroke="none" /></svg>New session</button>
         </div>
         {% if groups %}
@@ -237,7 +237,7 @@
       </section>
 
       <div class="section-head">
-        <h2>Saved notes</h2>
+        <h2 class="visually-hidden">Saved notes</h2>
         <button type="button" id="note-new"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z" /><path d="M12 9.8l2.2 2.2-2.2 2.2-2.2-2.2z" fill="currentColor" stroke="none" /></svg>New note</button>
       </div>
       <p id="saved-empty" class="hint">No saved notes yet. Tap New note to write one.</p>
@@ -249,9 +249,10 @@
         on screen.</p>
       <div id="fx-editor" hidden>
         <div class="fx-top">
-          <p class="fx-head">On <b id="fx-map-name"></b>
-            <span id="fx-elsewhere" class="hint" hidden>(not on screen any more)</span>
-          </p>
+          <div class="fx-head">
+            <p>On <b id="fx-map-name"></b></p>
+            <p id="fx-elsewhere" class="fx-elsewhere" hidden>Not on screen any more</p>
+          </div>
           <div id="fx-modes" class="fx-modes" role="tablist">
             <button type="button" role="tab" data-mode="effects" aria-selected="true">Effects</button>
             <button type="button" role="tab" data-mode="draw" aria-selected="false">Draw</button>
@@ -301,18 +302,23 @@
         <p id="draw-hint" class="hint" hidden>Draw with one finger, a pencil or the mouse. Pinch with two fingers to
           zoom in.
           The eraser only rubs out lines, never the map.</p>
+        <!-- "Unsaved changes" keeps its line even when hidden, so the buttons never move -->
         <div id="fx-bar" class="fx-bar">
-          <span id="fx-unsaved" class="fx-unsaved" hidden>Unsaved changes</span>
-          <button type="button" id="fx-undo" hidden>Undo changes</button>
-          <button type="button" id="fx-clear" class="danger">Clear all</button>
-          <button type="button" id="fx-save" class="primary" disabled>Save effects</button>
+          <p id="fx-unsaved" class="fx-unsaved" hidden>Unsaved changes</p>
+          <div class="fx-buttons">
+            <button type="button" id="fx-undo" class="icon-button" title="Undo changes" aria-label="Undo changes" disabled><svg class="icon alone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></svg></button>
+            <button type="button" id="fx-clear" class="danger">Clear all</button>
+            <button type="button" id="fx-save" class="primary grow" disabled>Save</button>
+          </div>
         </div>
         <div id="draw-bar" class="fx-bar" hidden>
-          <span id="draw-unsaved" class="fx-unsaved" hidden>Unsaved changes</span>
-          <button type="button" id="draw-undo" disabled>Undo</button>
-          <button type="button" id="draw-redo" disabled>Redo</button>
-          <button type="button" id="draw-clear" class="danger" disabled>Clear drawing</button>
-          <button type="button" id="draw-save" class="primary" disabled>Save drawing</button>
+          <p id="draw-unsaved" class="fx-unsaved" hidden>Unsaved changes</p>
+          <div class="fx-buttons">
+            <button type="button" id="draw-undo" class="icon-button" title="Undo" aria-label="Undo" disabled><svg class="icon alone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></svg></button>
+            <button type="button" id="draw-redo" class="icon-button" title="Redo" aria-label="Redo" disabled><svg class="icon alone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M8 6.5h7l3.5 3.5v5L15 18.5H9" /><path transform="translate(5.6 6.5) rotate(180) scale(0.085) translate(-20.5 -50.5)" d="M1.79757 100.516L38.9135 52.1387C40.0304 50.6829 40.0329 48.6781 38.8925 47.2406C32.3371 38.9772 10.7691 11.7708 1.93065 0.390881C1.25134 -0.483766 -0.19619 0.236218 0.0990711 1.30359L10.2046 37.8354C12.4729 46.0352 12.4729 54.6969 10.2046 62.8968L0.0403664 99.6408C-0.252583 100.7 1.12873 101.388 1.79757 100.516Z" fill="currentColor" stroke="none" /></g></svg></button>
+            <button type="button" id="draw-clear" class="danger" disabled>Clear</button>
+            <button type="button" id="draw-save" class="primary grow" disabled>Save</button>
+          </div>
         </div>
       </div>
     </div>
@@ -482,7 +488,7 @@
       <p id="fx-switch-text"></p>
       <div class="actions">
         <button value="cancel">Cancel</button>
-        <button value="discard" class="danger">Don't save</button>
+        <button value="discard" class="danger">Discard</button>
         <button value="save" class="primary">Save</button>
       </div>
     </form>
@@ -515,57 +521,58 @@
 
   <dialog id="settings-dialog" class="settings-dialog">
     <h3>Settings</h3>
+    <div class="dialog-body">
+      <section>
+        <h4>Backup</h4>
+        <div class="row">
+          <a class="button" href="{{ url_for('download_backup') }}" download>Download backup</a>
+          <label for="restore-file" id="restore-btn" class="button">Restore a backup</label>
+          <input type="file" id="restore-file" class="visually-hidden" accept=".zip,application/zip">
+        </div>
+        <p class="hint">A backup holds every map with its effects, session and saved note.</p>
+      </section>
 
-    <section>
-      <h4>Backup</h4>
-      <div class="row">
-        <a class="button" href="{{ url_for('download_backup') }}" download>Download backup</a>
-        <label for="restore-file" id="restore-btn" class="button">Restore a backup</label>
-        <input type="file" id="restore-file" class="visually-hidden" accept=".zip,application/zip">
-      </div>
-      <p class="hint">A backup holds every map with its effects, session and saved note.</p>
-    </section>
+      <section>
+        <h4>PIN</h4>
+        <p class="hint">Needed to open Sheikah Map Tool, so players can't see the maps. The default PIN is 1234.</p>
+        <form id="pin-change-form" class="row">
+          <input type="password" id="new-pin" class="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="8"
+            autocomplete="new-password" placeholder="New PIN" required>
+          <input type="password" id="new-pin-again" class="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="8"
+            autocomplete="new-password" placeholder="Repeat PIN" required>
+          <button type="submit" id="pin-change-btn">Change PIN</button>
+        </form>
+        <p id="pin-status" class="pin-status"></p>
+      </section>
 
-    <section>
-      <h4>PIN</h4>
-      <p class="hint">Needed to open Sheikah Map Tool, so players can't see the maps. The default PIN is 1234.</p>
-      <form id="pin-change-form" class="row">
-        <input type="password" id="new-pin" class="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="8"
-          autocomplete="new-password" placeholder="New PIN" required>
-        <input type="password" id="new-pin-again" class="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="8"
-          autocomplete="new-password" placeholder="Again" required>
-        <button type="submit" id="pin-change-btn">Change PIN</button>
-      </form>
-      <p id="pin-status"></p>
-    </section>
+      <section>
+        <h4>Storage</h4>
+        <div class="usage-bar{{ ' low' if storage.low }}" role="progressbar" aria-label="Memory card used"
+          aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ storage.used_pct }}">
+          <div class="usage-system" style="width: {{ '%.2f'|format(storage.system_pct) }}%"></div>
+          <div class="usage-maps" style="width: {{ '%.2f'|format(storage.maps_pct) }}%"></div>
+        </div>
+        <ul class="usage-legend">
+          <li><span class="swatch usage-system"></span>Operating system: {{ '%.1f'|format(storage.system_gb) }} GB</li>
+          <li><span class="swatch usage-maps"></span>Maps ({{ map_count }}): {{ '%.0f'|format(storage.maps_mb) }} MB</li>
+          <li><span class="swatch usage-free"></span>Free: {{ '%.1f'|format(storage.free_gb) }} GB of
+            {{ '%.1f'|format(storage.total_gb) }} GB</li>
+        </ul>
+        {% if storage.low %}<p class="error">The memory card is almost full: delete maps you no longer need.</p>{% endif
+        %}
+      </section>
 
-    <section>
-      <h4>Storage</h4>
-      <div class="usage-bar{{ ' low' if storage.low }}" role="progressbar" aria-label="Memory card used"
-        aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ storage.used_pct }}">
-        <div class="usage-system" style="width: {{ '%.2f'|format(storage.system_pct) }}%"></div>
-        <div class="usage-maps" style="width: {{ '%.2f'|format(storage.maps_pct) }}%"></div>
-      </div>
-      <ul class="usage-legend">
-        <li><span class="swatch usage-system"></span>Operating system: {{ '%.1f'|format(storage.system_gb) }} GB</li>
-        <li><span class="swatch usage-maps"></span>Maps ({{ map_count }}): {{ '%.0f'|format(storage.maps_mb) }} MB</li>
-        <li><span class="swatch usage-free"></span>Free: {{ '%.1f'|format(storage.free_gb) }} GB of
-          {{ '%.1f'|format(storage.total_gb) }} GB</li>
-      </ul>
-      {% if storage.low %}<p class="error">The memory card is almost full: delete maps you no longer need.</p>{% endif
-      %}
-    </section>
+      <section>
+        <h4>Help</h4>
+        <button type="button" id="help-btn">How to use the Sheikah Slate</button>
+      </section>
 
-    <section>
-      <h4>Help</h4>
-      <button type="button" id="help-btn">How to use the Sheikah Slate</button>
-    </section>
-
-    <section>
-      <h4>Turn off</h4>
-      <button type="button" id="shutdown-btn" class="danger">Shut down the Sheikah Slate</button>
-      <p class="hint">Always shut down before turning off the Sheikah Slate.</p>
-    </section>
+      <section>
+        <h4>Turn off</h4>
+        <button type="button" id="shutdown-btn" class="danger">Shut down the Sheikah Slate</button>
+        <p class="hint">Always shut down before turning off the Sheikah Slate.</p>
+      </section>
+    </div>
 
     <div class="actions">
       <button type="button" id="settings-close" data-close>Close</button>
@@ -608,41 +615,42 @@
 
   <dialog id="help-dialog" class="help-dialog">
     <h3>How to use the Sheikah Slate</h3>
+    <div class="dialog-body">
+      <h4>Getting started</h4>
+      <p>Turn on the Sheikah Slate and wait for it to fully boot up. Then scan the left QR code to join the Sheikah
+        Slate's Wi-Fi. Your phone then shows "Sign in to Wi-Fi network": tap it to open Sheikah Map Tool.</p>
 
-    <h4>Getting started</h4>
-    <p>Turn on the Sheikah Slate and wait for it to fully boot up. Then scan the left QR code to join the Sheikah
-      Slate's Wi-Fi. Your phone then shows "Sign in to Wi-Fi network": tap it to open Sheikah Map Tool.</p>
+      <h4>Uploading maps</h4>
+      <p>The sign-in window can't pick files. In your phone's Wi-Fi settings, choose to stay connected to
+        the Sheikah Slate's Wi-Fi even though it has no internet, scan the right QR code to access the Sheikah Map Tool.
+        You need to disconnect from the Sheikah Slate's Wi-Fi to get your internet back.</p>
+      <p>Choose files, then rotate or crop them, give them a name and tags, and pick the grid.</p>
 
-    <h4>Uploading maps</h4>
-    <p>The sign-in window can't pick files. In your phone's Wi-Fi settings, choose to stay connected to
-      the Sheikah Slate's Wi-Fi even though it has no internet, scan the right QR code to access the Sheikah Map Tool.
-      You need to disconnect from the Sheikah Slate's Wi-Fi to get your internet back.</p>
-    <p>Choose files, then rotate or crop them, give them a name and tags, and pick the grid.</p>
+      <h4>Showing maps</h4>
+      <p>Tap a map to open its page, then tap <b>Show</b>. The arrows step to the previous or next map, and tapping
+        the big picture previews exactly what the Sheikah Slate will show.</p>
+      <p><b>Blank screen</b> hides the map from the players and shows the blank-screen picture instead.
+      </p>
+      <h4>Saved notes</h4>
+      <p>The <b>Notes</b> tab puts a short text at the left or right of
+        the screens. You can save notes to be able to reuse them later. Notes will flip based on the orientation of the Sheikah Slate so all players can read them.</p>
 
-    <h4>Showing maps</h4>
-    <p>Tap a map to open its page, then tap <b>Show</b>. The arrows step to the previous or next map, and tapping
-      the big picture previews exactly what the Sheikah Slate will show.</p>
-    <p><b>Blank screen</b> hides the map from the players and shows the blank-screen picture instead.
-    </p>
-    <h4>Saved notes</h4>
-    <p>The <b>Notes</b> tab puts a short text at the left or right of
-      the screens. You can save notes to be able to reuse them later. Notes will flip based on the orientation of the Sheikah Slate so all players can read them.</p>
+      <h4>Effects</h4>
+      <p>In the <b>Effects</b> tab, pick an effect like fog or fire and tap or drag over squares of the map on screen.
+        A square can hold two effects, split diagonally. <b>Erase square</b> clears single squares, <b>Erase area</b>
+        clears one effect from all squares connected to the one you tap. Nothing changes on the Sheikah Slate until you
+        tap <b>Save</b>. Each map keeps its own effects, so they come back when you show it again.
+      </p>
+      <p>Switch to <b>Draw</b> to draw lines over the map with a finger, pencil or mouse: pick Pen or Eraser, a colour
+        and a size, and use Undo, Redo or Clear. Tap <b>Save</b> to put the drawing on the Sheikah Slate.</p>
 
-    <h4>Effects</h4>
-    <p>In the <b>Effects</b> tab, pick an effect like fog or fire and tap or drag over squares of the map on screen.
-      A square can hold two effects, split diagonally. <b>Erase square</b> clears single squares, <b>Erase area</b>
-      clears one effect from all squares connected to the one you tap. Nothing changes on the Sheikah Slate until you
-      click<b>Save effects</b>. Each map keeps its own effects, so they come back when you show it again.
-    </p>
-    <p>Switch to <b>Draw</b> to draw lines over the map with a finger, pencil or mouse: pick Pen or Eraser, a colour
-      and a size, and use Undo, Redo or Clear drawing.</p>
+      <h4>Sessions</h4>
+      <p>Put the maps for a game night in a session and drag them into order. When you open a session and click <b>Play</b>, it shows
+        the first map and a bar with Previous and Next, and a small picture of the map that comes next.</p>
 
-    <h4>Sessions</h4>
-    <p>Put the maps for a game night in a session and drag them into order. When you open a session and click <b>Play</b>, it shows
-      the first map and a bar with Previous and Next, and a small picture of the map that comes next.</p>
-
-    <h4>Turning off</h4>
-    <p>Always use Settings &rarr; <b>Shut down the Sheikah Slate</b>. Turning off the Sheikah Slate while it runs can damage the memory card.</p>
+      <h4>Turning off</h4>
+      <p>Always use Settings &rarr; <b>Shut down the Sheikah Slate</b>. Turning off the Sheikah Slate while it runs can damage the memory card.</p>
+    </div>
 
     <div class="actions">
       <button type="button" id="help-close" data-close class="primary">Got it</button>

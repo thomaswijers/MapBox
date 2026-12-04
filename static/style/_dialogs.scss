@@ -61,6 +61,28 @@ dialog .actions {
   margin-top: 16px;
 }
 
+dialog .actions button {
+  white-space: nowrap;
+}
+
+/* Long dialogs (Settings, Help): the title and the Close button stay put and only the
+   middle scrolls, so nothing slides under the corner brackets. */
+dialog[open]:has(> .dialog-body) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -8px;
+  padding: 0 8px;
+  scrollbar-width: thin;
+  scrollbar-color: $cyan-dim transparent;
+}
+
 /* ---------- preview ---------- */
 
 .preview-dialog {
@@ -247,12 +269,24 @@ dialog .actions {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  margin-top: 12px;
 
+  // plain fields like the others in the page, not the big lock-screen ones
   .pin-input {
     flex: 1;
     width: 100%;
     font-size: 1rem;
+    letter-spacing: normal;
+    text-align: left;
+    background: rgba($card, 0.8) !important;
+    border-bottom-width: 1px !important;
   }
+}
+
+/* "PIN changed." or what went wrong: its line is always there, so nothing moves */
+.pin-status {
+  min-height: 1.45em;
+  margin: 8px 0 0;
 }
 
 /* ---------- grid choice, picture editing, help ---------- */
