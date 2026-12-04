@@ -41,7 +41,7 @@ dialog label {
 }
 
 dialog label {
-  color: $text-dim;
+  color: $text;
 }
 
 dialog input[type="text"], dialog input[type="password"], dialog select, dialog textarea {
@@ -116,7 +116,7 @@ dialog .actions {
   margin-top: 6px;
   text-align: center;
   font-size: 0.85rem;
-  color: $text-dim;
+  color: $text;
 }
 
 /* ---------- crop ---------- */

@@ -33,7 +33,6 @@ body {
   color: $text;
   font-family: $text-font;
   font-style: italic;
-  text-shadow: $text-glow; // all text glows like the slate's (buttons in sage keep their own)
 
   // room for the stone strips, so the header and the last cards aren't under them
   padding-top: calc(#{$frame-top} * 0.42);
@@ -107,7 +106,7 @@ h1 {
   color: $frame-light;
   font-weight: normal;
   letter-spacing: 0.06em;
-  text-shadow: $text-glow;
+  text-shadow: $title-glow;
 }
 
 h2, h3, h4 {
@@ -128,10 +127,18 @@ h3.tile-name {
   text-transform: none;
 }
 
-// the browser turns the glow off on buttons and fields; take the page's glow
 button, input, select, textarea {
   font: inherit;
-  text-shadow: inherit;
+}
+
+// Every text glows, each at its own size (see $text-glow). Blue unless a rule
+// sets other colours.
+:root {
+  @include blue-glow;
+}
+
+*, *::before, *::after {
+  text-shadow: $text-glow;
 }
 
 input, select, textarea {
@@ -161,7 +168,7 @@ button.primary {
   border-color: rgba($accent, 0.8);
   background: rgba($accent, 0.12);
   color: $accent;
-  text-shadow: $sage-glow;
+  @include sage-glow;
   box-shadow: inset 0 0 12px rgba($accent, 0.15);
 }
 
@@ -175,7 +182,7 @@ button.danger {
   border-color: rgba($error-text, 0.7);
   background: rgba($danger, 0.15);
   color: $error-text;
-  text-shadow: $danger-glow;
+  @include danger-glow;
   box-shadow: inset 0 0 12px rgba($danger, 0.2);
 }
 
@@ -193,7 +200,7 @@ button.ghost.active {
   border-color: $accent;
   background: rgba($accent, 0.15);
   color: $accent;
-  text-shadow: $sage-glow;
+  @include sage-glow;
 }
 
 button:disabled {
@@ -226,12 +233,13 @@ input[type="range"], input[type="checkbox"] {
 }
 
 .hint {
-  color: $text-dim;
-  font-size: 0.85rem;
+  color: $text;
+  line-height: 1.45;
 }
 
 .error {
   color: $error-text;
+  @include danger-glow;
 }
 
 .check {
@@ -299,6 +307,8 @@ input[type="range"], input[type="checkbox"] {
   border-radius: 50%;
   background: $cyan-dim;
   color: $bg;
+  @include no-glow;
+  box-shadow: $label-glow;
   font-family: sans-serif;
   font-size: 0.75rem;
   text-transform: none;
@@ -310,22 +320,24 @@ input[type="range"], input[type="checkbox"] {
 
 .prompts button.primary {
   color: $accent;
-  text-shadow: $sage-glow;
+  @include sage-glow;
 }
 
 .prompts button.primary::after {
   background: $accent;
   color: $on-accent;
+  box-shadow: $label-glow-sage;
 }
 
 .prompts button.danger, .prompts button.danger-text {
   color: $error-text;
-  text-shadow: $danger-glow;
+  @include danger-glow;
 }
 
 .prompts button.danger::after, .prompts button.danger-text::after {
   background: $danger;
   color: $text;
+  box-shadow: $label-glow-danger;
 }
 
 /* ---------- spinners ---------- */
@@ -519,4 +531,6 @@ a.button:hover, label.button:hover {
   border-color: $cyan;
   background: $cyan;
   color: $bg;
+  @include no-glow;
+  box-shadow: $label-glow;
 }

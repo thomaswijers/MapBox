@@ -23,7 +23,7 @@
 .note-live-label {
   margin-bottom: 6px !important;
   font-size: 0.85rem;
-  color: $text-dim;
+  color: $text;
 }
 
 #note-live-none .live-dot {
@@ -125,6 +125,7 @@
   margin: 0;
   font-size: 0.85rem;
   color: $accent;
+  @include sage-glow;
 }
 
 .note-side-row {
@@ -147,6 +148,8 @@
   border-color: $cyan;
   background: $cyan;
   color: $bg;
+  @include no-glow;
+  box-shadow: $label-glow;
 }
 
 /* A small copy of the Sheikah Slate's screen. --s is the scale (set in note.js); the

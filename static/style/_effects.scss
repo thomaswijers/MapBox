@@ -31,7 +31,7 @@
   color: $cyan;
   font-size: 1.05rem;
   text-align: center;
-  text-shadow: $text-glow;
+  text-shadow: $title-glow;
 }
 
 .fx-tools {
@@ -148,6 +148,7 @@
 .fx-unsaved {
   margin-right: auto;
   color: $accent-2;
+  @include peach-glow;
 }
 
 /* ---------- Effects or Draw ---------- */
@@ -172,6 +173,8 @@
 .fx-modes button[aria-selected="true"] {
   background: $cyan-dim;
   color: $bg;
+  @include no-glow;
+  box-shadow: $label-glow;
 }
 
 /* ---------- Draw tools ---------- */

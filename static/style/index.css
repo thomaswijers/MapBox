@@ -51,7 +51,6 @@ body {
   color: #cdeeff;
   font-family: "Roboto", sans-serif;
   font-style: italic;
-  text-shadow: 0 1px 11px #0a8dd7, 0 0 10px #4fc0ff;
   padding-top: calc(clamp(120px, 21vw, 225px) * 0.42);
   padding-bottom: calc(clamp(70px, 12vw, 130px) * 0.85);
 }
@@ -102,7 +101,7 @@ h1 {
   color: #d9f6ff;
   font-weight: normal;
   letter-spacing: 0.06em;
-  text-shadow: 0 1px 11px #0a8dd7, 0 0 10px #4fc0ff;
+  text-shadow: 0 1px min(0.22em, 10px) #0a8dd7, 0 0 min(0.17em, 8px) rgba(79, 192, 255, 0.7);
 }
 
 h2, h3, h4 {
@@ -123,7 +122,15 @@ h3.tile-name {
 
 button, input, select, textarea {
   font: inherit;
-  text-shadow: inherit;
+}
+
+:root {
+  --glow-near: rgba(10, 141, 215, 0.9);
+  --glow-far: rgba(79, 192, 255, 0.55);
+}
+
+*, *::before, *::after {
+  text-shadow: 0 0 min(0.36em, 8px) var(--glow-near), 0 0 min(0.6em, 13px) var(--glow-far);
 }
 
 input, select, textarea {
@@ -152,7 +159,8 @@ button.primary {
   border-color: rgba(168, 204, 156, 0.8);
   background: rgba(168, 204, 156, 0.12);
   color: #a8cc9c;
-  text-shadow: 0 1px 11px #4f7a43, 0 0 10px rgba(168, 204, 156, 0.8);
+  --glow-near: rgba(79, 122, 67, 0.9);
+  --glow-far: rgba(168, 204, 156, 0.55);
   box-shadow: inset 0 0 12px rgba(168, 204, 156, 0.15);
 }
 
@@ -166,7 +174,8 @@ button.danger {
   border-color: rgba(235, 161, 137, 0.7);
   background: rgba(181, 105, 79, 0.15);
   color: #eba189;
-  text-shadow: 0 1px 11px #8c3a22, 0 0 10px rgba(235, 161, 137, 0.7);
+  --glow-near: rgba(140, 58, 34, 0.9);
+  --glow-far: rgba(235, 161, 137, 0.55);
   box-shadow: inset 0 0 12px rgba(181, 105, 79, 0.2);
 }
 
@@ -184,7 +193,8 @@ button.ghost.active {
   border-color: #a8cc9c;
   background: rgba(168, 204, 156, 0.15);
   color: #a8cc9c;
-  text-shadow: 0 1px 11px #4f7a43, 0 0 10px rgba(168, 204, 156, 0.8);
+  --glow-near: rgba(79, 122, 67, 0.9);
+  --glow-far: rgba(168, 204, 156, 0.55);
 }
 
 button:disabled {
@@ -217,12 +227,14 @@ input[type=range], input[type=checkbox] {
 }
 
 .hint {
-  color: #6fa8c8;
-  font-size: 0.85rem;
+  color: #cdeeff;
+  line-height: 1.45;
 }
 
 .error {
   color: #eba189;
+  --glow-near: rgba(140, 58, 34, 0.9);
+  --glow-far: rgba(235, 161, 137, 0.55);
 }
 
 .check {
@@ -285,6 +297,9 @@ input[type=range], input[type=checkbox] {
   border-radius: 50%;
   background: #3fb6e8;
   color: #0a1628;
+  --glow-near: transparent;
+  --glow-far: transparent;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.55);
   font-family: sans-serif;
   font-size: 0.75rem;
   text-transform: none;
@@ -296,22 +311,26 @@ input[type=range], input[type=checkbox] {
 
 .prompts button.primary {
   color: #a8cc9c;
-  text-shadow: 0 1px 11px #4f7a43, 0 0 10px rgba(168, 204, 156, 0.8);
+  --glow-near: rgba(79, 122, 67, 0.9);
+  --glow-far: rgba(168, 204, 156, 0.55);
 }
 
 .prompts button.primary::after {
   background: #a8cc9c;
   color: #0f2a12;
+  box-shadow: 0 0 10px rgba(168, 204, 156, 0.6);
 }
 
 .prompts button.danger, .prompts button.danger-text {
   color: #eba189;
-  text-shadow: 0 1px 11px #8c3a22, 0 0 10px rgba(235, 161, 137, 0.7);
+  --glow-near: rgba(140, 58, 34, 0.9);
+  --glow-far: rgba(235, 161, 137, 0.55);
 }
 
 .prompts button.danger::after, .prompts button.danger-text::after {
   background: #b5694f;
   color: #cdeeff;
+  box-shadow: 0 0 10px rgba(181, 105, 79, 0.7);
 }
 
 /* ---------- spinners ---------- */
@@ -500,6 +519,9 @@ a.button:hover, label.button:hover {
   border-color: #5fd2ff;
   background: #5fd2ff;
   color: #0a1628;
+  --glow-near: transparent;
+  --glow-far: transparent;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.55);
 }
 
 /* ---------- upload ---------- */
@@ -522,7 +544,8 @@ a.button:hover, label.button:hover {
 
 .drop p {
   margin: 0;
-  color: #6fa8c8;
+  color: #cdeeff;
+  line-height: 1.45;
 }
 
 .drop .button {
@@ -621,6 +644,8 @@ a.button:hover, label.button:hover {
 [data-state=done] .state-text::before {
   content: "✓";
   color: #a8cc9c;
+  --glow-near: rgba(79, 122, 67, 0.9);
+  --glow-far: rgba(168, 204, 156, 0.55);
 }
 
 [data-state=failed] .state {
@@ -704,6 +729,8 @@ a.button:hover, label.button:hover {
 #suggest li:hover, #suggest li.active, #suggest li:focus {
   background: #5fd2ff;
   color: #0a1628;
+  --glow-near: transparent;
+  --glow-far: transparent;
   outline: none;
 }
 
@@ -740,6 +767,9 @@ a.button:hover, label.button:hover {
   border-color: #5fd2ff;
   background: #5fd2ff;
   color: #0a1628;
+  --glow-near: transparent;
+  --glow-far: transparent;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.55);
 }
 
 .sort {
@@ -840,7 +870,7 @@ a.button:hover, label.button:hover {
   text-align: center;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: #6fa8c8;
+  color: #cdeeff;
 }
 
 .tile-card:hover .tile-name, .tile-card.highlight .tile-name {
@@ -984,6 +1014,9 @@ a.button:hover, label.button:hover {
   font-size: 0.75rem;
   background: #a8cc9c;
   color: #0f2a12;
+  --glow-near: transparent;
+  --glow-far: transparent;
+  box-shadow: 0 0 10px rgba(168, 204, 156, 0.6);
 }
 
 .detail .row-badge, .live > .row-badge {
@@ -993,7 +1026,8 @@ a.button:hover, label.button:hover {
 /* stronger than button.ghost */
 button.danger-text {
   color: #eba189;
-  text-shadow: 0 1px 11px #8c3a22, 0 0 10px rgba(235, 161, 137, 0.7);
+  --glow-near: rgba(140, 58, 34, 0.9);
+  --glow-far: rgba(235, 161, 137, 0.55);
 }
 
 .tag-list {
@@ -1050,7 +1084,7 @@ dialog label {
 }
 
 dialog label {
-  color: #6fa8c8;
+  color: #cdeeff;
 }
 
 dialog input[type=text], dialog input[type=password], dialog select, dialog textarea {
@@ -1123,7 +1157,7 @@ dialog .actions {
   margin-top: 6px;
   text-align: center;
   font-size: 0.85rem;
-  color: #6fa8c8;
+  color: #cdeeff;
 }
 
 /* ---------- crop ---------- */
@@ -1478,7 +1512,7 @@ body.in-session {
 
 .session-info span {
   font-size: 0.85rem;
-  color: #6fa8c8;
+  color: #cdeeff;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1559,7 +1593,7 @@ body.in-session {
 .note-live-label {
   margin-bottom: 6px !important;
   font-size: 0.85rem;
-  color: #6fa8c8;
+  color: #cdeeff;
 }
 
 #note-live-none .live-dot {
@@ -1661,6 +1695,8 @@ body.in-session {
   margin: 0;
   font-size: 0.85rem;
   color: #a8cc9c;
+  --glow-near: rgba(79, 122, 67, 0.9);
+  --glow-far: rgba(168, 204, 156, 0.55);
 }
 
 .note-side-row {
@@ -1683,6 +1719,9 @@ body.in-session {
   border-color: #5fd2ff;
   background: #5fd2ff;
   color: #0a1628;
+  --glow-near: transparent;
+  --glow-far: transparent;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.55);
 }
 
 /* A small copy of the Sheikah Slate's screen. --s is the scale (set in note.js); the
@@ -1804,7 +1843,7 @@ body.in-session {
   color: #5fd2ff;
   font-size: 1.05rem;
   text-align: center;
-  text-shadow: 0 1px 11px #0a8dd7, 0 0 10px #4fc0ff;
+  text-shadow: 0 1px min(0.22em, 10px) #0a8dd7, 0 0 min(0.17em, 8px) rgba(79, 192, 255, 0.7);
 }
 
 .fx-tools {
@@ -1921,6 +1960,8 @@ body.in-session {
 .fx-unsaved {
   margin-right: auto;
   color: #e8bf98;
+  --glow-near: rgba(138, 90, 46, 0.9);
+  --glow-far: rgba(232, 191, 152, 0.55);
 }
 
 /* ---------- Effects or Draw ---------- */
@@ -1944,6 +1985,9 @@ body.in-session {
 .fx-modes button[aria-selected=true] {
   background: #3fb6e8;
   color: #0a1628;
+  --glow-near: transparent;
+  --glow-far: transparent;
+  box-shadow: 0 0 10px rgba(95, 210, 255, 0.55);
 }
 
 /* ---------- Draw tools ---------- */

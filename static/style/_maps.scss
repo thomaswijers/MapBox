@@ -22,7 +22,8 @@
 
 .drop p {
   margin: 0;
-  color: $text-dim;
+  color: $text;
+  line-height: 1.45;
 }
 
 .drop .button {
@@ -121,6 +122,7 @@
 [data-state="done"] .state-text::before {
   content: "\2713 ";
   color: $accent;
+  @include sage-glow;
 }
 
 [data-state="failed"] .state {
@@ -205,6 +207,7 @@
 #suggest li:hover, #suggest li.active, #suggest li:focus {
   background: $cyan;
   color: $bg;
+  @include no-glow;
   outline: none;
 }
 
@@ -242,6 +245,8 @@
   border-color: $cyan;
   background: $cyan;
   color: $bg;
+  @include no-glow;
+  box-shadow: $label-glow;
 }
 
 .sort {

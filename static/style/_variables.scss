@@ -54,11 +54,45 @@ $preview-bg: #0d1c30;  // the little screen in the note editor
 $primary-font: 'hylia serif', serif;  // titles and headings
 $text-font: 'Roboto', sans-serif;     // everything else
 
-// the slate's text glow (from the Figma kit)
-$text-glow: 0 1px 11px #0a8dd7, 0 0 10px #4fc0ff;
-// the same glow in sage (main and live buttons) and terracotta (delete buttons)
-$sage-glow: 0 1px 11px #4f7a43, 0 0 10px rgba($accent, 0.8);
-$danger-glow: 0 1px 11px #8c3a22, 0 0 10px rgba($error-text, 0.7);
+// The glow on text grows with its font size (a part of it, in em) up to a maximum, so
+// small or long text stays sharp. Every element works it out for its own size (see
+// _base.scss); its colours come from --glow-near and --glow-far, which pass down to
+// what's inside. The mixins below set those colours.
+$text-glow: 0 0 min(0.36em, 8px) var(--glow-near), 0 0 min(0.6em, 13px) var(--glow-far);
+// the big titles: the Figma kit's glow, which also grows with the text, up to a maximum
+$title-glow: 0 1px min(0.22em, 10px) #0a8dd7, 0 0 min(0.17em, 8px) rgba(#4fc0ff, 0.7);
+
+@mixin glow-colours($near, $far) {
+  --glow-near: #{$near};
+  --glow-far: #{$far};
+}
+
+@mixin blue-glow {
+  @include glow-colours(rgba(#0a8dd7, 0.9), rgba(#4fc0ff, 0.55));
+}
+
+// sage (main and live buttons), terracotta (delete) and peach (unsaved changes)
+@mixin sage-glow {
+  @include glow-colours(rgba(#4f7a43, 0.9), rgba($accent, 0.55));
+}
+
+@mixin danger-glow {
+  @include glow-colours(rgba(#8c3a22, 0.9), rgba($error-text, 0.55));
+}
+
+@mixin peach-glow {
+  @include glow-colours(rgba(#8a5a2e, 0.9), rgba($accent-2, 0.55));
+}
+
+// no glow, also for what's inside (dark text on a filled label)
+@mixin no-glow {
+  @include glow-colours(transparent, transparent);
+}
+// Labels filled with a colour (a badge, the chosen tag) have dark text without a glow;
+// the label itself glows instead, in its own colour.
+$label-glow: 0 0 10px rgba($cyan, 0.55);
+$label-glow-sage: 0 0 10px rgba($accent, 0.6);
+$label-glow-danger: 0 0 10px rgba($danger, 0.7);
 
 $glow: 0 0 10px rgba($cyan, 0.5);
 

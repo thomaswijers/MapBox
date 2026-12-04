@@ -77,7 +77,7 @@
   text-align: center;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: $text-dim;
+  color: $text;
 }
 
 .tile-card:hover .tile-name, .tile-card.highlight .tile-name {
@@ -214,6 +214,8 @@
   font-size: 0.75rem;
   background: $accent;
   color: $on-accent;
+  @include no-glow;
+  box-shadow: $label-glow-sage;
 }
 
 .detail .row-badge, .live > .row-badge {
@@ -223,7 +225,7 @@
 /* stronger than button.ghost */
 button.danger-text {
   color: $error-text;
-  text-shadow: $danger-glow;
+  @include danger-glow;
 }
 
 .tag-list {
