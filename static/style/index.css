@@ -257,9 +257,15 @@ input[type=range], input[type=checkbox] {
 .rule::before, .rule::after {
   content: "";
   flex: 1;
-  height: 1px;
-  background: radial-gradient(circle, transparent 2px, #3fb6e8 2.5px, #3fb6e8 3.5px, transparent 4px) left center/8px 8px no-repeat, radial-gradient(circle, transparent 2px, #3fb6e8 2.5px, #3fb6e8 3.5px, transparent 4px) right center/8px 8px no-repeat, linear-gradient(#3fb6e8, #3fb6e8) center/calc(100% - 12px) 1px no-repeat;
-  min-height: 8px;
+  min-height: 12px;
+}
+
+.rule::before {
+  background: url("../images/LineIcon.svg") left center/15px 12px no-repeat, linear-gradient(#3fb6e8, #3fb6e8) right center/calc(100% - 13px) 1px no-repeat;
+}
+
+.rule::after {
+  background: url("../images/LineIcon-mirrored.svg") right center/15px 12px no-repeat, linear-gradient(#3fb6e8, #3fb6e8) left center/calc(100% - 13px) 1px no-repeat;
 }
 
 /* ---------- prompts: Back (B)  Show (A) ---------- */
@@ -907,7 +913,8 @@ a.button:hover, label.button:hover {
   text-align: center;
 }
 
-/* the big blue triangles on both sides */
+/* the big blue arrows on both sides (the shape of static/images/Directional_Arrow.svg,
+   drawn in the page's blue); the left one is the same arrow, mirrored */
 .detail-arrow {
   padding: 0;
   border: 0;
@@ -918,10 +925,14 @@ a.button:hover, label.button:hover {
 
 .detail-arrow svg {
   display: block;
-  width: 36px;
-  height: 52px;
+  width: 24px;
+  height: 60px;
   fill: currentColor;
   filter: drop-shadow(0 0 6px rgba(95, 210, 255, 0.7));
+}
+
+#map-prev svg {
+  transform: scaleX(-1);
 }
 
 .detail-arrow:hover:not(:disabled) {
@@ -1002,7 +1013,7 @@ a.button:hover, label.button:hover {
     grid-row: 2;
   }
   .detail-arrow svg {
-    width: 26px;
+    width: 16px;
     height: 40px;
   }
 }

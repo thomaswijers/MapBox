@@ -260,15 +260,24 @@ input[type="range"], input[type="checkbox"] {
   font-weight: normal;
 }
 
+// The lines end in the line icon (static/images/LineIcon.svg) at the outer ends only,
+// its tail turned to the line; next to the title the line simply stops.
 .rule::before, .rule::after {
   content: "";
   flex: 1;
-  height: 1px;
+  min-height: 12px;
+}
+
+.rule::before {
   background:
-    radial-gradient(circle, transparent 2px, $cyan-dim 2.5px, $cyan-dim 3.5px, transparent 4px) left center / 8px 8px no-repeat,
-    radial-gradient(circle, transparent 2px, $cyan-dim 2.5px, $cyan-dim 3.5px, transparent 4px) right center / 8px 8px no-repeat,
-    linear-gradient($cyan-dim, $cyan-dim) center / calc(100% - 12px) 1px no-repeat;
-  min-height: 8px;
+    url('../images/LineIcon.svg') left center / 15px 12px no-repeat,
+    linear-gradient($cyan-dim, $cyan-dim) right center / calc(100% - 13px) 1px no-repeat;
+}
+
+.rule::after {
+  background:
+    url('../images/LineIcon-mirrored.svg') right center / 15px 12px no-repeat,
+    linear-gradient($cyan-dim, $cyan-dim) left center / calc(100% - 13px) 1px no-repeat;
 }
 
 /* ---------- prompts: Back (B)  Show (A) ---------- */
