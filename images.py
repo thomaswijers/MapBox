@@ -425,7 +425,7 @@ def welcome_background():
 
 
 def welcome_screen(out, ssid, password, address, background=None):
-    """Start-up screen: how to join the box's Wi-Fi and open the page, drawn on top
+    """Start-up screen: how to join the Sheikah Slate's Wi-Fi and open the page, drawn on top
     of the picture `background` (or the default look if it's missing or broken)."""
     try:
         img = fit_to_screen(background)[0] if background else welcome_background()
@@ -504,7 +504,7 @@ def blank_screen(out):
 
 
 def message_screen(out, title, detail=""):
-    """A full-screen message, for example while the box shuts down."""
+    """A full-screen message, for example while the Sheikah Slate shuts down."""
     img = Image.new("RGB", (SCREEN_W, SCREEN_H), BACKGROUND)
     pen = ImageDraw.Draw(img)
     _centered(pen, SCREEN_H // 2 - 110, title, font(90), ACCENT)

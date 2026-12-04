@@ -3,7 +3,7 @@
 
 /* ---------- Notes tab ---------- */
 
-/* What's on the box right now, always at the top of the tab. */
+/* What's on the Sheikah Slate right now, always at the top of the tab. */
 .note-live {
   margin-bottom: 24px;
   padding: 12px 14px;
@@ -149,7 +149,7 @@
   color: $bg;
 }
 
-/* A small copy of the box's screen. --s is the scale (set in note.js); the
+/* A small copy of the Sheikah Slate's screen. --s is the scale (set in note.js); the
    sizes are the screen pixels from overlays.py. */
 .note-screen {
   --s: 0.1;

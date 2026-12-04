@@ -1,4 +1,4 @@
-"""Things drawn on top of the map on the box's screen, like a note.
+"""Things drawn on top of the map on the Sheikah Slate's screen, like a note.
 
 Every overlay is a dict with a "type". To add a new kind (initiative order, a
 round counter, ...), write a clean function that checks what the page sends and

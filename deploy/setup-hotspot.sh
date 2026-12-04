@@ -5,7 +5,7 @@
 #            so phones open the Sheikah Map Tool page by themselves
 #   the Pi itself is always at 10.42.0.1 on that network.
 # NetworkManager keeps the Ethernet port, so SSH over the cable keeps working.
-# On the box's Wi-Fi you can also SSH in:  ssh dnd@10.42.0.1
+# On the Sheikah Slate's Wi-Fi you can also SSH in:  ssh dnd@10.42.0.1
 #
 # Run on the Pi:  sudo bash /opt/mapbox/deploy/setup-hotspot.sh
 # Safe to run again, for example to change the Wi-Fi name or password.
@@ -44,7 +44,7 @@ done
 # 4. NetworkManager lets go of the Wi-Fi chip (it keeps Ethernet).
 mkdir -p /etc/NetworkManager/conf.d
 cat > /etc/NetworkManager/conf.d/99-mapbox-wifi.conf <<'EOF'
-# The box's Wi-Fi is run by hostapd (deploy/setup-hotspot.sh), not NetworkManager.
+# The Sheikah Slate's Wi-Fi is run by hostapd (deploy/setup-hotspot.sh), not NetworkManager.
 [keyfile]
 unmanaged-devices=interface-name:wlan0
 EOF

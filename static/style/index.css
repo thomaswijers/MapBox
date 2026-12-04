@@ -471,7 +471,7 @@ a.button:hover, label.button:hover {
   line-height: 10px;
 }
 
-/* a sage dot: something of this tab is on the box (a note) */
+/* a sage dot: something of this tab is on the Sheikah Slate (a note) */
 .tabs button.live::after {
   content: "";
   position: absolute;
@@ -1072,7 +1072,7 @@ dialog .actions {
   width: min(1100px, 96vw);
 }
 
-/* shaped like the box's screen; black bars show where the map doesn't fill it */
+/* shaped like the Sheikah Slate's screen; black bars show where the map doesn't fill it */
 .screen-frame {
   position: relative;
   background: black;
@@ -1539,7 +1539,7 @@ body.in-session {
   }
 }
 /* ---------- Notes tab ---------- */
-/* What's on the box right now, always at the top of the tab. */
+/* What's on the Sheikah Slate right now, always at the top of the tab. */
 .note-live {
   margin-bottom: 24px;
   padding: 12px 14px;
@@ -1685,7 +1685,7 @@ body.in-session {
   color: #0a1628;
 }
 
-/* A small copy of the box's screen. --s is the scale (set in note.js); the
+/* A small copy of the Sheikah Slate's screen. --s is the scale (set in note.js); the
    sizes are the screen pixels from overlays.py. */
 .note-screen {
   --s: 0.1;

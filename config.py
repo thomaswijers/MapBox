@@ -1,4 +1,4 @@
-"""Settings for the box. Change the screen values if the monitor is different."""
+"""Settings for the Sheikah Slate. Change the screen values if the monitor is different."""
 import os
 import shutil
 
@@ -64,7 +64,7 @@ LIBRARY_FILE = os.path.join(MAP_DIR, "library.json")
 GROUPS_FILE = os.path.join(MAP_DIR, "groups.json")
 NOTES_FILE = os.path.join(MAP_DIR, "notes.json")
 STATE_FILE = os.path.join(BASE_DIR, "state.json")
-# Pictures for the box's own screens, replaceable with any image (fitted to the screen).
+# Pictures for the Sheikah Slate's own screens, replaceable with any image (fitted to the screen).
 # The welcome screen draws the QR codes and Wi-Fi details on top of its picture.
 SCREENS_DIR = os.path.join(BASE_DIR, "static", "screens")
 BLANK_PICTURE = os.path.join(SCREENS_DIR, "blank.jpg")

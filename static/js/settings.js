@@ -29,7 +29,7 @@ restoreInput.addEventListener('change', async () => {
   const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   await tell('Backup restored', maps || groups
     ? `Added ${count(maps, 'map')} and ${count(groups, 'session')}. Maps you already had were left alone.`
-    : 'Everything in this backup is already on the box.');
+    : 'Everything in this backup is already on the Sheikah Slate.');
   location.reload();
 });
 
@@ -67,7 +67,7 @@ $('pin-change-form').addEventListener('submit', async e => {
 
 $('shutdown-btn').addEventListener('click', async () => {
   const sure = await askConfirm({
-    title: 'Shut down the box?',
+    title: 'Shut down the Sheikah Slate?',
     text: 'To turn it on again later, unplug it and plug it back in.',
     confirm: 'Shut down',
     danger: true,
@@ -76,7 +76,7 @@ $('shutdown-btn').addEventListener('click', async () => {
   const res = await post('/shutdown');
   if (res?.ok) {
     dialog.close();
-    await tell('Shutting down', 'Unplug the box when the green light on the Pi stops blinking, in about 20 seconds.');
+    await tell('Shutting down', 'Unplug the Sheikah Slate when the green light on the Pi stops blinking, in about 20 seconds.');
   } else {
     await tell('Could not shut down', await errorText(res));
   }

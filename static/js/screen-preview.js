@@ -1,7 +1,7 @@
 import { CONFIG } from './util.js';
 
 /**
- * Draws `image` (a canvas or loaded <img>) the way the box's screen shows it:
+ * Draws `image` (a canvas or loaded <img>) the way the Sheikah Slate's screen shows it:
  * fitted onto a black screen-shaped canvas `width` pixels wide, with the grid
  * over the map. `grid` is "light", "dark" or "none" (see GRID_STYLES in config.py).
  * Mirrors render_for_screen in images.py.
@@ -45,7 +45,7 @@ export function gridLines(x0, y0, w, h) {
   return { xs, ys };
 }
 
-// Pillow replaces pixels instead of blending them, so on the box the narrow line
+// Pillow replaces pixels instead of blending them, so on the Sheikah Slate the narrow line
 // fully covers the edge under it. To match, the grid gets its own layer
 // where the edge is cut away before the narrow line goes on.
 // `ctx` draws in screen pixels; `k` is preview pixels per screen pixel.

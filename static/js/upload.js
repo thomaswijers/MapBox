@@ -78,7 +78,7 @@ function rotate(item, degrees) {
   paintThumb(item);
 }
 
-// The map as the box's screen will show it, `width` device pixels wide.
+// The map as the Sheikah Slate's screen will show it, `width` device pixels wide.
 function screenView(item, width) {
   const map = renderImage(item.bitmap, item.rotation, item.crop, width, width);
   return renderScreen(map, width, item.gridInput.value);

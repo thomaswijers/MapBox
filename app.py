@@ -1,4 +1,4 @@
-"""Sheikah Map Tool web app: upload maps from a phone and show them on the box's screen."""
+"""Sheikah Map Tool web app: upload maps from a phone and show them on the Sheikah Slate's screen."""
 import io
 import ipaddress
 import os
@@ -54,7 +54,7 @@ def css_grid(style):
     return {key: css_line(part) if isinstance(part, dict) else part for key, part in style.items()}
 
 
-# Everything the page's JavaScript needs to know about the box.
+# Everything the page's JavaScript needs to know about the Sheikah Slate.
 CLIENT_CONFIG = {
     "screen": {"width": SCREEN_W, "height": SCREEN_H},
     "gridPx": GRID_PX,
@@ -136,7 +136,7 @@ def not_found(error):
 
 @app.before_request
 def captive_portal():
-    """Phones test their connection by opening a known website, which the box's
+    """Phones test their connection by opening a known website, which the Sheikah Slate's
     Wi-Fi points at the Pi (deploy/dnsmasq-mapbox.conf). Redirecting that test to
     Sheikah Map Tool makes the phone show 'Sign in to Wi-Fi network'. To use Sheikah Map Tool in
     Chrome, choose to stay connected in the phone's Wi-Fi options."""
@@ -236,7 +236,7 @@ def thumbnail(map_id):
 
 @app.get("/screen/<map_id>")
 def screen_preview(map_id):
-    """The image exactly as the box shows it (?grid= to see another grid choice)."""
+    """The image exactly as the Sheikah Slate shows it (?grid= to see another grid choice)."""
     grid = grid_choice(request.args.get("grid"), default=None)
     return send_file(screen.screen_image(map_id, entry_or_404(map_id), grid), max_age=0)
 

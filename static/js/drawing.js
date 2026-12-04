@@ -7,7 +7,7 @@ import { postJson } from './api.js';
 // {mode: 'draw' | 'erase', color, size, points: [[x, y], ...]} in screen pixels.
 const MAX_STROKES = 500;
 
-let saved = [];      // strokes as last saved on the box
+let saved = [];      // strokes as last saved on the Sheikah Slate
 let strokes = [];    // strokes being edited
 let undoStack = [];  // earlier versions of `strokes`, for Undo
 let redoStack = [];
@@ -165,14 +165,14 @@ $('draw-redo').addEventListener('click', () => {
 $('draw-clear').addEventListener('click', async () => {
   const ok = await askConfirm({
     title: 'Clear the drawing?',
-    text: 'Removes every line from this map. Undo brings it back; the box changes when you tap Save drawing.',
+    text: 'Removes every line from this map. Undo brings it back; the Sheikah Slate changes when you tap Save drawing.',
     confirm: 'Clear drawing',
     danger: true,
   });
   if (ok) change([]);
 });
 
-/** Saves the drawing on the box. Resolves true when it worked. */
+/** Saves the drawing on the Sheikah Slate. Resolves true when it worked. */
 export async function saveDrawing() {
   const sent = strokes;
   const res = await withLoading(saveButton, 'Saving...', () => postJson('/drawing/' + mapId(), { strokes: sent }));

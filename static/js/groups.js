@@ -124,7 +124,7 @@ form.addEventListener('submit', async e => {
 async function deleteGroup(group) {
   const deleted = await confirmDelete({
     title: 'Delete this session?',
-    text: `"${group.name}" will be removed. Its maps stay on the box.`,
+    text: `"${group.name}" will be removed. Its maps stay on the Sheikah Slate.`,
     confirm: 'Delete session',
     url: `/groups/${group.id}/delete`,
     failed: 'Could not delete the session',

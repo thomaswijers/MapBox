@@ -1,4 +1,4 @@
-"""What the box's monitor shows, using fbi. On the PC it only prints what it would show.
+"""What the Sheikah Slate's monitor shows, using fbi. On the PC it only prints what it would show.
 
 The screen state (state.json) says what's showing and which overlays are on top:
   {"kind": "map" | "blank" | "welcome" | "message",
@@ -206,9 +206,9 @@ def remove_overlay(name):
 
 
 def hotspot_details():
-    """(Wi-Fi name, password) of the box's hotspot, or (None, None) if there isn't one."""
+    """(Wi-Fi name, password) of the Sheikah Slate's hotspot, or (None, None) if there isn't one."""
     if not ON_PI:
-        return "D&D Sheikah Map Tool", "example-password"  # so the PC shows what the box will show
+        return "D&D Sheikah Map Tool", "example-password"  # so the PC shows what the Sheikah Slate will show
     settings = {}
     try:
         with open(HOSTAPD_CONF, encoding="utf-8") as fh:
@@ -221,7 +221,7 @@ def hotspot_details():
 
 
 def welcome():
-    """Shows how to join the box's Wi-Fi and open the page."""
+    """Shows how to join the Sheikah Slate's Wi-Fi and open the page."""
     ssid, password = hotspot_details()
     images.welcome_screen(WELCOME_IMAGE, ssid, password, HOTSPOT_NAME, WELCOME_PICTURE)
     _update_state(kind="welcome", map=None)
@@ -250,7 +250,7 @@ def reset_after_start():
 
 def shut_down():
     images.message_screen(MESSAGE_IMAGE, "Shutting down",
-                          "Unplug the box when the green light on the Pi stops blinking.")
+                          "Unplug the Sheikah Slate when the green light on the Pi stops blinking.")
     _display(MESSAGE_IMAGE)
     _update_state(kind="message", map=None)
     if ON_PI:

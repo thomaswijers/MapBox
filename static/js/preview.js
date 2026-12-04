@@ -7,7 +7,7 @@ const showForm = $('preview-show-form');
 
 /**
  * Opens the preview with `content`: an <img> (loading is shown until it loads)
- * or a canvas. For a saved map, pass its id to offer "Show on box"; leave it
+ * or a canvas. For a saved map, pass its id to offer "Show on the Sheikah Slate"; leave it
  * out for maps that aren't uploaded yet.
  */
 export function openPreview(name, content, mapId = null) {

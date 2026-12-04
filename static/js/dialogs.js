@@ -40,7 +40,7 @@ export async function tell(title, text) {
 
 /** The message from a failed request, for showing to the user. */
 export async function errorText(res) {
-  if (!res) return 'Could not reach the box. Is your phone still on its Wi-Fi?';
+  if (!res) return 'Could not reach the Sheikah Slate. Is your phone still on its Wi-Fi?';
   const body = await res.json().catch(() => ({}));
   return body.message || 'Something went wrong. Try again.';
 }

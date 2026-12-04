@@ -9,7 +9,7 @@ import {
 
 // The Effects tab: paint fog, fire, ... on the grid squares of the map on screen,
 // or switch to Draw (drawing.js) to draw lines over it. Changes stay on the phone
-// until Save effects / Save drawing; then the box redraws once.
+// until Save effects / Save drawing; then the Sheikah Slate redraws once.
 // Squares are "col,row" from the map's top-left corner, as in effects.py.
 const MAX_PER_SQUARE = 2;
 const ERASE_SQUARE = 'erase';
@@ -21,12 +21,12 @@ const tools = $('fx-tools');
 const saveButton = $('fx-save');
 
 let map = null;       // {id, rect: [x0, y0, w, h], size: [cols, rows], grid}
-let background = null; // the map as the box shows it, without grid
-let saved = {};       // effects as last saved on the box
+let background = null; // the map as the Sheikah Slate shows it, without grid
+let saved = {};       // effects as last saved on the Sheikah Slate
 let effects = {};     // effects being edited
 let tool = Object.keys(CONFIG.effects)[0];
 let stroke = null;    // during a drag: {squares already done, last pointer position}
-let onScreen = CONFIG.current; // the map the box shows now
+let onScreen = CONFIG.current; // the map the Sheikah Slate shows now
 let mode = 'effects';          // 'effects' or 'draw'
 let drawingPointer = null;     // the pointer drawing a line right now
 
@@ -102,7 +102,7 @@ async function load(mapId) {
   paint();
 }
 
-// Follow the box: load the new map, unless there are unsaved changes for this one.
+// Follow the Sheikah Slate: load the new map, unless there are unsaved changes for this one.
 document.addEventListener('screenchange', e => {
   onScreen = e.detail;
   if (map && (hasChanges() || hasDrawingChanges())) {
@@ -172,7 +172,7 @@ function paint() {
   drawEffects();
   const style = CONFIG.gridStyles[map.grid];
   if (style) drawGrid(ctx, style, ...map.rect, k);
-  renderStrokes(ctx); // the drawing goes over the grid, as on the box
+  renderStrokes(ctx); // the drawing goes over the grid, as on the Sheikah Slate
   updateButtons();
   updateDrawingButtons();
 }
@@ -213,8 +213,8 @@ $('fx-modes').addEventListener('click', async e => {
   if (leavingDraw ? hasDrawingChanges() : hasChanges()) {
     $('fx-switch-title').textContent = leavingDraw ? 'Save your drawing?' : 'Save your effects?';
     $('fx-switch-text').textContent = leavingDraw
-      ? "The lines you drew aren't on the box yet."
-      : "The effects you painted aren't on the box yet.";
+      ? "The lines you drew aren't on the Sheikah Slate yet."
+      : "The effects you painted aren't on the Sheikah Slate yet.";
     const choice = await waitForChoice($('fx-switch-dialog'));
     if (choice === 'save' && !await (leavingDraw ? saveDrawing() : saveEffects())) return;
     if (choice === 'discard') {
@@ -383,7 +383,7 @@ $('fx-undo').addEventListener('click', () => {
 $('fx-clear').addEventListener('click', async () => {
   const ok = await askConfirm({
     title: 'Clear all effects?',
-    text: 'Removes every effect from this map. The box changes when you tap Save effects.',
+    text: 'Removes every effect from this map. The Sheikah Slate changes when you tap Save effects.',
     confirm: 'Clear all',
     danger: true,
   });
@@ -392,7 +392,7 @@ $('fx-clear').addEventListener('click', async () => {
   paint();
 });
 
-/** Saves the effects on the box. Resolves true when it worked. */
+/** Saves the effects on the Sheikah Slate. Resolves true when it worked. */
 async function saveEffects() {
   const sent = copy(effects);
   const res = await withLoading(saveButton, 'Saving...', () => postJson('/effects/' + map.id, { effects: sent }));

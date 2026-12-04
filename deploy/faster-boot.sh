@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lets Sheikah Map Tool and the box's Wi-Fi (hostapd, dnsmasq) start without waiting for
+# Lets Sheikah Map Tool and the Sheikah Slate's Wi-Fi (hostapd, dnsmasq) start without waiting for
 # NetworkManager, which takes over 20 seconds at boot. NetworkManager itself is not
 # changed, so the Ethernet cable and SSH over it keep working as before.
 #

@@ -1,7 +1,7 @@
 import { CONFIG } from './util.js';
 import { post, postJson } from './api.js';
 
-// Overlays drawn on top of the map on the box's screen (see overlays.py).
+// Overlays drawn on top of the map on the Sheikah Slate's screen (see overlays.py).
 // Each has a name, so new kinds can be added next to the note later.
 
 /** The overlays on screen when the page loaded, as {name: overlay}. */

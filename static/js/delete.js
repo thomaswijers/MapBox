@@ -11,7 +11,7 @@ export async function deleteMap(card) {
   const name = card.dataset.name;
   image.src = '/thumbs/' + card.dataset.id;
   image.alt = name;
-  text.textContent = `"${name}" will be removed from the box and from its sessions. This can't be undone.`;
+  text.textContent = `"${name}" will be removed from the Sheikah Slate and from its sessions. This can't be undone.`;
   if (card.classList.contains('live')) text.textContent += ' It is on the screen now, so the screen will go black.';
   if (await waitForChoice(dialog) !== 'delete') return;
 

@@ -1,8 +1,8 @@
 import { askForPin } from './pin.js';
 
-// Every request to the box goes through here. They never throw: they resolve
-// with the response, or null when the box can't be reached. When the PIN has
-// expired (10 minutes without using the page), the box answers 403 with
+// Every request to the Sheikah Slate goes through here. They never throw: they resolve
+// with the response, or null when the Sheikah Slate can't be reached. When the PIN has
+// expired (10 minutes without using the page), the Sheikah Slate answers 403 with
 // pin_required; then the PIN is asked for and the request is sent again.
 // If the user cancels that, the 403 response is returned like any other error.
 

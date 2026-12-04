@@ -6,10 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sheikah Map Tool</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style/index.css') }}">
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/Favicon/favicon-96x96.png') }}" sizes="96x96" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/Favicon/favicon-96x96.png') }}"
+    sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/Favicon/favicon.svg') }}" />
   <link rel="shortcut icon" href="{{ url_for('static', filename='images/Favicon/favicon.ico') }}" />
-  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/Favicon/apple-touch-icon.png') }}" />
+  <link rel="apple-touch-icon" sizes="180x180"
+    href="{{ url_for('static', filename='images/Favicon/apple-touch-icon.png') }}" />
   <meta name="apple-mobile-web-app-title" content="Zelda map" />
   <link rel="manifest" href="{{ url_for('static', filename='images/Favicon/site.webmanifest') }}" />
 </head>
@@ -22,7 +24,7 @@
         <button class="ghost">Blank screen</button>
       </form>
       <form id="welcome-form" method="post" action="{{ url_for('welcome') }}">
-        <button class="ghost" title="Show how to join the box's Wi-Fi and open this page">Welcome screen</button>
+        <button class="ghost" title="Show how to join the Sheikah Slate's Wi-Fi and open this page">Welcome screen</button>
       </form>
       <button type="button" id="settings-btn" class="ghost">Settings</button>
     </div>
@@ -31,158 +33,173 @@
   <main>
     <p class="tab-name" id="tab-name" aria-hidden="true">Maps</p>
     <nav class="tabs" role="tablist">
-      <button type="button" role="tab" data-tab="maps" aria-selected="true" aria-label="Maps" data-count="{{ map_count }}">
+      <button type="button" role="tab" data-tab="maps" aria-selected="true" aria-label="Maps"
+        data-count="{{ map_count }}">
         <span class="tab-dots"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
+          aria-hidden="true">
           <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
           <path d="M9 3v15M15 6v15" />
         </svg>
       </button>
-      <button type="button" role="tab" data-tab="sessions" aria-selected="false" aria-label="Sessions" data-count="{{ groups|length }}">
+      <button type="button" role="tab" data-tab="sessions" aria-selected="false" aria-label="Sessions"
+        data-count="{{ groups|length }}">
         <span class="tab-dots"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
+          aria-hidden="true">
           <path d="M7 4h13v13" />
           <rect x="4" y="7" width="13" height="13" rx="1" />
           <path d="M9 11v5l4.5-2.5z" />
         </svg>
       </button>
-      <button type="button" role="tab" data-tab="notes" aria-selected="false" aria-label="Notes" id="notes-tab" data-count="{{ config.notes|length }}">
+      <button type="button" role="tab" data-tab="notes" aria-selected="false" aria-label="Notes" id="notes-tab"
+        data-count="{{ config.notes|length }}">
         <span class="tab-dots"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
+          aria-hidden="true">
           <path d="M6 3h9l4 4v14H6z" />
           <path d="M15 3v4h4M9 11h7M9 14h7M9 17h4" />
         </svg>
       </button>
       <button type="button" role="tab" data-tab="effects" aria-selected="false" aria-label="Effects">
         <span class="tab-dots"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
+          aria-hidden="true">
           <path d="M12 3c1 3 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.5 1.3-4.2 2.5-5.2.3 1.7 1 2.7 2.5 3.2 0-3-1-5.5 0-8.5z" />
         </svg>
       </button>
     </nav>
 
     <div id="tab-maps" role="tabpanel">
-    <div id="map-browse">
-    <section class="upload">
-      <!-- A thin bar; the queue of new maps appears under it while files wait. -->
-      <div id="drop" class="drop">
-        <p>Drop maps here or</p>
-        <label for="file-input" class="button">Choose files</label>
-        <input type="file" id="file-input" class="visually-hidden" accept="image/*" multiple>
-      </div>
-      <ul id="pending"></ul>
-      <p id="pending-hint" class="hint" hidden>Maps without a grid get a {{ grid_px }} px grid drawn over them on the screen.</p>
-      <div id="bar" class="bar" hidden>
-        <div id="bar-fill"></div>
-      </div>
-      <p id="upload-status"></p>
-      <button type="button" id="upload-btn" class="primary" hidden>Upload</button>
-    </section>
+      <div id="map-browse">
+        <section class="upload">
+          <!-- A thin bar; the queue of new maps appears under it while files wait. -->
+          <div id="drop" class="drop">
+            <p>Drop maps here or</p>
+            <label for="file-input" class="button">Choose files</label>
+            <input type="file" id="file-input" class="visually-hidden" accept="image/*" multiple>
+          </div>
+          <ul id="pending"></ul>
+          <p id="pending-hint" class="hint" hidden>Maps without a grid get a {{ grid_px }} px grid drawn over them on
+            the screen.</p>
+          <div id="bar" class="bar" hidden>
+            <div id="bar-fill"></div>
+          </div>
+          <p id="upload-status"></p>
+          <button type="button" id="upload-btn" class="primary" hidden>Upload</button>
+        </section>
 
-    <div class="map-toolbar">
-      <div id="search-box" class="search">
-        <input type="search" id="search" placeholder="Search maps..." autocomplete="off">
-        <ul id="suggest" hidden></ul>
-      </div>
-      <form class="sort" method="get" action="{{ url_for('index') }}">
-        {% if untagged %}<input type="hidden" name="untagged" value="1">
-        {% elif tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
-        <label for="sort" class="visually-hidden">Sort by</label>
-        <select name="sort" id="sort">
-          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
-          <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
-          <option value="az" {% if sort == 'az' %}selected{% endif %}>Name A to Z</option>
-          <option value="za" {% if sort == 'za' %}selected{% endif %}>Name Z to A</option>
-        </select>
-      </form>
-    </div>
-
-    <nav class="tags">
-      <a href="{{ url_for('index', sort=sort) }}" class="{{ 'on' if not tag and not untagged }}">All</a>
-      {% for t in all_tags %}
-      <a href="{{ url_for('index', sort=sort, tag=t) }}" class="{{ 'on' if t|lower == tag and not untagged }}">{{ t }}</a>
-      {% endfor %}
-      {% if show_untagged %}
-      <a href="{{ url_for('index', sort=sort, untagged=1) }}" class="{{ 'on' if untagged }}">Uncategorized</a>
-      {% endif %}
-    </nav>
-
-    <!-- Tiles like the compendium; tapping one opens its page (map-detail.js). -->
-    <section class="maps tiles">
-      {% for m in maps %}
-      <article class="map-card tile-card{{ ' live' if m.id == current }}" data-id="{{ m.id }}" data-name="{{ m.name }}"
-        data-tags="{{ m.tags|join(',') }}" data-grid="{{ m.grid }}" data-number="{{ '%03d'|format(loop.index) }}">
-        <button type="button" class="tile open-map" aria-label="Open {{ m.name }}">
-          <img src="{{ url_for('thumbnail', map_id=m.id) }}" alt="" loading="lazy" decoding="async">
-          <span class="tile-number">{{ '%03d'|format(loop.index) }}</span>
-          <span class="tile-live" title="On screen"></span>
-        </button>
-        <h3 class="tile-name">{{ m.name }}</h3>
-      </article>
-      {% else %}
-      <p class="hint">{{ 'No maps match this filter.' if map_count else 'No maps yet. Choose files above to add one.' }}</p>
-      {% endfor %}
-    </section>
-    </div>
-
-    <!-- One map's page, like a compendium entry. -->
-    <section id="map-detail" class="detail" hidden>
-      <div class="detail-body">
-        <button type="button" class="detail-arrow" id="map-prev" aria-label="Previous map">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3L6 12l11 9z" /></svg>
-        </button>
-        <div class="detail-picture">
-          <h3 class="detail-title" id="map-detail-title"></h3>
-          <button type="button" class="tile selected detail-image" id="map-detail-image"
-            title="Preview how the box shows this map"><img alt=""></button>
+        <div class="map-toolbar">
+          <div id="search-box" class="search">
+            <input type="search" id="search" placeholder="Search maps..." autocomplete="off">
+            <ul id="suggest" hidden></ul>
+          </div>
+          <form class="sort" method="get" action="{{ url_for('index') }}">
+            {% if untagged %}<input type="hidden" name="untagged" value="1">
+            {% elif tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
+            <label for="sort" class="visually-hidden">Sort by</label>
+            <select name="sort" id="sort">
+              <option value="newest" {% if sort=='newest' %}selected{% endif %}>Newest first</option>
+              <option value="oldest" {% if sort=='oldest' %}selected{% endif %}>Oldest first</option>
+              <option value="az" {% if sort=='az' %}selected{% endif %}>Name A to Z</option>
+              <option value="za" {% if sort=='za' %}selected{% endif %}>Name Z to A</option>
+            </select>
+          </form>
         </div>
-        <div class="detail-info">
-          <h4 class="rule">Tags</h4>
-          <p class="tag-list" id="map-detail-tags"></p>
-          <h4 class="rule">Grid</h4>
-          <p id="map-detail-grid"></p>
-          <h4 class="rule">Status</h4>
-          <p id="map-detail-status"></p>
+
+        <nav class="tags">
+          <a href="{{ url_for('index', sort=sort) }}" class="{{ 'on' if not tag and not untagged }}">All</a>
+          {% for t in all_tags %}
+          <a href="{{ url_for('index', sort=sort, tag=t) }}" class="{{ 'on' if t|lower == tag and not untagged }}">{{ t
+            }}</a>
+          {% endfor %}
+          {% if show_untagged %}
+          <a href="{{ url_for('index', sort=sort, untagged=1) }}" class="{{ 'on' if untagged }}">Uncategorized</a>
+          {% endif %}
+        </nav>
+
+        <!-- Tiles like the compendium; tapping one opens its page (map-detail.js). -->
+        <section class="maps tiles">
+          {% for m in maps %}
+          <article class="map-card tile-card{{ ' live' if m.id == current }}" data-id="{{ m.id }}"
+            data-name="{{ m.name }}" data-tags="{{ m.tags|join(',') }}" data-grid="{{ m.grid }}"
+            data-number="{{ '%03d'|format(loop.index) }}">
+            <button type="button" class="tile open-map" aria-label="Open {{ m.name }}">
+              <img src="{{ url_for('thumbnail', map_id=m.id) }}" alt="" loading="lazy" decoding="async">
+              <span class="tile-number">{{ '%03d'|format(loop.index) }}</span>
+              <span class="tile-live" title="On screen"></span>
+            </button>
+            <h3 class="tile-name">{{ m.name }}</h3>
+          </article>
+          {% else %}
+          <p class="hint">{{ 'No maps match this filter.' if map_count else 'No maps yet. Choose files above to add
+            one.' }}</p>
+          {% endfor %}
+        </section>
+      </div>
+
+      <!-- One map's page, like a compendium entry. -->
+      <section id="map-detail" class="detail" hidden>
+        <div class="detail-body">
+          <button type="button" class="detail-arrow" id="map-prev" aria-label="Previous map">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17 3L6 12l11 9z" />
+            </svg>
+          </button>
+          <div class="detail-picture">
+            <h3 class="detail-title" id="map-detail-title"></h3>
+            <button type="button" class="tile selected detail-image" id="map-detail-image"
+              title="Preview how the Sheikah Slate shows this map"><img alt=""></button>
+          </div>
+          <div class="detail-info">
+            <h4 class="rule">Tags</h4>
+            <p class="tag-list" id="map-detail-tags"></p>
+            <h4 class="rule">Grid</h4>
+            <p id="map-detail-grid"></p>
+            <h4 class="rule">Status</h4>
+            <p id="map-detail-status"></p>
+          </div>
+          <button type="button" class="detail-arrow" id="map-next" aria-label="Next map">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 3l11 9-11 9z" />
+            </svg>
+          </button>
         </div>
-        <button type="button" class="detail-arrow" id="map-next" aria-label="Next map">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l11 9-11 9z" /></svg>
-        </button>
-      </div>
-      <div class="prompts">
-        <button type="button" id="map-back" data-key="B">Back</button>
-        <button type="button" id="map-edit" data-key="Y">Edit</button>
-        <button type="button" id="map-delete" class="danger-text" data-key="X">Delete</button>
-        <form id="map-show-form" class="show-form" method="post">
-          <button class="primary" data-key="A">Show</button>
-        </form>
-      </div>
-    </section>
+        <div class="prompts">
+          <button type="button" id="map-back" data-key="B">Back</button>
+          <button type="button" id="map-edit" data-key="Y">Edit</button>
+          <button type="button" id="map-delete" class="danger-text" data-key="X">Delete</button>
+          <form id="map-show-form" class="show-form" method="post">
+            <button class="primary" data-key="A">Show</button>
+          </form>
+        </div>
+      </section>
     </div>
 
     <div id="tab-sessions" role="tabpanel" hidden>
       <div id="group-browse">
-      <div class="section-head">
-        <h2>Sessions</h2>
-        <button type="button" id="new-group">+ New session</button>
-      </div>
-      {% if groups %}
-      <div class="tiles">
-        {% for g in groups %}
-        <article class="session-card tile-card" data-id="{{ g.id }}">
-          <button type="button" class="tile open-group" aria-label="Open {{ g.name }}">
-            {% if g.maps %}
-            <img src="{{ url_for('thumbnail', map_id=g.maps[0]) }}" alt="" loading="lazy">
-            {% endif %}
-            <span class="tile-number">{{ g.maps|length }} map{{ '' if g.maps|length == 1 else 's' }}</span>
-            <span class="tile-live" title="Playing"></span>
-          </button>
-          <h3 class="tile-name">{{ g.name }}</h3>
-        </article>
-        {% endfor %}
-      </div>
-      {% else %}
-      <p class="hint">No sessions yet. Tap New session to make one.</p>
-      {% endif %}
+        <div class="section-head">
+          <h2>Sessions</h2>
+          <button type="button" id="new-group">+ New session</button>
+        </div>
+        {% if groups %}
+        <div class="tiles">
+          {% for g in groups %}
+          <article class="session-card tile-card" data-id="{{ g.id }}">
+            <button type="button" class="tile open-group" aria-label="Open {{ g.name }}">
+              {% if g.maps %}
+              <img src="{{ url_for('thumbnail', map_id=g.maps[0]) }}" alt="" loading="lazy">
+              {% endif %}
+              <span class="tile-number">{{ g.maps|length }} map{{ '' if g.maps|length == 1 else 's' }}</span>
+              <span class="tile-live" title="Playing"></span>
+            </button>
+            <h3 class="tile-name">{{ g.name }}</h3>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="hint">No sessions yet. Tap New session to make one.</p>
+        {% endif %}
       </div>
 
       <!-- One session's page: its maps in playing order. -->
@@ -225,11 +242,13 @@
     </div>
 
     <div id="tab-effects" role="tabpanel" hidden>
-      <p id="fx-none" class="hint">Show a map on the box first. Effects like fog or fire are painted on the map that's on screen.</p>
+      <p id="fx-none" class="hint">Show a map on the Sheikah Slate first. Effects like fog or fire are painted on the map that's
+        on screen.</p>
       <div id="fx-editor" hidden>
         <div class="fx-top">
           <p class="fx-head">On <b id="fx-map-name"></b>
-            <span id="fx-elsewhere" class="hint" hidden>(not on screen any more)</span></p>
+            <span id="fx-elsewhere" class="hint" hidden>(not on screen any more)</span>
+          </p>
           <div id="fx-modes" class="fx-modes" role="tablist">
             <button type="button" role="tab" data-mode="effects" aria-selected="true">Effects</button>
             <button type="button" role="tab" data-mode="draw" aria-selected="false">Draw</button>
@@ -246,15 +265,19 @@
           <div id="draw-modes" class="fx-tools" role="radiogroup" aria-label="Pen or eraser">
             <button type="button" role="radio" data-mode="draw" title="Pen" aria-label="Pen">
               <span class="fx-icon pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-                  stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" /></svg></span>
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 20l1-5L16 4l4 4L9 19z" />
+                </svg></span>
             </button>
             <button type="button" role="radio" data-mode="erase" title="Eraser" aria-label="Eraser">
               <span class="fx-icon erase"></span>
             </button>
           </div>
           <div id="draw-colors" class="draw-colors" role="radiogroup" aria-label="Colour">
-            <button type="button" role="radio" data-color="#3cd3fc" style="--c: #3cd3fc" aria-label="Sheikah blue"></button>
-            <button type="button" role="radio" data-color="#ff9a2e" style="--c: #ff9a2e" aria-label="Sheikah orange"></button>
+            <button type="button" role="radio" data-color="#3cd3fc" style="--c: #3cd3fc"
+              aria-label="Sheikah blue"></button>
+            <button type="button" role="radio" data-color="#ff9a2e" style="--c: #ff9a2e"
+              aria-label="Sheikah orange"></button>
             <button type="button" role="radio" data-color="#a8cc9c" style="--c: #a8cc9c" aria-label="Sage"></button>
             <button type="button" role="radio" data-color="#e0654a" style="--c: #e0654a" aria-label="Red"></button>
             <label id="draw-custom" class="draw-custom" title="Pick any colour">
@@ -275,7 +298,8 @@
         </div>
         <p id="fx-hint" class="hint">Tap or drag over squares. Pinch with two fingers to zoom in. A square can hold two
           effects; a third replaces the oldest.</p>
-        <p id="draw-hint" class="hint" hidden>Draw with one finger, a pencil or the mouse. Pinch with two fingers to zoom in.
+        <p id="draw-hint" class="hint" hidden>Draw with one finger, a pencil or the mouse. Pinch with two fingers to
+          zoom in.
           The eraser only rubs out lines, never the map.</p>
         <div id="fx-bar" class="fx-bar">
           <span id="fx-unsaved" class="fx-unsaved" hidden>Unsaved changes</span>
@@ -310,7 +334,7 @@
   <template id="pending-item-template">
     <li class="pending-item">
       <div class="thumb">
-        <div class="thumb-in" title="Preview how the box will show this map">
+        <div class="thumb-in" title="Preview how the Sheikah Slate will show this map">
           <div class="state" hidden><span class="spin"></span><span class="state-text"></span></div>
         </div>
       </div>
@@ -362,7 +386,7 @@
         </div>
         <p id="edit-picture-hint" class="hint" hidden>Saving replaces the picture; the original isn't kept.</p>
       </div>
-      <p id="edit-error" class="error" hidden>Could not save the changes. Is the box still connected?</p>
+      <p id="edit-error" class="error" hidden>Could not save the changes. Is the Sheikah Slate still connected?</p>
       <div class="actions">
         <button type="button" id="edit-cancel" data-close>Cancel</button>
         <button type="submit" class="primary">Save</button>
@@ -397,11 +421,11 @@
     <h3 id="preview-title"></h3>
     <div id="preview-frame" class="screen-frame"
       style="aspect-ratio: {{ config.screen.width }} / {{ config.screen.height }}"></div>
-    <p class="hint">This is how the sheikah slate will show the map.</p>
+    <p class="hint">This is how the Sheikah Slate will show the map.</p>
     <div class="actions">
       <button type="button" id="preview-close" data-close>Close</button>
       <form id="preview-show-form" class="show-form" method="post">
-        <button class="primary">Show on sheikah slate</button>
+        <button class="primary">Show on the Sheikah Slate</button>
       </form>
     </div>
   </dialog>
@@ -479,8 +503,8 @@
     <form id="pin-form">
       <h3>Enter PIN</h3>
       <p class="hint">Your PIN has expired. Enter it to carry on.</p>
-      <input type="password" id="pin-input" class="pin-input" inputmode="numeric" pattern="[0-9]*"
-        maxlength="8" autocomplete="off" required aria-label="PIN">
+      <input type="password" id="pin-input" class="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="8"
+        autocomplete="off" required aria-label="PIN">
       <p id="pin-error" class="error" hidden></p>
       <div class="actions">
         <button type="button" id="pin-cancel" data-close>Cancel</button>
@@ -506,10 +530,10 @@
       <h4>PIN</h4>
       <p class="hint">Needed to open Sheikah Map Tool, so players can't see the maps. The default PIN is 1234.</p>
       <form id="pin-change-form" class="row">
-        <input type="password" id="new-pin" class="pin-input" inputmode="numeric" pattern="[0-9]*"
-          maxlength="8" autocomplete="new-password" placeholder="New PIN" required>
-        <input type="password" id="new-pin-again" class="pin-input" inputmode="numeric" pattern="[0-9]*"
-          maxlength="8" autocomplete="new-password" placeholder="Again" required>
+        <input type="password" id="new-pin" class="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="8"
+          autocomplete="new-password" placeholder="New PIN" required>
+        <input type="password" id="new-pin-again" class="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="8"
+          autocomplete="new-password" placeholder="Again" required>
         <button type="submit" id="pin-change-btn">Change PIN</button>
       </form>
       <p id="pin-status"></p>
@@ -528,18 +552,19 @@
         <li><span class="swatch usage-free"></span>Free: {{ '%.1f'|format(storage.free_gb) }} GB of
           {{ '%.1f'|format(storage.total_gb) }} GB</li>
       </ul>
-      {% if storage.low %}<p class="error">The memory card is almost full: delete maps you no longer need.</p>{% endif %}
+      {% if storage.low %}<p class="error">The memory card is almost full: delete maps you no longer need.</p>{% endif
+      %}
     </section>
 
     <section>
       <h4>Help</h4>
-      <button type="button" id="help-btn">How to use the box</button>
+      <button type="button" id="help-btn">How to use the Sheikah Slate</button>
     </section>
 
     <section>
       <h4>Turn off</h4>
-      <button type="button" id="shutdown-btn" class="danger">Shut down the box</button>
-      <p class="hint">Always shut down before turning off the sheikah slate.</p>
+      <button type="button" id="shutdown-btn" class="danger">Shut down the Sheikah Slate</button>
+      <p class="hint">Always shut down before turning off the Sheikah Slate.</p>
     </section>
 
     <div class="actions">
@@ -562,9 +587,9 @@
             <button type="button" data-side="right">Right</button>
           </div>
         </div>
-        <!-- where the note lands on the box: upright at the bottom of its side,
+        <!-- where the note lands on the Sheikah Slate: upright at the bottom of its side,
              upside down at the top of the other side for the far players -->
-        <div class="note-screen" id="note-screen" title="Where the note appears on the box">
+        <div class="note-screen" id="note-screen" title="Where the note appears on the Sheikah Slate">
           <div id="note-preview" class="note-preview bottom-right">
             <strong id="note-preview-title"></strong>
             <span id="note-preview-text"></span>
@@ -582,45 +607,42 @@
   </dialog>
 
   <dialog id="help-dialog" class="help-dialog">
-    <h3>How to use the box</h3>
+    <h3>How to use the Sheikah Slate</h3>
 
     <h4>Getting started</h4>
-    <p>Plug the box in and wait about a minute for the welcome screen. Scan the left QR code to join
-      the box's Wi-Fi. Your phone then shows "Sign in to Wi-Fi network": tap it to open Sheikah Map Tool.</p>
+    <p>Turn on the Sheikah Slate and wait for it to fully boot up. Then scan the left QR code to join the Sheikah
+      Slate's Wi-Fi. Your phone then shows "Sign in to Wi-Fi network": tap it to open Sheikah Map Tool.</p>
 
     <h4>Uploading maps</h4>
     <p>The sign-in window can't pick files. In your phone's Wi-Fi settings, choose to stay connected to
-      the box's Wi-Fi even though it has no internet, then open Chrome and go to <b>{{ hotspot_name }}/</b>
-      (with the slash, or scan the right QR code). If that doesn't open, <b>{{ hotspot_address }}</b> always works. Leave the box's Wi-Fi to get your internet back.</p>
-    <p>Choose files, then rotate or crop them, give them a name and tags, and pick the grid:
-      light lines for most maps, dark lines for very bright maps, the glowing Sheikah grid, or none if
-      the map has its own grid.</p>
+      the Sheikah Slate's Wi-Fi even though it has no internet, scan the right QR code to access the Sheikah Map Tool.
+      You need to disconnect from the Sheikah Slate's Wi-Fi to get your internet back.</p>
+    <p>Choose files, then rotate or crop them, give them a name and tags, and pick the grid.</p>
 
     <h4>Showing maps</h4>
     <p>Tap a map to open its page, then tap <b>Show</b>. The arrows step to the previous or next map, and tapping
-      the big picture previews exactly what the box will show.
-      <b>Blank screen</b> hides the map from the players and shows the blank-screen picture instead. The <b>Notes</b> tab puts a short text at the left or right of
-      the screen, for the round or whose turn it is. Save notes there to show them again with one tap. Notes and the effects legend also appear upside down for the players on the other side.</p>
+      the big picture previews exactly what the Sheikah Slate will show.</p>
+    <p><b>Blank screen</b> hides the map from the players and shows the blank-screen picture instead.
+    </p>
+    <h4>Saved notes</h4>
+    <p>The <b>Notes</b> tab puts a short text at the left or right of
+      the screens. You can save notes to be able to reuse them later. Notes will flip based on the orientation of the Sheikah Slate so all players can read them.</p>
 
     <h4>Effects</h4>
     <p>In the <b>Effects</b> tab, pick an effect like fog or fire and tap or drag over squares of the map on screen.
       A square can hold two effects, split diagonally. <b>Erase square</b> clears single squares, <b>Erase area</b>
-      clears one effect from all squares connected to the one you tap. Nothing changes on the box until you tap
-      <b>Save effects</b>. Each map keeps its own effects, so they come back when you show it again.</p>
+      clears one effect from all squares connected to the one you tap. Nothing changes on the Sheikah Slate until you
+      click<b>Save effects</b>. Each map keeps its own effects, so they come back when you show it again.
+    </p>
     <p>Switch to <b>Draw</b> to draw lines over the map with a finger, pencil or mouse: pick Pen or Eraser, a colour
-      and a size, and use Undo, Redo or Clear drawing. Drawing has its own <b>Save drawing</b> button.</p>
+      and a size, and use Undo, Redo or Clear drawing.</p>
 
     <h4>Sessions</h4>
-    <p>Put the maps for a game night in a session and drag them into order. Tap a session to open it; <b>Play</b> shows the first
-      map and a bar with Previous and Next, and a small picture of the map that comes next.</p>
-
-    <h4>PIN</h4>
-    <p>Sheikah Map Tool asks for the PIN when you open it, so players on the box's Wi-Fi can't see your maps.
-      After 10 minutes without using the page, it asks again. Change it in Settings.</p>
+    <p>Put the maps for a game night in a session and drag them into order. When you open a session and click <b>Play</b>, it shows
+      the first map and a bar with Previous and Next, and a small picture of the map that comes next.</p>
 
     <h4>Turning off</h4>
-    <p>Always use Settings &rarr; <b>Shut down the box</b>, and unplug only when the green light on the
-      Pi stops blinking. Pulling the plug while it runs can damage the memory card.</p>
+    <p>Always use Settings &rarr; <b>Shut down the Sheikah Slate</b>. Turning off the Sheikah Slate while it runs can damage the memory card.</p>
 
     <div class="actions">
       <button type="button" id="help-close" data-close class="primary">Got it</button>
@@ -630,7 +652,8 @@
   <dialog id="group-dialog" class="group-dialog">
     <form id="group-form">
       <h3 id="group-title">New session</h3>
-      <label>Name <input type="text" id="group-name" maxlength="60" required placeholder="Session 3: the goblin caves"></label>
+      <label>Name <input type="text" id="group-name" maxlength="60" required
+          placeholder="Session 3: the goblin caves"></label>
 
       <h4>Maps, in playing order</h4>
       <ol id="group-order" class="group-order"></ol>

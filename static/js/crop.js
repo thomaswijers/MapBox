@@ -45,7 +45,7 @@ export function openCrop(bitmap, rotation, crop) {
   return new Promise(resolve => { resolveOpen = resolve; });
 }
 
-// key: 'screen' (the box's screen shape) or 'free'
+// key: 'screen' (the Sheikah Slate's screen shape) or 'free'
 function setAspect(key) {
   for (const b of aspectButtons.children) b.classList.toggle('on', b.dataset.ar === key);
   aspect = key === 'screen' ? SCREEN_ASPECT : null;

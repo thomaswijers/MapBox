@@ -1,5 +1,5 @@
 #!/bin/bash
-# Logs for one minute what phones do when they join the box's Wi-Fi: every name
+# Logs for one minute what phones do when they join the Sheikah Slate's Wi-Fi: every name
 # they look up and every request that reaches Sheikah Map Tool. Logging is off again after.
 # Run on the Pi:  sudo bash /opt/mapbox/deploy/hotspot-watch.sh
 DEBUG_CONF=/etc/dnsmasq.d/mapbox-debug.conf

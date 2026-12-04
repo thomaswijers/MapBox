@@ -21,7 +21,7 @@ form.addEventListener('submit', async e => {
   }
   submit.disabled = false;
   submit.textContent = 'Unlock';
-  error.textContent = res ? 'Wrong PIN, try again.' : 'Could not reach the box.';
+  error.textContent = res ? 'Wrong PIN, try again.' : 'Could not reach the Sheikah Slate.';
   error.hidden = false;
   input.value = '';
   input.focus();

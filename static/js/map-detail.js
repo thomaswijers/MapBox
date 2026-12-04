@@ -78,7 +78,7 @@ $('map-next').addEventListener('click', () => open(index + 1));
 $('map-edit').addEventListener('click', () => editMap(cards[index]));
 $('map-delete').addEventListener('click', () => deleteMap(cards[index]));
 
-// The big picture opens the preview: the map exactly as the box shows it.
+// The big picture opens the preview: the map exactly as the Sheikah Slate shows it.
 $('map-detail-image').addEventListener('click', () => {
   const card = cards[index];
   const img = new Image();

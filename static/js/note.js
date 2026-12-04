@@ -4,9 +4,9 @@ import { postJson } from './api.js';
 import { current, removeOverlay, setOverlay } from './overlays.js';
 import { setTabCount } from './tabs.js';
 
-// The Notes tab. The tab itself is for showing: what's on the box now (top) and
+// The Notes tab. The tab itself is for showing: what's on the Sheikah Slate now (top) and
 // the saved notes. Writing happens in a popup (New note / Edit), which only
-// saves: nothing goes on the box from there, except that editing the note that's
+// saves: nothing goes on the Sheikah Slate from there, except that editing the note that's
 // already on screen updates it.
 const NAME = 'note';
 
@@ -167,7 +167,7 @@ form.addEventListener('submit', async e => {
   const note = await save(button);
   if (!note) return;
   dialog.close();
-  // Editing the note that's on the box updates the box too, so it never shows an old version.
+  // Editing the note that's on the Sheikah Slate updates the Sheikah Slate too, so it never shows an old version.
   if (note.id === liveId()) await show(note, button);
   else render();
 });
