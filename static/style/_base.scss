@@ -422,6 +422,11 @@ input[type="range"]::-moz-range-thumb {
   margin: 0 0 0 0.4em;
 }
 
+/* a button with only an icon: no gap for text, so it sits in the middle */
+.icon.alone {
+  margin: 0;
+}
+
 .spin {
   width: 28px;
   height: 28px;
