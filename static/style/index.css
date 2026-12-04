@@ -243,19 +243,22 @@ input[type=range]::-moz-range-thumb {
 /* ---------- spinners ---------- */
 @keyframes spin {
   from {
-    transform: rotate(45deg);
+    transform: rotate(0deg);
   }
   to {
-    transform: rotate(405deg);
+    transform: rotate(360deg);
   }
 }
 .spin {
+  display: inline-block;
+  color: #5fd2ff;
   width: 28px;
   height: 28px;
-  border: 3px solid rgba(205, 238, 255, 0.2);
-  border-top-color: #5fd2ff;
-  border-radius: 0;
-  animation: spin 1s linear infinite;
+  background: currentColor;
+  -webkit-mask: url("../images/icons/spinner.svg") center/contain no-repeat;
+  mask: url("../images/icons/spinner.svg") center/contain no-repeat;
+  animation: spin 0.9s steps(8) infinite;
+  filter: drop-shadow(0 0 4px rgba(95, 210, 255, 0.6));
 }
 
 /* the title on the left, its button on the right (on its own when the title is hidden) */
@@ -376,12 +379,13 @@ button.loading {
 
 button.loading::before {
   content: "";
-  width: 14px;
-  height: 14px;
-  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
-  border-top-color: currentColor;
-  border-radius: 0;
-  animation: spin 1s linear infinite;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("../images/icons/spinner.svg") center/contain no-repeat;
+  mask: url("../images/icons/spinner.svg") center/contain no-repeat;
+  animation: spin 0.9s steps(8) infinite;
 }
 
 button.loading:disabled {
@@ -1326,12 +1330,14 @@ dialog[open]:has(> .dialog-body) {
   position: absolute;
   top: calc(50% - 14px);
   left: calc(50% - 14px);
+  color: #5fd2ff;
   width: 28px;
   height: 28px;
-  border: 3px solid rgba(205, 238, 255, 0.25);
-  border-top-color: #5fd2ff;
-  border-radius: 0;
-  animation: spin 1s linear infinite;
+  background: currentColor;
+  -webkit-mask: url("../images/icons/spinner.svg") center/contain no-repeat;
+  mask: url("../images/icons/spinner.svg") center/contain no-repeat;
+  animation: spin 0.9s steps(8) infinite;
+  filter: drop-shadow(0 0 4px rgba(95, 210, 255, 0.6));
 }
 
 /* ---------- duplicate question ---------- */

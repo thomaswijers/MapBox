@@ -92,12 +92,8 @@ button.loading {
 
 button.loading::before {
   content: "";
-  width: 14px;
-  height: 14px;
-  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
-  border-top-color: currentColor;
-  border-radius: 0; // a turning rune diamond
-  animation: spin 1s linear infinite;
+  flex: none;
+  @include diamond-spinner(16px);
 }
 
 button.loading:disabled {
