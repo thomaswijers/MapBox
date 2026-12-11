@@ -75,6 +75,7 @@ STATE_FILE = os.path.join(BASE_DIR, "state.json")
 # screen). The welcome and shut-down screens draw their text on top of them.
 SCREENS_DIR = os.path.join(BASE_DIR, "static", "screens")
 BLANK_PICTURE = os.path.join(SCREENS_DIR, "blank.jpg")
+BLANK_NIGHT_PICTURE = os.path.join(SCREENS_DIR, "blankNight.jpg")
 WELCOME_PICTURE = os.path.join(SCREENS_DIR, "welcome.jpg")
 SETTINGS_FILE = os.path.join(BASE_DIR, "settings.json")
 

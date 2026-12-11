@@ -3,7 +3,8 @@
 The screen state (state.json) says what's showing and which overlays are on top:
   {"kind": "map" | "blank" | "welcome" | "message",
    "map": map id or None,
-   "overlays": {name: overlay}}
+   "overlays": {name: overlay},
+   "night": whether the blank screen uses its night picture}
 """
 import glob
 import hashlib
@@ -21,8 +22,8 @@ import images
 import library
 import overlays as overlay_types
 import slate_screens
-from config import (BLANK_PICTURE, CACHE_DIR, GRID_PX, GRID_STYLES, HOSTAPD_CONF,
-                    HOTSPOT_NAME, ON_PI, SCREEN_H, SCREEN_W, STATE_FILE,
+from config import (BLANK_NIGHT_PICTURE, BLANK_PICTURE, CACHE_DIR, GRID_PX, GRID_STYLES,
+                    HOSTAPD_CONF, HOTSPOT_NAME, ON_PI, SCREEN_H, SCREEN_W, STATE_FILE,
                     WELCOME_PICTURE)
 from storage import lock, read_json, write_json
 
@@ -47,7 +48,8 @@ _screen_lock = threading.RLock()
 # ---------- state ----------
 
 def state():
-    return {"kind": "blank", "map": None, "overlays": {}, **read_json(STATE_FILE, {})}
+    return {"kind": "blank", "map": None, "overlays": {}, "night": False,
+            **read_json(STATE_FILE, {})}
 
 
 def _update_state(**changes):
@@ -146,10 +148,11 @@ def _cached(prefix, key, make):
     return path
 
 
-def blank_image():
-    """The blank screen: static/screens/blank.jpg fitted to the screen."""
-    return _cached("blank", os.path.getmtime(BLANK_PICTURE),
-                   lambda path: images.render_for_screen(BLANK_PICTURE, path, "none"))
+def blank_image(night=False):
+    """The blank screen: static/screens/blank.jpg (or blankNight.jpg) fitted to the screen."""
+    picture = BLANK_NIGHT_PICTURE if night else BLANK_PICTURE
+    return _cached("night" if night else "blank", os.path.getmtime(picture),
+                   lambda path: images.render_for_screen(picture, path, "none"))
 
 
 def welcome_image():
@@ -198,7 +201,7 @@ def _refresh():
         has_extras = entry.get("effects") or entry.get("drawing")
         base = extras_image(s["map"], entry) if has_extras else screen_image(s["map"], entry)
     else:
-        base = blank_image()
+        base = blank_image(s["night"])
 
     on_top = list(s["overlays"].values())
     if on_top:
@@ -222,6 +225,13 @@ def show(map_id):
 
 def blank():
     _change(kind="blank", map=None)
+
+
+def set_night(night):
+    """Picks the blank screen's day or night picture, and shows it if the screen is blank."""
+    with _screen_lock:
+        if _update_state(night=night)["kind"] == "blank":
+            _refresh()
 
 
 def welcome():

@@ -207,6 +207,7 @@ def index():
     return render_template(
         "index.html", maps=maps, sort=sort, tag=tag, untagged=untagged, all_tags=all_tags,
         show_untagged=show_untagged, sessions=session_list, current=current, versions=versions,
+        night=screen.state()["night"],
         config={**CLIENT_CONFIG, "tags": all_tags, "current": current,
                 "maps": [{"id": m["id"], "name": m["name"], "v": versions[m["id"]],
                           "hasEffects": bool(m.get("effects") or m.get("drawing"))} for m in all_maps],
@@ -309,6 +310,13 @@ def show(map_id):
 @app.post("/blank")
 def blank():
     screen.blank()
+    return "", 204
+
+
+@app.post("/night/<int:on>")
+def night(on):
+    """Picks the blank screen's picture: 1 for night, 0 for day."""
+    screen.set_night(bool(on))
     return "", 204
 
 

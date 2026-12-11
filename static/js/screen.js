@@ -43,6 +43,17 @@ $('blank-form').addEventListener('submit', e => {
   sendToScreen(e.currentTarget, 'Blanking...', null);
 });
 
+// The sun or moon on the Blank screen button: picks the day or night picture.
+$('night-btn').addEventListener('click', async e => {
+  const button = e.currentTarget;
+  const night = button.getAttribute('aria-pressed') !== 'true';
+  button.setAttribute('aria-pressed', night);
+  button.disabled = true;
+  const res = await post(`/night/${night ? 1 : 0}`);
+  button.disabled = false;
+  if (!res?.ok) button.setAttribute('aria-pressed', !night); // not saved: back to how it was
+});
+
 $('welcome-form').addEventListener('submit', e => {
   e.preventDefault();
   sendToScreen(e.currentTarget, 'Showing...', null);

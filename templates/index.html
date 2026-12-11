@@ -21,9 +21,16 @@
   <header>
     <h1>Sheikah Map Tool</h1>
     <div class="header-actions">
-      <form id="blank-form" method="post" action="{{ url_for('blank') }}">
-        <button class="ghost">Blank screen</button>
-      </form>
+      <div class="blank-button">
+        <button type="button" id="night-btn" aria-label="Night picture" aria-pressed="{{ 'true' if night else 'false' }}"
+          title="Switch the blank screen between day and night">
+          <svg class="sun" aria-hidden="true"><use href="{{ icons }}sun.svg#i"></use></svg>
+          <svg class="moon" aria-hidden="true"><use href="{{ icons }}moon.svg#i"></use></svg>
+        </button>
+        <form id="blank-form" method="post" action="{{ url_for('blank') }}">
+          <button>Blank screen</button>
+        </form>
+      </div>
       <form id="welcome-form" method="post" action="{{ url_for('welcome') }}">
         <button class="ghost" title="Show how to join the Sheikah Slate's Wi-Fi and open this page">Welcome screen</button>
       </form>
@@ -615,6 +622,7 @@
       <p>Tap a map to open its page, then tap <b>Show</b>. The arrows step to the previous or next map, and tapping
         the big picture previews exactly what the Sheikah Slate will show.</p>
       <p><b>Blank screen</b> hides the map from the players and shows the blank-screen picture instead.
+        Tap the sun or moon on the button to switch between the day and night picture.
       </p>
       <h4>Saved notes</h4>
       <p>The <b>Notes</b> tab puts a short text at the left or right of
