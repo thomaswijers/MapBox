@@ -83,7 +83,7 @@ def screen_image(map_id, entry, grid=None):
     grid = grid or entry["grid"]
     path = os.path.join(RENDER_DIR, f"{map_id}-{grid}.jpg")
     with _render_lock:
-        if not os.path.isfile(path):
+        if not os.path.isfile(path) or os.path.getsize(path) == 0:
             images.render_for_screen(library.image_path(entry), path, grid)
     return path
 
@@ -110,7 +110,7 @@ def extras_image(map_id, entry):
     extras = {"effects": entry.get("effects", {}), "drawing": entry.get("drawing", [])}
     key = hashlib.sha1(json.dumps(extras, sort_keys=True).encode()).hexdigest()[:10]
     path = os.path.join(RENDER_DIR, f"{map_id}-{grid}-fx{key}.jpg")
-    if os.path.isfile(path):
+    if os.path.isfile(path) and os.path.getsize(path) > 0:
         return path
     fitted_path = screen_image(map_id, entry, "none")  # effects go under the grid lines
     with _render_lock:
@@ -139,7 +139,7 @@ def _cached(prefix, key, make):
     digest = hashlib.sha1(repr(key).encode()).hexdigest()[:10]
     path = os.path.join(RENDER_DIR, f"{prefix}-{digest}.jpg")
     with _render_lock:
-        if not os.path.isfile(path):
+        if not os.path.isfile(path) or os.path.getsize(path) == 0:
             for old in glob.glob(os.path.join(RENDER_DIR, f"{prefix}-*.jpg")):
                 os.remove(old)
             make(path)
