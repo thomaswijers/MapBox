@@ -19,7 +19,7 @@ import screen
 import security
 import sessions
 from storage import NotFound
-from config import (CACHE_DIR, EFFECTS, GRID_CHOICES, GRID_PX, GRID_STYLES, HOTSPOT_NAME,
+from config import (BLANK_PICTURES, CACHE_DIR, EFFECTS, GRID_CHOICES, GRID_PX, GRID_STYLES, HOTSPOT_NAME,
                     MAP_DIR, MAX_EFFECTS_PER_SQUARE, MAX_MAP_BYTES, ON_PI, PIN_UNLOCK_SECONDS,
                     SCREEN_H, SCREEN_W, STRIPE_GAP, STRIPE_WIDTH)
 
@@ -207,7 +207,7 @@ def index():
     return render_template(
         "index.html", maps=maps, sort=sort, tag=tag, untagged=untagged, all_tags=all_tags,
         show_untagged=show_untagged, sessions=session_list, current=current, versions=versions,
-        night=screen.state()["night"],
+        sky=screen.state()["sky"], skies=list(BLANK_PICTURES),
         config={**CLIENT_CONFIG, "tags": all_tags, "current": current,
                 "maps": [{"id": m["id"], "name": m["name"], "v": versions[m["id"]],
                           "hasEffects": bool(m.get("effects") or m.get("drawing"))} for m in all_maps],
@@ -313,10 +313,12 @@ def blank():
     return "", 204
 
 
-@app.post("/night/<int:on>")
-def night(on):
-    """Picks the blank screen's picture: 1 for night, 0 for day."""
-    screen.set_night(bool(on))
+@app.post("/sky/<name>")
+def sky(name):
+    """Picks the blank screen's picture: day, night or blood moon."""
+    if name not in BLANK_PICTURES:
+        abort(404)
+    screen.set_sky(name)
     return "", 204
 
 
@@ -388,6 +390,8 @@ def save_note():
 @app.post("/notes/<note_id>/delete")
 def delete_note(note_id):
     notes.delete(note_id)
+    if screen.state()["overlays"].get("note", {}).get("id") == note_id:
+        screen.remove_overlay("note")  # the page has no button to hide a note that's gone
     return jsonify(ok=True)
 
 

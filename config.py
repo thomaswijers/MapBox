@@ -75,7 +75,11 @@ STATE_FILE = os.path.join(BASE_DIR, "state.json")
 # screen). The welcome and shut-down screens draw their text on top of them.
 SCREENS_DIR = os.path.join(BASE_DIR, "static", "screens")
 BLANK_PICTURE = os.path.join(SCREENS_DIR, "blank.jpg")
-BLANK_NIGHT_PICTURE = os.path.join(SCREENS_DIR, "blankNight.jpg")
+# The blank screen's pictures, in the order the button goes through them. Each has an
+# icon with its name in static/images/icons.
+BLANK_PICTURES = {"sun": BLANK_PICTURE,
+                  "moon": os.path.join(SCREENS_DIR, "blankNight.jpg"),
+                  "blood-moon": os.path.join(SCREENS_DIR, "blankBloodMoon.jpg")}
 WELCOME_PICTURE = os.path.join(SCREENS_DIR, "welcome.jpg")
 SETTINGS_FILE = os.path.join(BASE_DIR, "settings.json")
 

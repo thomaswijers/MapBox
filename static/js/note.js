@@ -1,132 +1,143 @@
 import { $, CONFIG, thumbUrl, withLoading } from './util.js';
-import { confirmDelete, errorText, tell } from './dialogs.js';
+import { askToSave, confirmDelete, errorText, tell } from './dialogs.js';
 import { postJson } from './api.js';
 import { current, removeOverlay, setOverlay } from './overlays.js';
-import { setTabCount } from './tabs.js';
+import { beforeLeaving, setTabCount } from './tabs.js';
 
-// The Notes tab. The tab itself is for showing: what's on the Sheikah Slate now (top) and
-// the saved notes. Writing happens in a popup (New note / Edit), which only
-// saves: nothing goes on the Sheikah Slate from there, except that editing the note that's
-// already on screen updates it.
+// The Notes tab, like an adventure log: the saved notes in a list, the open one next to it
+// to write in. Save only saves, except that the note on screen is updated there too.
+// Show saves first, so the screen always gets what was typed.
 const NAME = 'note';
+const PLACES = { 'top-bottom': ['bottom', 'top'], 'left-right': ['left', 'right'] }; // the edges with a copy
 
-const dialog = $('note-dialog');
+const log = $('note-log');
 const form = $('note-form');
+const list = $('note-list');
 const titleInput = $('note-title');
 const textInput = $('note-text');
-const sides = $('note-sides');
-const error = $('note-error');
+const status = $('note-status');
+const saveButton = $('note-save');
+const showButton = $('note-show');
+const deleteButton = $('note-delete');
 const screenBox = $('note-screen');
 const preview = $('note-preview');
 const flipped = $('note-preview-flipped');
-const savedList = $('saved-notes');
+const moveButtons = [...screenBox.querySelectorAll('.note-move')]; // one on each free edge
 
 let saved = [...CONFIG.notes];
-let editingId = null; // the saved note open in the popup, or null for a new one
-let side = 'right';
+let openId = null;       // the saved note that's open, or null for a new one
+let place = 'top-bottom'; // or 'left-right'
+let showTitle = true;
+let busy = false;        // saving or showing: the open note can't change meanwhile
 
 const liveId = () => current[NAME]?.id || null;
-const toOverlay = note => ({
-  type: 'note', id: note.id, title: note.title, text: note.text, side: note.side, show_title: note.show_title !== false,
+const openNote = () => saved.find(n => n.id === openId);
+const nameOf = note => note.title || note.text.split('\n')[0]; // old notes can have no title
+
+// ---------- the open note ----------
+
+/** A note's contents as the form holds them. Notes from before there were centres have a corner as side. */
+const contents = note => ({
+  title: note?.title || '',
+  text: note?.text || '',
+  side: note?.side in PLACES ? note.side : 'top-bottom',
+  show_title: note?.show_title !== false,
 });
+const typed = () => ({ title: titleInput.value, text: textInput.value, side: place, show_title: showTitle });
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const hasChanges = () => !same(typed(), contents(openNote()));
 
-// ---------- on screen ----------
-
-function renderLive() {
-  const note = current[NAME];
-  $('note-live').classList.toggle('showing', Boolean(note));
-  $('note-live-note').hidden = !note;
-  $('note-live-none').hidden = Boolean(note);
-  $('notes-tab').classList.toggle('live', Boolean(note));
-  // Its title, or the first line when it has none; the full note is on the table.
-  if (note) $('note-live-name').textContent = note.title || note.text.split('\n')[0];
+function fillForm() {
+  const note = contents(openNote());
+  titleInput.value = note.title;
+  textInput.value = note.text;
+  place = note.side;
+  showTitle = note.show_title;
 }
 
-async function show(note, button) {
-  const res = await withLoading(button, 'Showing...', () => setOverlay(NAME, toOverlay(note)));
-  if (!res?.ok) await tell('Could not show the note', await errorText(res));
+function open(id) {
+  openId = id;
+  fillForm();
   render();
 }
 
-async function hide(button) {
-  const res = await withLoading(button, 'Removing...', () => removeOverlay(NAME));
-  if (!res?.ok) await tell('Could not remove the note', await errorText(res));
-  render();
+/** Asks about unsaved changes before the open note goes away. Resolves false to stay. */
+async function mayLeave() {
+  if (busy) return false;
+  if (!hasChanges()) return true;
+  const choice = await askToSave('Save your note?', "What you typed isn't saved yet.");
+  if (choice === 'save') return Boolean(await save(saveButton));
+  if (choice === 'discard') open(openId);
+  return choice === 'discard';
 }
 
-$('note-remove').addEventListener('click', e => hide(e.currentTarget));
+async function openFromList(id) {
+  // A phone shows only the list: the open note may be tapped again there.
+  if (id !== openId && !await mayLeave()) return;
+  if (id !== openId) open(id);
+  log.classList.add('writing');
+}
 
-// ---------- saved notes ----------
+// ---------- drawing the tab ----------
 
-function renderSaved() {
-  savedList.replaceChildren(...saved.map(note => {
-    const card = $('saved-note-template').content.firstElementChild.cloneNode(true);
-    const isLive = note.id === liveId();
-    card.classList.toggle('live', isLive);
-    card.querySelector('.sn-title').textContent = note.title;
-    card.querySelector('.sn-title').hidden = !note.title;
-    card.querySelector('.sn-text').textContent = note.text;
-    const showButton = card.querySelector('.sn-show');
-    showButton.textContent = isLive ? 'Hide' : 'Show';
-    showButton.addEventListener('click', e => (isLive ? hide(e.currentTarget) : show(note, e.currentTarget)));
-    card.querySelector('.sn-edit').addEventListener('click', () => openEditor(note));
-    card.querySelector('.sn-delete').addEventListener('click', () => deleteNote(note));
-    return card;
+function renderList() {
+  list.replaceChildren(...saved.map(note => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'note-entry';
+    button.textContent = nameOf(note);
+    button.setAttribute('aria-current', note.id === openId);
+    if (note.id === liveId()) {
+      button.classList.add('live');
+      button.setAttribute('aria-label', nameOf(note) + ', on screen');
+    }
+    button.addEventListener('click', () => openFromList(note.id));
+    item.append(button);
+    return item;
   }));
-  $('saved-empty').hidden = saved.length > 0;
+  $('note-new').setAttribute('aria-current', openId === null);
   setTabCount('notes', saved.length);
+  $('notes-tab').classList.toggle('live', Boolean(current[NAME]));
+  $('note-orphan').hidden = !current[NAME] || saved.some(n => n.id === liveId());
 }
+
+/** What follows from what's typed: the preview, the title switch and the buttons. */
+function renderPage() {
+  const live = openId !== null && openId === liveId();
+  const changed = hasChanges();
+  $('note-show-title').setAttribute('aria-checked', showTitle);
+  showButton.textContent = live ? 'Hide' : 'Show';
+  deleteButton.hidden = openId === null;
+  saveButton.disabled = !changed || busy;
+  status.className = 'note-status' + (changed ? ' unsaved' : '');
+  status.textContent = changed ? 'Unsaved changes' : live ? 'On screen' : '';
+  renderPreview();
+}
+
+const otherPlace = () => (place === 'top-bottom' ? 'left-right' : 'top-bottom');
 
 function render() {
-  renderLive();
-  renderSaved();
+  renderList();
+  renderPage();
 }
 
-async function deleteNote(note) {
-  const deleted = await confirmDelete({
-    title: 'Delete this note?',
-    text: (note.title || note.text) + (note.id === liveId() ? ' (it stays on the screen until you remove it)' : ''),
-    url: `/notes/${note.id}/delete`,
-    failed: 'Could not delete the note',
-  });
-  if (!deleted) return;
-  saved = saved.filter(n => n.id !== note.id);
-  render();
-}
-
-// ---------- the editor popup ----------
-
-function openEditor(note) {
-  editingId = note?.id || null;
-  $('note-dialog-title').textContent = note ? 'Edit note' : 'New note';
-  titleInput.value = note?.title || '';
-  $('note-show-title').checked = note?.show_title !== false;
-  textInput.value = note?.text || '';
-  setSide(note?.side ?? side);
-  $('note-live-hint').hidden = !note || note.id !== liveId();
-  error.hidden = true;
-  dialog.showModal();
-  textInput.focus();
-}
-
-function setSide(value) {
-  side = value;
-  for (const b of sides.children) b.classList.toggle('on', b.dataset.side === value);
-  updatePreview();
-}
-
-// Upright at the bottom of the chosen side, upside down at the top of the
-// other side, as overlays.py draws it.
-function updatePreview() {
-  $('note-preview-title').textContent = $('note-show-title').checked ? titleInput.value.trim() : '';
+// In the middle of two opposite edges, each copy facing outward, as overlays.py draws it.
+function renderPreview() {
+  $('note-preview-title').textContent = showTitle ? titleInput.value.trim() : '';
   $('note-preview-text').textContent = textInput.value.trim() || 'Your note';
-  preview.className = 'note-preview bottom-' + side;
+  const [edge, oppositeEdge] = PLACES[place];
+  preview.className = 'note-preview ' + edge;
   flipped.replaceChildren(...[...preview.children].map(child => {
     const copy = child.cloneNode(true);
     copy.removeAttribute('id');
     return copy;
   }));
-  flipped.className = 'note-preview flipped top-' + (side === 'left' ? 'right' : 'left');
+  flipped.className = 'note-preview ' + oppositeEdge;
+  PLACES[otherPlace()].forEach((freeEdge, i) => {
+    moveButtons[i].className = 'note-move ' + freeEdge;
+    moveButtons[i].setAttribute('aria-label', 'Move the note to the ' + PLACES[otherPlace()].join(' and '));
+  });
 }
 
 // The preview uses the screen's pixel sizes from overlays.py, scaled to its width.
@@ -138,49 +149,135 @@ function showMapBehindPreview(mapId) {
   screenBox.style.backgroundImage = mapId ? `url("${thumbUrl(mapId)}")` : '';
 }
 
-document.addEventListener('screenchange', e => showMapBehindPreview(e.detail));
+// ---------- saving, showing, deleting ----------
 
-/** Saves the note in the popup. Resolves with the saved note, or null on failure. */
-async function save(button) {
-  if (!form.reportValidity()) return null;
-  const res = await withLoading(button, 'Saving...',
-    () => postJson('/notes', {
-      id: editingId, title: titleInput.value, text: textInput.value, side, show_title: $('note-show-title').checked,
-    }));
-  if (!res?.ok) {
-    error.textContent = await errorText(res);
-    error.hidden = false;
-    return null;
-  }
-  const { id, note } = await res.json();
-  const savedNote = { id, title: note.title, text: note.text, side: note.side, show_title: note.show_title };
-  const index = saved.findIndex(n => n.id === id);
-  if (index >= 0) saved[index] = savedNote;
-  else saved.push(savedNote);
-  return savedNote;
+function showError(text) {
+  status.className = 'note-status error';
+  status.textContent = text;
 }
 
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  const button = $('note-save');
-  const note = await save(button);
-  if (!note) return;
-  dialog.close();
-  // Editing the note that's on the Sheikah Slate updates the Sheikah Slate too, so it never shows an old version.
-  if (note.id === liveId()) await show(note, button);
-  else render();
-});
+/** Runs `work` with a spinner on `button`, one at a time. */
+async function working(button, busyText, work) {
+  busy = true;
+  try {
+    return await withLoading(button, busyText, work);
+  } finally {
+    busy = false;
+  }
+}
 
-$('note-new').addEventListener('click', () => openEditor(null));
-sides.addEventListener('click', e => {
-  const button = e.target.closest('button');
-  if (button) setSide(button.dataset.side);
+const putOnScreen = note => setOverlay(NAME, { type: 'note', id: note.id, ...contents(note) });
+
+/** Saves the open note, and updates the screen if it's there. Resolves with the saved note, or null. */
+async function save(button) {
+  const empty = [titleInput, textInput].find(field => !field.value.trim());
+  if (empty) {
+    showError(empty === titleInput ? 'Give the note a title.' : 'Type something for the note.');
+    empty.focus();
+    return null;
+  }
+  const sent = typed();
+  let notShown = null; // what went wrong updating the screen
+  const note = await working(button, 'Saving...', async () => {
+    const res = await postJson('/notes', { id: openId, ...sent });
+    if (!res?.ok) {
+      showError(await errorText(res));
+      return null;
+    }
+    const answer = await res.json();
+    const result = { id: answer.id, ...contents(answer.note) };
+    if (result.id === liveId()) {
+      const shown = await putOnScreen(result);
+      if (!shown?.ok) notShown = await errorText(shown);
+    }
+    return result;
+  });
+  if (!note) {
+    saveButton.disabled = false;
+    return null;
+  }
+  const index = saved.findIndex(n => n.id === note.id);
+  if (index >= 0) saved[index] = note;
+  else saved.push(note);
+  openId = note.id;
+  if (same(typed(), sent)) fillForm(); // as the Sheikah Slate tidied it, unless typed on meanwhile
+  render();
+  if (notShown) await tell('Saved, but the screen still shows the old note', notShown);
+  return note;
+}
+
+async function hide(button) {
+  const res = await working(button, 'Hiding...', () => removeOverlay(NAME));
+  render();
+  if (!res?.ok) await tell('Could not hide the note', await errorText(res));
+}
+
+async function show() {
+  const note = hasChanges() || openId === null ? await save(showButton) : openNote();
+  if (!note) return;
+  const res = await working(showButton, 'Showing...', () => putOnScreen(note));
+  render();
+  if (!res?.ok) await tell('Could not show the note', await errorText(res));
+}
+
+async function deleteNote() {
+  const note = openNote();
+  const live = note.id === liveId();
+  const deleted = await confirmDelete({
+    title: 'Delete this note?',
+    text: nameOf(note) + (live ? ' (it also disappears from the screen)' : ''),
+    url: `/notes/${note.id}/delete`,
+    failed: 'Could not delete the note',
+  });
+  if (!deleted) return;
+  if (live) delete current[NAME]; // the Sheikah Slate took it off the screen
+  saved = saved.filter(n => n.id !== note.id);
+  open(saved[0]?.id ?? null);
+  log.classList.remove('writing');
+}
+
+// ---------- buttons and fields ----------
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!busy && hasChanges()) save(saveButton);
 });
-titleInput.addEventListener('input', updatePreview);
-$('note-show-title').addEventListener('change', updatePreview);
-textInput.addEventListener('input', updatePreview);
+showButton.addEventListener('click', () => {
+  if (busy) return;
+  if (openId !== null && openId === liveId()) hide(showButton);
+  else show();
+});
+deleteButton.addEventListener('click', () => {
+  if (!busy) deleteNote();
+});
+$('note-orphan-hide').addEventListener('click', e => hide(e.currentTarget));
+$('note-back').addEventListener('click', async () => {
+  if (await mayLeave()) log.classList.remove('writing');
+});
+$('note-new').addEventListener('click', async () => {
+  await openFromList(null);
+  if (openId === null) titleInput.focus();
+});
+for (const button of moveButtons) {
+  button.addEventListener('click', () => {
+    if (busy) return;
+    place = otherPlace();
+    renderPage();
+  });
+}
+$('note-show-title').addEventListener('click', () => {
+  if (busy) return;
+  showTitle = !showTitle;
+  renderPage();
+});
+// While saving, the busy button keeps its spinner; the page is drawn again afterwards.
+for (const input of [titleInput, textInput]) {
+  input.addEventListener('input', () => (busy ? renderPreview() : renderPage()));
+}
+document.addEventListener('screenchange', e => showMapBehindPreview(e.detail));
+beforeLeaving('notes', mayLeave);
 
 // ---------- start ----------
 
 showMapBehindPreview(CONFIG.current);
-render();
+open((saved.find(n => n.id === liveId()) ?? saved[0])?.id ?? null);

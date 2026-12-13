@@ -1,5 +1,5 @@
 // The tiles of Maps and Sessions, a map's or session's own page, and the
-// badges and tags they share with the saved notes.
+// badges and tags on them.
 @use 'variables' as *;
 
 /* ---------- tiles, like the compendium ---------- */
@@ -234,7 +234,7 @@
   box-shadow: $label-glow-sage;
 }
 
-.detail .row-badge, .live > .row-badge {
+.detail .row-badge {
   display: inline-block;
 }
 

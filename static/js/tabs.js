@@ -12,6 +12,15 @@ export function setTabCount(name, count) {
   tab.querySelector('.tab-dots').textContent = '◆'.repeat(Math.min(count, MAX_DOTS));
 }
 
+const leaveChecks = {};
+
+/** `check` runs before the tab `name` is left; it resolves false to stay there. */
+export function beforeLeaving(name, check) {
+  leaveChecks[name] = check;
+}
+
+const currentTab = () => tabs.find(t => t.getAttribute('aria-selected') === 'true').dataset.tab;
+
 function openTab(name) {
   tabs.forEach((tab, i) => {
     const on = tab.dataset.tab === name;
@@ -26,7 +35,9 @@ function openTab(name) {
 
 for (const tab of tabs) {
   if (tab.dataset.count) setTabCount(tab.dataset.tab, Number(tab.dataset.count));
-  tab.addEventListener('click', () => {
+  tab.addEventListener('click', async () => {
+    const leaving = currentTab();
+    if (leaving !== tab.dataset.tab && leaveChecks[leaving] && !await leaveChecks[leaving]()) return;
     openTab(tab.dataset.tab);
     history.replaceState(null, '', tab.dataset.tab === 'maps' ? location.pathname + location.search : '#' + tab.dataset.tab);
   });

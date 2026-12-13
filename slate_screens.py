@@ -54,6 +54,16 @@ def slate_panel(pen, box, opacity=225, out=4, arm=14, width=2):
         pen.line((cx, cy, cx, cy + dy * arm), fill=SLATE_CYAN, width=width)
 
 
+def place_on_edges(img, box, margin, edges):
+    """Draws the RGBA image `box` on `img` (RGBA) in the middle of each of `edges`, `margin`
+    pixels from it, every copy turned to face the players on that side of the table."""
+    W, H = img.size
+    for edge in edges:
+        turned = box.rotate({"bottom": 0, "top": 180, "left": -90, "right": 90}[edge], expand=True)
+        w, h = turned.size
+        img.alpha_composite(turned, {"bottom": ((W - w) // 2, H - margin - h), "top": ((W - w) // 2, margin),
+                                     "left": (margin, (H - h) // 2), "right": (W - margin - w, (H - h) // 2)}[edge])
+
 
 # ---------- the effects legend ----------
 
@@ -63,6 +73,7 @@ LEGEND_SWATCH = 20
 LEGEND_GAP = 18     # between two effects in the row
 LEGEND_MARGIN = 12  # from the screen edge to the panel
 LEGEND_GLOW = 12    # room around the panel for its corner brackets and glow
+LEGEND_DEPTH = LEGEND_MARGIN + LEGEND_FONT_SIZE + 2 * LEGEND_PADDING  # from the screen edge to its inner side
 
 
 def _swatch(name):
@@ -101,23 +112,19 @@ def _legend_row(names):
     return row
 
 
+def legend_names(effects):
+    """The effects used on a map, in the legend's order. Without any, there is no legend."""
+    return [name for name in EFFECTS if any(name in names for names in effects.values())]
+
+
 def draw_effect_legend(img, effects):
     """Returns `img` with a legend of the effects in use, in the middle of every
     edge, each copy facing the players on that side of the table."""
-    names = [name for name in EFFECTS if any(name in names for names in effects.values())]
+    names = legend_names(effects)
     if not names:
         return img
-    row = _legend_row(names)
     img = img.convert("RGBA")
-    W, H, m = img.width, img.height, LEGEND_MARGIN - LEGEND_GLOW
-    for angle, place in (
-        (0, lambda r: ((W - r.width) // 2, H - m - r.height)),   # bottom: read from the near side
-        (180, lambda r: ((W - r.width) // 2, m)),                # top: from the far side
-        (-90, lambda r: (m, (H - r.height) // 2)),               # left end
-        (90, lambda r: (W - m - r.width, (H - r.height) // 2)),  # right end
-    ):
-        turned = row.rotate(angle, expand=True)
-        img.alpha_composite(turned, place(turned))
+    place_on_edges(img, _legend_row(names), LEGEND_MARGIN - LEGEND_GLOW, ("bottom", "top", "left", "right"))
     return img.convert("RGB")
 
 

@@ -43,15 +43,17 @@ $('blank-form').addEventListener('submit', e => {
   sendToScreen(e.currentTarget, 'Blanking...', null);
 });
 
-// The sun or moon on the Blank screen button: picks the day or night picture.
-$('night-btn').addEventListener('click', async e => {
+// The sun or moon on the Blank screen button: goes to the next picture.
+$('sky-btn').addEventListener('click', async e => {
   const button = e.currentTarget;
-  const night = button.getAttribute('aria-pressed') !== 'true';
-  button.setAttribute('aria-pressed', night);
+  const skies = [...button.children].map(icon => icon.dataset.sky);
+  const old = button.dataset.sky;
+  const next = skies[(skies.indexOf(old) + 1) % skies.length];
+  button.dataset.sky = next;
   button.disabled = true;
-  const res = await post(`/night/${night ? 1 : 0}`);
+  const res = await post(`/sky/${next}`);
   button.disabled = false;
-  if (!res?.ok) button.setAttribute('aria-pressed', !night); // not saved: back to how it was
+  if (!res?.ok) button.dataset.sky = old; // not saved: back to how it was
 });
 
 $('welcome-form').addEventListener('submit', e => {

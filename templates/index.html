@@ -22,10 +22,11 @@
     <h1>Sheikah Map Tool</h1>
     <div class="header-actions">
       <div class="blank-button">
-        <button type="button" id="night-btn" aria-label="Night picture" aria-pressed="{{ 'true' if night else 'false' }}"
-          title="Switch the blank screen between day and night">
-          <svg class="sun" aria-hidden="true"><use href="{{ icons }}sun.svg#i"></use></svg>
-          <svg class="moon" aria-hidden="true"><use href="{{ icons }}moon.svg#i"></use></svg>
+        <button type="button" id="sky-btn" aria-label="Change the blank screen's picture" data-sky="{{ sky }}"
+          title="Change the blank screen: day, night or blood moon">
+          {% for name in skies %}
+          <svg data-sky="{{ name }}" aria-hidden="true"><use href="{{ icons }}{{ name }}.svg#i"></use></svg>
+          {% endfor %}
         </button>
         <form id="blank-form" method="post" action="{{ url_for('blank') }}">
           <button>Blank screen</button>
@@ -205,26 +206,47 @@
     </div>
 
     <div id="tab-notes" role="tabpanel" hidden>
-      <section id="note-live" class="note-live" aria-live="polite">
-        <div id="note-live-none">
-          <p class="note-live-label"><span class="live-dot"></span> On screen</p>
-          <p class="hint">No note on the screen.</p>
-        </div>
-        <div id="note-live-note" class="note-live-row" hidden>
-          <div class="note-live-text">
-            <p class="note-live-label"><span class="live-dot"></span> On screen</p>
-            <p class="note-live-name" id="note-live-name"></p>
-          </div>
-          <button type="button" id="note-remove" class="ghost">Hide</button>
-        </div>
-      </section>
+      <!-- A deleted note can still be on the screen (from an older version); it isn't in the list. -->
+      <p id="note-orphan" class="note-orphan" hidden>A deleted note is still on the screen.
+        <button type="button" id="note-orphan-hide">Hide</button></p>
 
-      <div class="section-head">
-        <h2 class="visually-hidden">Saved notes</h2>
-        <button type="button" id="note-new"><svg class="icon" aria-hidden="true"><use href="{{ icons }}add.svg#i"></use></svg>New note</button>
+      <!-- Like the adventure log: the notes on the left, the open one on the right. On a phone
+           one of the two shows at a time (the class "writing" is there while a note is open). -->
+      <div id="note-log" class="note-log">
+        <div class="note-index">
+          <h2 class="visually-hidden">Saved notes</h2>
+          <ul id="note-list" class="note-list"></ul>
+          <button type="button" id="note-new" class="note-entry note-new"><svg class="icon" aria-hidden="true"><use href="{{ icons }}add.svg#i"></use></svg>New note</button>
+        </div>
+
+        <form id="note-form" class="note-page" novalidate>
+          <input type="text" id="note-title" class="note-page-title" maxlength="40" placeholder="Title" aria-label="Title"
+            autocomplete="off">
+          <textarea id="note-text" maxlength="200" rows="5" aria-label="Text"
+            placeholder="Write your note"></textarea>
+          <!-- where the note lands on the Sheikah Slate: in the middle of two opposite edges, each
+               copy facing the players on that side. A + on the two free edges moves it there. -->
+          <div class="note-screen" id="note-screen">
+            <div id="note-preview" class="note-preview bottom">
+              <strong id="note-preview-title"></strong>
+              <span id="note-preview-text"></span>
+            </div>
+            <div id="note-preview-flipped" class="note-preview top" aria-hidden="true"></div>
+            <button type="button" class="note-move"><svg class="icon alone" aria-hidden="true"><use href="{{ icons }}add.svg#i"></use></svg></button>
+            <button type="button" class="note-move"><svg class="icon alone" aria-hidden="true"><use href="{{ icons }}add.svg#i"></use></svg></button>
+          </div>
+          <p class="hint note-move-hint">Tap a + to move the note there.</p>
+          <button type="button" id="note-show-title" class="note-switch" role="switch" aria-checked="true">Title on screen</button>
+          <!-- keeps its line even when empty, so the buttons never move -->
+          <p id="note-status" class="note-status" role="status"></p>
+          <div class="prompts">
+            <button type="button" id="note-back" data-key="B">Back</button>
+            <button type="button" id="note-delete" class="danger-text" data-key="Y">Delete</button>
+            <button type="submit" id="note-save" data-key="X">Save</button>
+            <button type="button" id="note-show" class="primary" data-key="A">Show</button>
+          </div>
+        </form>
       </div>
-      <p id="saved-empty" class="hint">No saved notes yet. Tap New note to write one.</p>
-      <div id="saved-notes" class="saved-notes list"></div>
     </div>
 
     <div id="tab-effects" role="tabpanel" hidden>
@@ -316,19 +338,6 @@
       </div>
     </div>
   </main>
-
-  <template id="saved-note-template">
-    <article class="saved-note">
-      <h4 class="rule sn-title"></h4>
-      <span class="row-badge">On screen</span>
-      <p class="sn-text"></p>
-      <div class="prompts">
-        <button type="button" class="sn-edit" data-key="Y">Edit</button>
-        <button type="button" class="danger-text sn-delete" data-key="X">Delete</button>
-        <button type="button" class="primary sn-show" data-key="A">Show</button>
-      </div>
-    </article>
-  </template>
 
   <template id="pending-item-template">
     <li class="pending-item">
@@ -475,10 +484,10 @@
     </form>
   </dialog>
 
-  <dialog id="fx-switch-dialog">
+  <dialog id="save-dialog">
     <form method="dialog">
-      <h3 id="fx-switch-title">Save your changes?</h3>
-      <p id="fx-switch-text"></p>
+      <h3 id="save-dialog-title">Save your changes?</h3>
+      <p id="save-dialog-text"></p>
       <div class="actions">
         <button value="cancel">Cancel</button>
         <button value="discard" class="danger">Discard</button>
@@ -571,40 +580,6 @@
     </div>
   </dialog>
 
-  <dialog id="note-dialog" class="note-dialog">
-    <form id="note-form">
-      <h3 id="note-dialog-title">New note</h3>
-      <input type="text" id="note-title" maxlength="40" placeholder="Title" autocomplete="off" required>
-      <label class="check-row"><input type="checkbox" id="note-show-title" checked> Display title on screen</label>
-      <textarea id="note-text" maxlength="200" rows="4" required
-        placeholder="Round 3&#10;Goblin boss: 12 HP"></textarea>
-      <div class="note-side-row">
-        <div>
-          <p class="hint">Side</p>
-          <div id="note-sides" class="side-picker">
-            <button type="button" data-side="left">Left</button>
-            <button type="button" data-side="right">Right</button>
-          </div>
-        </div>
-        <!-- where the note lands on the Sheikah Slate: upright at the bottom of its side,
-             upside down at the top of the other side for the far players -->
-        <div class="note-screen" id="note-screen" title="Where the note appears on the Sheikah Slate">
-          <div id="note-preview" class="note-preview bottom-right">
-            <strong id="note-preview-title"></strong>
-            <span id="note-preview-text"></span>
-          </div>
-          <div id="note-preview-flipped" class="note-preview flipped top-left" aria-hidden="true"></div>
-        </div>
-      </div>
-      <p id="note-live-hint" class="note-live-hint" hidden>This note is on the screen. Saving updates it.</p>
-      <p id="note-error" class="error" hidden></p>
-      <div class="actions">
-        <button type="button" data-close>Cancel</button>
-        <button type="submit" id="note-save" class="primary">Save</button>
-      </div>
-    </form>
-  </dialog>
-
   <dialog id="help-dialog" class="help-dialog">
     <h3>How to use the Sheikah Slate</h3>
     <div class="dialog-body">
@@ -622,11 +597,14 @@
       <p>Tap a map to open its page, then tap <b>Show</b>. The arrows step to the previous or next map, and tapping
         the big picture previews exactly what the Sheikah Slate will show.</p>
       <p><b>Blank screen</b> hides the map from the players and shows the blank-screen picture instead.
-        Tap the sun or moon on the button to switch between the day and night picture.
+        Tap the sun or moon on the button to go from day to night to blood moon.
       </p>
       <h4>Saved notes</h4>
-      <p>The <b>Notes</b> tab puts a short text at the left or right of
-        the screens. You can save notes to be able to reuse them later. Notes will flip based on the orientation of the Sheikah Slate so all players can read them.</p>
+      <p>Pick a note in the <b>Notes</b> tab, or tap <b>New note</b>, and type. <b>Show</b> saves it and puts it on the
+        screen; <b>Hide</b> takes it off again. A diamond marks the note that's on screen.</p>
+      <p>Tap a <b>+</b> on the small screen to move the note: to the top and bottom, or to the left and
+        right. Each copy faces the players on that side. On a map with effects, the note sits just behind the list of
+        effects.</p>
 
       <h4>Effects</h4>
       <p>In the <b>Effects</b> tab, pick an effect like fog or fire and tap or drag over squares of the map on screen.

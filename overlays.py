@@ -7,11 +7,14 @@ a draw function, and add both to TYPES. The page stores overlays by name
 """
 from PIL import Image, ImageDraw
 
-from config import SCREEN_H, SCREEN_W
-from slate_screens import SLATE_CYAN, SLATE_FRAME, SLATE_TEXT, glowing_text, slate_font, slate_panel
+from slate_screens import (LEGEND_DEPTH, SLATE_CYAN, SLATE_FRAME, SLATE_TEXT, glowing_text,
+                           place_on_edges, slate_font, slate_panel)
 
-SIDES = ("left", "right")
+# Where a note goes: a copy in the middle of both edges. The corners are under the box's frame.
+SIDES = {"top-bottom": ("bottom", "top"), "left-right": ("left", "right")}
+DEFAULT_SIDE = "top-bottom"  # also for notes saved with a corner, before there were centres
 MARGIN = 12      # from the screen edge to the panel, in screen pixels
+LEGEND_SPACE = 16  # between the effects legend and the panel
 PADDING = 10     # inside the panel
 MAX_WIDTH = 420
 FONT_SIZE = 24
@@ -26,7 +29,7 @@ MAX_LINES = 8    # typed lines, and lines on screen once wrapped
 # italic, both glowing (see slate_screens.py).
 
 
-# ---------- note: a few lines of text, readable from both long sides ----------
+# ---------- note: a few lines of text, for the players on two opposite sides ----------
 
 def _clean_note(raw):
     lines = [line.strip() for line in str(raw.get("text", "")).strip().splitlines()]
@@ -37,7 +40,7 @@ def _clean_note(raw):
     title = " ".join(str(raw.get("title", "")).split())[:40]
     side = raw.get("side")
     note = {"type": "note", "title": title, "text": "\n".join(lines)[:MAX_CHARS],
-            "side": side if side in SIDES else "right",
+            "side": side if side in SIDES else DEFAULT_SIDE,
             "show_title": raw.get("show_title", True) is not False}  # False: the title only names it
     if raw.get("id"):
         note["id"] = str(raw["id"])[:40]  # the saved note it came from, so the page can mark it
@@ -90,17 +93,12 @@ def _note_box(note):
     return box
 
 
-def _draw_note(img, note):
-    """Draws the note in the bottom corner on its side, for the players on the near
-    long side of the table, and upside down in the opposite top corner, which is the
-    same side for the players across the table."""
-    box = _note_box(note)
-    w, h = box.size  # includes GLOW on every side
-    edge = MARGIN - GLOW
-    left = note["side"] == "left"
+def _draw_note(img, note, has_legend):
+    """Draws the note in the middle of two opposite edges, each copy facing the players
+    there. The effects legend is in the same places, so the note goes behind it."""
+    margin = LEGEND_DEPTH + LEGEND_SPACE if has_legend else MARGIN
     img = img.copy()
-    img.alpha_composite(box, (edge if left else SCREEN_W - edge - w, SCREEN_H - edge - h))
-    img.alpha_composite(box.rotate(180), (SCREEN_W - edge - w if left else edge, edge))
+    place_on_edges(img, _note_box(note), margin - GLOW, SIDES.get(note["side"], SIDES[DEFAULT_SIDE]))
     return img
 
 
@@ -118,9 +116,10 @@ def clean(raw):
     return TYPES[raw["type"]][0](raw)
 
 
-def draw(img, overlays):
-    """Returns the screen image `img` with every overlay drawn on top."""
+def draw(img, overlays, has_legend=False):
+    """Returns the screen image `img` with every overlay drawn on top. `has_legend`: the
+    image has the effects legend along its edges."""
     img = img.convert("RGBA")
     for overlay in overlays:
-        img = TYPES[overlay["type"]][1](img, overlay)
+        img = TYPES[overlay["type"]][1](img, overlay, has_legend)
     return img.convert("RGB")

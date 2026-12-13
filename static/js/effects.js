@@ -1,5 +1,5 @@
 import { $, CONFIG, mapName, screenUrl, withLoading } from './util.js';
-import { askConfirm, errorText, tell, waitForChoice } from './dialogs.js';
+import { askConfirm, askToSave, errorText, tell, waitForChoice } from './dialogs.js';
 import { drawGrid, gridLines } from './screen-preview.js';
 import { get, postJson } from './api.js';
 import {
@@ -215,11 +215,9 @@ $('fx-modes').addEventListener('click', async e => {
   if (!next || next === mode) return;
   const leavingDraw = mode === 'draw';
   if (leavingDraw ? hasDrawingChanges() : hasChanges()) {
-    $('fx-switch-title').textContent = leavingDraw ? 'Save your drawing?' : 'Save your effects?';
-    $('fx-switch-text').textContent = leavingDraw
-      ? "The lines you drew aren't on the Sheikah Slate yet."
-      : "The effects you painted aren't on the Sheikah Slate yet.";
-    const choice = await waitForChoice($('fx-switch-dialog'));
+    const choice = await (leavingDraw
+      ? askToSave('Save your drawing?', "The lines you drew aren't on the Sheikah Slate yet.")
+      : askToSave('Save your effects?', "The effects you painted aren't on the Sheikah Slate yet."));
     if (choice === 'save' && !await (leavingDraw ? saveDrawing() : saveEffects())) return;
     if (choice === 'discard') {
       if (leavingDraw) discardDrawing();
@@ -228,7 +226,7 @@ $('fx-modes').addEventListener('click', async e => {
         paint();
       }
     }
-    if (choice !== 'save' && choice !== 'discard') return; // Cancel or Escape: stay
+    if (!choice) return; // Cancel or Escape: stay
   }
   setMode(next);
 });

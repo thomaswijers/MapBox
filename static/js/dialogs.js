@@ -31,6 +31,14 @@ export async function askConfirm({ title, text, confirm, danger = false }) {
   return await waitForChoice(messageDialog) === 'ok';
 }
 
+/** Asks what to do with unsaved changes. Resolves 'save', 'discard' or '' (stay). */
+export async function askToSave(title, text) {
+  $('save-dialog-title').textContent = title;
+  $('save-dialog-text').textContent = text;
+  const choice = await waitForChoice($('save-dialog'));
+  return choice === 'cancel' ? '' : choice;
+}
+
 /** Shows a message with an OK button. Resolves when it's closed. */
 export async function tell(title, text) {
   fill(title, text, 'OK', false);

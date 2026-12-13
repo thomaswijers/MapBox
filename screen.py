@@ -4,7 +4,7 @@ The screen state (state.json) says what's showing and which overlays are on top:
   {"kind": "map" | "blank" | "welcome" | "message",
    "map": map id or None,
    "overlays": {name: overlay},
-   "night": whether the blank screen uses its night picture}
+   "sky": the blank screen's picture, a key of BLANK_PICTURES}
 """
 import glob
 import hashlib
@@ -22,7 +22,7 @@ import images
 import library
 import overlays as overlay_types
 import slate_screens
-from config import (BLANK_NIGHT_PICTURE, BLANK_PICTURE, CACHE_DIR, GRID_PX, GRID_STYLES,
+from config import (BLANK_PICTURE, BLANK_PICTURES, CACHE_DIR, GRID_PX, GRID_STYLES,
                     HOSTAPD_CONF, HOTSPOT_NAME, ON_PI, SCREEN_H, SCREEN_W, STATE_FILE,
                     WELCOME_PICTURE)
 from storage import lock, read_json, write_json
@@ -48,7 +48,7 @@ _screen_lock = threading.RLock()
 # ---------- state ----------
 
 def state():
-    return {"kind": "blank", "map": None, "overlays": {}, "night": False,
+    return {"kind": "blank", "map": None, "overlays": {}, "sky": "sun",
             **read_json(STATE_FILE, {})}
 
 
@@ -148,10 +148,10 @@ def _cached(prefix, key, make):
     return path
 
 
-def blank_image(night=False):
-    """The blank screen: static/screens/blank.jpg (or blankNight.jpg) fitted to the screen."""
-    picture = BLANK_NIGHT_PICTURE if night else BLANK_PICTURE
-    return _cached("night" if night else "blank", os.path.getmtime(picture),
+def blank_image(sky="sun"):
+    """The blank screen: one of BLANK_PICTURES fitted to the screen."""
+    picture = BLANK_PICTURES[sky]
+    return _cached(f"sky_{sky}", os.path.getmtime(picture),
                    lambda path: images.render_for_screen(picture, path, "none"))
 
 
@@ -201,12 +201,13 @@ def _refresh():
         has_extras = entry.get("effects") or entry.get("drawing")
         base = extras_image(s["map"], entry) if has_extras else screen_image(s["map"], entry)
     else:
-        base = blank_image(s["night"])
+        base = blank_image(s["sky"])
 
     on_top = list(s["overlays"].values())
     if on_top:
+        has_legend = s["kind"] == "map" and bool(slate_screens.legend_names(entry.get("effects", {})))
         with Image.open(base) as opened:
-            images.save_jpeg(overlay_types.draw(opened.convert("RGB"), on_top), WITH_OVERLAYS_IMAGE)
+            images.save_jpeg(overlay_types.draw(opened.convert("RGB"), on_top, has_legend), WITH_OVERLAYS_IMAGE)
         base = WITH_OVERLAYS_IMAGE
     _display(base)
 
@@ -227,10 +228,10 @@ def blank():
     _change(kind="blank", map=None)
 
 
-def set_night(night):
-    """Picks the blank screen's day or night picture, and shows it if the screen is blank."""
+def set_sky(sky):
+    """Picks the blank screen's picture (a key of BLANK_PICTURES), and shows it if the screen is blank."""
     with _screen_lock:
-        if _update_state(night=night)["kind"] == "blank":
+        if _update_state(sky=sky)["kind"] == "blank":
             _refresh()
 
 
